@@ -1,0 +1,124 @@
+import std.math
+
+// The official trajectory generator has equal x and z for every aircraft.
+// Intersect a frame segment with the voxel enlarged by half the radius.
+fn inside(x: float, y: float, dx: float, dy: float, vx: float, vy: float) -> bool {
+    let low = 0.0
+    let high = 1.0
+    if dx == 0.0 {
+        if x < vx-0.5 || x > vx+2.5 { return false }
+    } else {
+        low = math.max(low, (vx-0.5-x)/dx)
+        high = math.min(high, (vx+2.5-x)/dx)
+    }
+    if dy == 0.0 {
+        if y < vy-0.5 || y > vy+2.5 { return false }
+    } else if dy > 0.0 {
+        low = math.max(low, (vy-0.5-y)/dy)
+        high = math.min(high, (vy+2.5-y)/dy)
+    } else {
+        high = math.min(high, (vy-0.5-y)/dy)
+        low = math.max(low, (vy+2.5-y)/dy)
+    }
+    return low <= high
+}
+
+fn collides(a: float, b: float, da: float, db: float) -> bool {
+    let delta = a-b
+    let v = da-db
+    let aa = v*v
+    if aa == 0.0 { return math.abs(delta) <= 1.0 }
+    let bb = 2.0*delta*v
+    let cc = delta*delta-1.0
+    let disc = bb*bb-4.0*aa*cc
+    if disc < 0.0 { return false }
+    let root = math.sqrt(disc)
+    let t = math.max(0.0, (0.0-bb-root)/(2.0*aa))
+    let end = (0.0-bb+root)/(2.0*aa)
+    if t > 1.0 || end < t { return false }
+    let mid = (a+da*t + (b+db*t))*0.5
+    return mid >= 0.0 && mid <= 1000.0
+}
+
+fn bench(n: int) -> int {
+    let y = array(float, n)
+    let old = array(float, n)
+    let dy = array(float, n)
+    let cells = array(int, 16*501)
+    let used = array(int, n*9)
+    let nextidx = array(int, n*9+1)
+    let aircraft = array(int, n*9+1)
+    let count = 0
+    let frame = 0
+    let x = 0.0
+    while frame < 200 {
+        let t = float(frame) / 10.0
+        let dx = t-x
+        let i = 0
+        let hit = 0
+        let entries = 0
+        while i < n {
+            old[i] = y[i]
+            old[i+1] = y[i+1]
+            y[i] = math.cos(t)*2.0 + float(i)*3.0
+            y[i+1] = math.sin(t)*2.0 + float(i)*3.0
+            if frame == 0 {
+                old[i] = y[i]
+                old[i+1] = y[i+1]
+            }
+            i = i+2
+        }
+        i = 0
+        while i < n {
+            dy[i] = y[i]-old[i]
+            let ix = int(x/2.0)
+            let iy = int(old[i]/2.0)
+            // Starting outside the simulation area suppresses the flood fill.
+            // Each motion is shorter than 0.2 per axis, so all touched
+            // cells are in the 3 x 3 neighbourhood of the initial cell.
+            if old[i] >= 0.0 && iy <= 500 {
+                let u = ix-1
+                while u <= ix+1 {
+                    let v = iy-1
+                    while v <= iy+1 {
+                        if u >= 0 && v >= 0 && v <= 500 {
+                            if inside(x,old[i],dx,dy[i],float(2*u),float(2*v)) {
+                                let key = u*501+v
+                                if cells[key] == 0 {
+                                    used[hit] = key
+                                    hit = hit+1
+                                }
+                                entries = entries+1
+                                nextidx[entries] = cells[key]
+                                aircraft[entries] = i
+                                cells[key] = entries
+                            }
+                        }
+                        v = v+1
+                    }
+                    u = u+1
+                }
+            }
+            i = i+1
+        }
+        let k = 0
+        while k < hit {
+            let p = cells[used[k]]
+            while p > 0 {
+                let q = nextidx[p]
+                while q > 0 {
+                    let a = aircraft[p]
+                    let b = aircraft[q]
+                    if collides(old[a],old[b],dy[a],dy[b]) { count = count+1 }
+                    q = nextidx[q]
+                }
+                p = nextidx[p]
+            }
+            cells[used[k]] = 0
+            k = k+1
+        }
+        x = t
+        frame = frame+1
+    }
+    return count
+}

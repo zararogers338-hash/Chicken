@@ -1,0 +1,26 @@
+#!/bin/sh
+# Shell coordinates tools only. All compiler, code generation and linking logic is Chicken.
+set -eu
+if [ "$#" -ne 3 ]; then
+    printf '%s\n' 'Usage: chicken-build high|core|object-high|object-core SOURCE OUTPUT' >&2; exit 64
+fi
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT HUP INT TERM
+case $1 in
+    high|object-high)
+        "$root/bin/chicken-high-debug" <"$2" >"$tmp/low.feed"
+        cat "$tmp/low.feed" "$root/view/aviary.feed" | "$root/bin/chicken-feed" >"$tmp/core.ch"
+        source="$tmp/core.ch";;
+    core|object-core) source="$2";;
+    *) printf '%s\n' 'Choose high, core, object-high or object-core.' >&2; exit 64;;
+esac
+case $1 in
+    object-high|object-core)
+        "$root/bin/chicken-object" <"$source" >"$tmp/a.out";;
+    *)
+        "$root/bin/chickenc" <"$source" >"$tmp/a.cvm"
+        "$root/bin/chicken-native" 3<"$root/seed/egg" <"$tmp/a.cvm" >"$tmp/a.out"
+        chmod +x "$tmp/a.out";;
+esac
+mv -- "$tmp/a.out" "$3"

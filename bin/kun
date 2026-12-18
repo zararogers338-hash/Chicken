@@ -1,0 +1,178 @@
+#!/bin/sh
+# Kun project entry point; the same compiler driver serves both surfaces.
+set -eu
+case $0 in */*) bindir=${0%/*} ;; *) bindir=. ;; esac
+# The native launcher keeps normal single-file cache hits out of Python.
+# It falls through to the standard driver for graph builds and unknown flags.
+if [ "${1:-}" = run ] && [ "${KUN_REFERENCE:-0}" != 1 ] &&
+   [ "${KUN_NO_CACHE:-0}" = 0 ] && [ -z "${EGG_DRIVER_ROOT:-}" ] &&
+   [ "${KUN_LAUNCHER:-native}" != python ] && [ -x "$bindir/kun-launch" ]; then
+    exec "$bindir/kun-launch" "$@"
+fi
+root=$(CDPATH= cd -- "$bindir/.." && pwd)
+case ${1:-help} in
+    help|-h|--help)
+        cat <<'HELP'
+Kun / 坤语言 — 0.31.0 for Chicken 0.31.0 (Linux x86-64)
+  kun new PROJECT_DIR
+  kun check SOURCE.kun
+  kun run [-O] [--checked] SOURCE.kun [-- ARG ...]
+  KUN_LAUNCHER=python selects the compatibility cache for a single run.
+  KUN_NO_CACHE=1 disables the single-file run cache. KUN_CACHE_LOG=1 reports hits.
+  kun build [-O] [--checked] [--force] SOURCE.kun OUTPUT
+  kun build --bootstrap [--checked] [--force] SOURCE.kun OUTPUT
+  kun build (--b29|-O3) [--opt-stats] [--checked] [--force] SOURCE.kun [OUTPUT]
+  kun object [--checked] [--force] SOURCE.kun OUTPUT.cho
+  kun bytecode [--checked] [--force] SOURCE.kun OUTPUT.cvm
+  kun trace [--checked] SOURCE.kun
+  kun equiv LEFT RIGHT [--range NAME=LO..HI] [--json]  # checked integer and Boolean expressions
+  kun egraph EXPR [--range NAME=LO..HI] [--json]  # bounded checked int64 simplifier
+  kun bootstrap [--full|--extended] OUTPUT_DIRECTORY  # rebuild the self-hosted passes
+  KUN_B29_BACKEND=native|extended|auto selects the native or extended B-29 path.
+  kun ssa --stream                  # native SSA1 binary protocol on stdin
+  kun egraph --stream               # Kun-native EG300 postfix protocol on stdin
+  kun ir --native INPUT             # Feed or CHV1, no Python
+  kun expand SOURCE.kun                 # inspect normalized Kun
+  kun fmt [--check | --write] FILE.kun ... # readable Kun (stdin with -)
+  kun lsp [--stdio]                       # Language Server Protocol
+  kun debug SOURCE.kun [--break LINE] [--continue] [-- ARG ...]
+  kun debug --dap                         # Debug Adapter Protocol
+  kun format SOURCE.kun                  # canonical glyphs for the entry unit
+  kun std [MODULE ...]                    # list modules or emit typed HCL
+  kun doctor
+  kun --version
+System modules: std.os, std.fs, std.net, std.task.
+Application modules: std.json, std.http, std.regex, std.datetime, std.db, std.dataset.
+KFC automatically scales to 256 MiB with the wide runtime. KUN_KFC_HEAP=preview15 limits it to 24 MiB. KUN_KFC_HEAP_TRACE=1 enables heap events.
+Unsigned 64-bit operations and packed byte blocks: std.bits, std.buffer.
+Numerical arrays and data tables: std.num, std.table.
+Methods, interfaces, constrained generics, propagation, for and closures.
+Cooperative tasks: async fn / await / spawn / yield.
+KUN_REFERENCE=1 selects canonical bytecode assembly and bypasses the cache.
+Use -O or --opt-stats on run, build, bytecode, object, check and trace.
+Use build -O for x86-64 register allocation with GNU as and objcopy.
+B-29 Superfortress / 轰炸鸡 Preview 17. Use build --b29 or -O3.
+B-29 numerical loop lowering uses gcc and binutils when present. KUN_B29_NUMERIC=off disables it.
+KUN_B29_ISA=scalar|avx2|avx512|auto limits numerical code generation.
+KUN_B29_TIER=auto|feedback|off selects hot leaf compilation, cache only, or static dispatch.
+KUN_TIER_TRACE=1 at build time enables call-site feedback events on stderr.
+B-29 defaults to KUN_KFC3=auto, using KFC 3.0 in verified non-observing units.
+Set KUN_KFC3=0 to select KFC 2.0, or 1 to request KFC 3.0 explicitly.
+Public heap statistics use exact, deterministic collection boundaries.
+KUN_JSON_QUICK=off and KUN_JSON_RETAIN=off select the previous JSON paths.
+KUN_KFC_POLICY=legacy and KUN_MAP_ADAPT=off isolate allocation and map changes.
+KUN_JSON_SHAPES=off, KUN_JSON_SIMD=off and KUN_ALLOC_FAST=off disable individual optimizations.
+KUN_KFC_BARRIER=legacy and KUN_MAP_BACKEND=legacy select previous code paths.
+Use KUN_KFC_ADAPT=legacy for occupancy-only sizing.
+Set KUN_KFC_ADAPT=off for fixed sizing and KUN_KFC_COMPACT=off to disable pressure compaction.
+Set KUN_JSON_ARENA=off or KUN_STRING_COMPACT=off to disable local storage optimizations.
+Set KUN_JSON_SMALL=off for Preview 7 compact objects, or KUN_JSON_COMPACT=off for the public layout.
+Set KUN_B29_EXPLAIN=1 to print loop plans, window bounds and fallback reasons.
+The B-29 default output is SOURCE without its last extension.
+KUN_NATIVE_BACKEND=legacy selects the CHN2 backend for comparison.
+  kun ir [-O] [--checked] SOURCE.kun
+C ABI: import std.ffi. Load trusted libraries only.
+Use pub fn to export a function and import local.util to load a sibling module.
+For distributed packages: egg help. Existing .chh and .chh4 programs also work through this entry point.
+HELP
+        ;;
+    --version|-V|version) printf '%s\n' 'Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)' ;;
+    run)
+        if [ "${KUN_REFERENCE:-0}" != 1 ] && [ -z "${EGG_DRIVER_ROOT:-}" ] && [ -r "$root/tools/kun_cache.py" ] &&
+           command -v python3 >/dev/null 2>&1; then
+            case ${KUN_NO_CACHE:-0} in
+                0) shift; exec python3 -I -B -S "$root/tools/kun_cache.py" "$@" ;;
+            esac
+        fi
+        if [ "${KUN_CACHE_LOG:-0}" = 1 ]; then echo 'Kun cache: BYPASS' >&2; fi
+        exec "$root/bin/chicken" "$@"
+        ;;
+    bootstrap)
+        shift
+        exec "$root/libexec/kun-bootstrap" "$@" ;;
+    ir)
+        if [ "${2:-}" = --native ]; then
+            [ "$#" = 3 ] || { echo 'usage: kun ir --native INPUT' >&2;exit 64; }
+            exec "$root/bin/kun-ir" < "$3"
+        fi
+        exec "$root/bin/chicken" "$@" ;;
+    ssa)
+        [ "$#" = 2 ] && [ "$2" = --stream ] || { echo 'usage: kun ssa --stream' >&2;exit 64; }
+        exec "$root/bin/kun-ssa" ;;
+    egraph)
+        shift
+        if [ "${1:-}" = --stream ]; then
+            [ "$#" = 1 ] || exit 64
+            exec "$root/bin/kun-egraph"
+        fi
+        [ -r "$root/tools/b29_egraph.py" ] && command -v python3 >/dev/null 2>&1 || { echo 'kun egraph requires Python 3.10+' >&2; exit 69; }
+        exec python3 -I -S -B "$root/tools/b29_egraph.py" "$@"
+        ;;
+    equiv)
+        shift
+        [ -r "$root/tools/kun_equiv.py" ] && command -v python3 >/dev/null 2>&1 || { echo 'kun equiv requires Python 3.10+' >&2; exit 69; }
+        exec python3 -I -S -B "$root/tools/kun_equiv.py" "$@"
+        ;;
+    expand)
+        [ -r "$root/tools/kun_expand.py" ] || { echo 'Use the extended distribution for expansion' >&2;exit 69; }
+        [ "$#" = 2 ] && [ -f "$2" ] || { echo 'usage: kun expand SOURCE.kun' >&2; exit 64; }
+        exec python3 -I -B "$root/tools/kun_expand.py" --expand < "$2"
+        ;;
+    fmt|lsp|debug|editor-process)
+        [ -r "$root/tools/kun_lsp.py" ] && command -v python3 >/dev/null 2>&1 || { echo 'Kun editor tools require Python 3.10+' >&2; exit 69; }
+        tool=$1; shift
+        if [ "$tool" = editor-process ]; then exec python3 -I -B "$root/tools/editor_process.py" "$@"; fi
+        exec python3 -I -B "$root/tools/kun_$tool.py" "$@"
+        ;;
+    new)
+        if [ "$#" -ne 2 ]; then printf '%s\n' 'usage: kun new PROJECT_DIR' >&2; exit 64; fi
+        if ! mkdir -- "$2"; then printf '%s\n' 'Kun: cannot create project directory' >&2; exit 73; fi
+        cat >"$2/main.kun" <<'KUN'
+fn add(a: int, b: int) -> int {
+    return a + b
+}
+
+fn main() {
+    let answer = add(20, 22)
+    println(answer)
+}
+KUN
+        printf 'Created %s/main.kun\n' "$2"
+        ;;
+    doctor)
+        "$root/bin/chicken" doctor
+        # The installed VSIX does not require the release's examples tree.
+        probe=$(mktemp -d)
+        trap 'rm -rf -- "$probe"' EXIT
+        printf '%s\n' 'fn add(x: int, y: int) -> int { return x + y }' \
+            'fn main() { println(add(20,22)) }' >"$probe/add.kun"
+        result=$("$root/bin/chicken" run "$probe/add.kun")
+        if [ "$result" != 42 ]; then printf '%s\n' 'Kun frontend check failed' >&2; exit 70; fi
+        printf '%s\n' 'Kun frontend: OK'
+        cat >"$probe/stdlib.kun" <<'KUN'
+import std.math
+import std.string
+import std.collections
+import std.random
+import std.csv
+fn main() {
+    let data = csv.parse("name,value\nanswer,42")
+    let table = collections.map()
+    collections.put(table, csv.get(data, 1, 0), string.int(csv.get(data, 1, 1)))
+    let order = array(int, 2)
+    random.shuffle(random.new(42), order)
+    if math.hypot(3.0, 4.0) != 5.0 { exit(70) }
+    println(collections.get(table, "answer", 0))
+}
+KUN
+        result=$("$root/bin/chicken" run "$probe/stdlib.kun")
+        if [ "$result" != 42 ]; then printf '%s\n' 'Standard library check failed' >&2; exit 70; fi
+        printf '%s\n' 'Standard library: OK'
+        ;;
+    object)
+        # Canonical Kun glyphs are HCL input but retain Kun's heap ABI.
+        shift
+        exec "$root/bin/chicken" --kun-object "$@"
+        ;;
+    *) exec "$root/bin/chicken" "$@" ;;
+esac

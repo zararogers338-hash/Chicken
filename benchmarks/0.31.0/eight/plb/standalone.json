@@ -1,0 +1,172 @@
+[
+  {
+    "name": "helloworld",
+    "scale": "QwQ",
+    "kind": "full",
+    "kun_ms": 2.5624819999999997,
+    "v8_ms": 27.512726999999998,
+    "c_ms": 1.9045509999999999,
+    "verified": true,
+    "note": "打印 Hello world QwQ!，用于观察进程启动开销。"
+  },
+  {
+    "name": "edigits",
+    "scale": "100000",
+    "kind": "full",
+    "kun_ms": 1225.509771,
+    "v8_ms": 6767.2734359999995,
+    "c_ms": 1448.2900789999999,
+    "verified": true,
+    "note": "以 10^8 为基逆推 e 的阶乘展开，去掉排版后对照 Python 独立整型二分求和验证全部数字。"
+  },
+  {
+    "name": "edigits",
+    "scale": "250001",
+    "kind": "full",
+    "kun_ms": 7979.3341,
+    "v8_ms": 46460.496193,
+    "c_ms": 9848.436882,
+    "verified": true,
+    "note": "与 100000 位同算法，全部数字对照独立整型二分求和。"
+  },
+  {
+    "name": "coro-prime-sieve",
+    "scale": "1000",
+    "kind": "adapted",
+    "kun_ms": 145.065109,
+    "v8_ms": 67.68036099999999,
+    "c_ms": 2.94623,
+    "verified": true,
+    "note": "每 128 个素数共享一级过滤协程，单槽信箱。Kun 用 std.async，JS 用生成器，C 用显式状态机。"
+  },
+  {
+    "name": "coro-prime-sieve",
+    "scale": "4000",
+    "kind": "adapted",
+    "kun_ms": 2191.801474,
+    "v8_ms": 138.98259199999998,
+    "c_ms": 14.443171,
+    "verified": true,
+    "note": "每 128 个素数共享一级过滤协程，单槽信箱。Kun 用 std.async，JS 用生成器，C 用显式状态机。"
+  },
+  {
+    "name": "lru",
+    "scale": "100 500000",
+    "kind": "full",
+    "kun_ms": 10.138558999999999,
+    "v8_ms": 44.107624,
+    "c_ms": 5.570431,
+    "verified": true,
+    "note": "双路 LCG，按键直接寻址，双向链表维护 LRU。"
+  },
+  {
+    "name": "lru",
+    "scale": "1000 1000000",
+    "kind": "full",
+    "kun_ms": 20.645046999999998,
+    "v8_ms": 45.217341999999995,
+    "c_ms": 10.028243,
+    "verified": true,
+    "note": "双路 LCG，按键直接寻址，双向链表维护 LRU。"
+  },
+  {
+    "name": "lru",
+    "scale": "1000 3000000",
+    "kind": "full",
+    "kun_ms": 55.505278999999994,
+    "v8_ms": 61.690054999999994,
+    "c_ms": 26.380962,
+    "verified": true,
+    "note": "双路 LCG，按键直接寻址，双向链表维护 LRU。"
+  },
+  {
+    "name": "merkletrees",
+    "scale": "15",
+    "kind": "full",
+    "kun_ms": 39.068514,
+    "v8_ms": 155.003784,
+    "c_ms": 8.80637,
+    "verified": true,
+    "note": "层序数组存储，递归建树、计算并缓存哈希、校验。"
+  },
+  {
+    "name": "merkletrees",
+    "scale": "17",
+    "kind": "full",
+    "kun_ms": 158.407808,
+    "v8_ms": 457.245117,
+    "c_ms": 33.035501,
+    "verified": true,
+    "note": "层序数组存储，递归建树、计算并缓存哈希、校验。"
+  },
+  {
+    "name": "nsieve",
+    "scale": "10",
+    "kind": "full",
+    "kun_ms": 83.218566,
+    "v8_ms": 102.175322,
+    "c_ms": 33.702037,
+    "verified": true,
+    "note": "等长分段埃氏筛，输出三个规模的素数计数。"
+  },
+  {
+    "name": "nsieve",
+    "scale": "12",
+    "kind": "full",
+    "kun_ms": 337.252285,
+    "v8_ms": 238.128176,
+    "c_ms": 129.117772,
+    "verified": true,
+    "note": "等长分段埃氏筛，输出三个规模的素数计数。"
+  },
+  {
+    "name": "http-server",
+    "scale": "500",
+    "kind": "adapted",
+    "kun_ms": 104.989745,
+    "v8_ms": 369.023333,
+    "c_ms": 42.27306,
+    "verified": true,
+    "note": "同步逐请求独立连接，循环发送本机 HTTP POST、解析 JSON 并累计响应。"
+  },
+  {
+    "name": "http-server",
+    "scale": "3000",
+    "kind": "adapted",
+    "kun_ms": 530.277166,
+    "v8_ms": 1316.726566,
+    "c_ms": 264.215944,
+    "verified": true,
+    "note": "同步逐请求独立连接，循环发送本机 HTTP POST、解析 JSON 并累计响应。"
+  },
+  {
+    "name": "json-serde",
+    "scale": "5000",
+    "kind": "adapted",
+    "kun_ms": 84.99184,
+    "v8_ms": 82.777002,
+    "c_ms": 79.98284699999999,
+    "verified": true,
+    "note": "sample 标准化输入，循环解析并串行化，输出完整数组，在进程外校验。"
+  },
+  {
+    "name": "secp256k1",
+    "scale": "500",
+    "kind": "full",
+    "kun_ms": 2120.626488,
+    "v8_ms": 481.568785,
+    "c_ms": 145.795726,
+    "verified": true,
+    "note": "上游标量连续点乘，逐轮恢复仿射坐标。仅用于基准测试。"
+  },
+  {
+    "name": "secp256k1",
+    "scale": "2000",
+    "kind": "full",
+    "kun_ms": 6735.524429,
+    "v8_ms": 1739.881253,
+    "c_ms": 519.170629,
+    "verified": true,
+    "note": "上游标量连续点乘，逐轮恢复仿射坐标。仅用于基准测试。"
+  }
+]

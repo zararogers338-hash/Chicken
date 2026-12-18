@@ -1,0 +1,8 @@
+import local.parts as helper
+
+// Mean of a non-empty vector of finite floating point values.
+pub fn mean(data: floats) -> float {
+    let n = len(data)
+    if n == 0 { exit(65) }
+    return helper.sum(data) / float(n)
+}

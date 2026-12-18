@@ -1,0 +1,30 @@
+// First reuse many small arrays. Then write every 16th word in much wider ones.
+fn phase(ticket: int, base: int, count: int) -> int {
+    let i = 0
+    let sum = 0
+    while i < count {
+        let n = base + (i+ticket)%13
+        let a = array(int,n)
+        let j = 0
+        while j < n {
+            if a[j] != 0 { exit(23) }
+            a[j] = ticket+i+j
+            sum = sum+a[j]
+            j = j+16
+        }
+        i = i+1
+    }
+    return sum
+}
+
+fn main() {
+    let t = read()
+    while t < 255u {
+        gcstep(128)
+        let low = phase(int(t),3,4096)
+        gcstep(512)
+        let high = phase(int(t),208,8192)
+        println(low+high)
+        t = read()
+    }
+}

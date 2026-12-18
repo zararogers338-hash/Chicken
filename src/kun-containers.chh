@@ -1,0 +1,79 @@
+# Each specialization has a distinct HCL struct. Its array element tag gives
+# KFC the exact trace policy, including strs and chs. Templates are internal;
+# no source text from a user is interpolated except the validated scalar name.
+(fn ct_zero ((string value))
+    (if (= value "string") (do (text "\"\"") (return)) (do))
+    (if (= value "ch") (do (text "none") (return)) (do))
+    (if (= value "float") (do (text "0.0") (return)) (do))
+    (if (= value "uint") (do (text "0u") (return)) (do))
+    (if (= value "byte") (do (text "(as byte 0)") (return)) (do))
+    (if (= value "bool") (do (text "false") (return)) (do))
+    (text "0"))
+
+# @ = type prefix, ^ = helper header, $ = scalar, ~ = array, ! = empty slot.
+(fn ct_emit ((int idx) (string value) (string part))
+    (let i 0)
+    (while (< i (len part))
+        (do
+            (let c (as int (at part i)))
+            (if (= c 64) (do (text "__g") (print idx))
+            (if (= c 94) (do (text "#1:1\n(fn __g") (print idx) (putc 95))
+            (if (= c 36) (text value)
+            (if (= c 126)
+                (if (= value "string") (text "strs") (do (text value) (putc 115)))
+            (if (= c 33) (drop (call ct_zero value)) (putc c))))))
+            (set i (+ i 1)))))
+
+(fn ct_declare ((int idx) (string value) (bool ismap))
+    (drop (call ct_emit idx value "#1:1\n(struct @ (~ __gdata) (int __gsize)"))
+    (if ismap (text " (strs __gkeys) (bytes __gtags) (int __gused)") (do))
+    (text ")\n"))
+
+# Logical indices are checked before touching capacity. pop clears the tail.
+(fn ct_list_methods ((int idx) (string value))
+    (drop (call ct_emit idx value "^new () @ (return (new @ (array $ 8) 0)))\n"))
+    (drop (call ct_emit idx value "^index ((@ q) (int i)) int (if (or (< i 0) (not (< i (field q __gsize)))) (do (let msg \"List index out of range\\n\") (let j 0) (while (< j (len msg)) (do (drop (send 2u (at msg j))) (set j (+ j 1)))) (exit 70)) (do)) (return "))
+    (drop (call ct_emit idx value "i))\n"))
+    (drop (call ct_emit idx value "^push ((@ q) ($ v)) (let n (field q __gsize)) (if (= n (len (field q __gdata))) (put q __gdata (resize (field q __gdata) (* n 2))) (do)) (store (field q __gdata) n v) (put q __gsize (+ n 1)))\n"))
+    (drop (call ct_emit idx value "^get ((@ q) (int i)) $ (return (at (field q __gdata) (call @_index q i))))\n"))
+    (drop (call ct_emit idx value "^set ((@ q) (int i) ($ v)) (store (field q __gdata) (call @_index q i) v))\n"))
+    (drop (call ct_emit idx value "^pop ((@ q)) $ (let i (- (field q __gsize) 1)) (let v (call @_get q i)) (store (field q __gdata) i !) (put q __gsize i) (return v))\n")))
+
+# Open addressing: 0 = empty, 1 = live, 2 = deleted. Search past the
+# first tombstone for duplicate keys. At 75% occupancy, purge tombstones
+# in place or double capacity if at least half of the slots are live.
+(fn ct_map_methods ((int idx) (string value))
+    (drop (call ct_emit idx value "^alloc ((int n)) @ (return (new @ (array $ n) 0 (array string n) (array byte n) 0)))\n"))
+    (drop (call ct_emit idx value "^new () @ (return (call @_alloc 8)))\n"))
+    (drop (call ct_emit idx value "^probe ((@ m) (string key)) int (let n (len (field m __gtags))) (let i 17) (let j 0) (while (< j (len key)) (do (set i (% (+ (+ (* i 257) (as int (at key j))) 1) 2147483647)) (set j (+ j 1)))) (set i (% i n)) (let unused -1) "))
+    (drop (call ct_emit idx value "(set j 0) (while (< j n) (do (let tag (as int (at (field m __gtags) i))) (if (= tag 0) (do (if (< unused 0) (return i) (return unused))) (do)) (if (and (= tag 1) (= (at (field m __gkeys) i) key)) (return i) (do)) (if (and (= "))
+    (drop (call ct_emit idx value "tag 2) (< unused 0)) (set unused i) (do)) (set i (% (+ i 1) n)) (set j (+ j 1)))) (if (< unused 0) (exit 70) (return unused)))\n"))
+    (drop (call ct_emit idx value "^insert ((@ m) (int i) (string key) ($ v)) (if (= (as int (at (field m __gtags) i)) 0) (put m __gused (+ (field m __gused) 1)) (do)) (store (field m __gtags) i (as byte 1)) (store (field m __gkeys) i key) (store (field m "))
+    (drop (call ct_emit idx value "__gdata) i v) (put m __gsize (+ (field m __gsize) 1)))\n"))
+    (drop (call ct_emit idx value "^rehash ((@ m) (int n)) (let fresh (call @_alloc n)) (let j 0) (while (< j (len (field m __gtags))) (do (if (= (as int (at (field m __gtags) j)) 1) (do (let k (at (field m __gkeys) j)) (drop (call @_insert fresh (call @_probe "))
+    (drop (call ct_emit idx value "fresh k) k (at (field m __gdata) j)))) (do)) (set j (+ j 1)))) (put m __gdata (field fresh __gdata)) (put m __gkeys (field fresh __gkeys)) (put m __gtags (field fresh __gtags)) (put m __gused (field fresh __gused)))\n"))
+    (drop (call ct_emit idx value "^put ((@ m) (string key) ($ v)) (let i (call @_probe m key)) (if (= (as int (at (field m __gtags) i)) 1) (do (store (field m __gdata) i v) (return)) (do)) (let n (len (field m __gtags))) (if (not (< (* (field m __gused) 4) (* n "))
+    (drop (call ct_emit idx value "3))) (do (if (not (< (* (field m __gsize) 2) n)) (set n (* 2 n)) (do)) (drop (call @_rehash m n)) (set i (call @_probe m key))) (do)) (drop (call @_insert m i key v)))\n"))
+    (drop (call ct_emit idx value "^has ((@ m) (string key)) bool (return (= (as int (at (field m __gtags) (call @_probe m key))) 1)))\n"))
+    (drop (call ct_emit idx value "^get ((@ m) (string key) ($ fallback)) $ (let i (call @_probe m key)) (if (= (as int (at (field m __gtags) i)) 1) (return (at (field m __gdata) i)) (return fallback)))\n"))
+    (drop (call ct_emit idx value "^remove ((@ m) (string key)) bool (let i (call @_probe m key)) (if (not (= (as int (at (field m __gtags) i)) 1)) (return false) (do)) (store (field m __gkeys) i \"\") (store (field m __gdata) i !) (store (field m __gtags) i (as "))
+    (drop (call ct_emit idx value "byte 2)) (put m __gsize (- (field m __gsize) 1)) (return true))\n")))
+
+(fn ct_functions ((int idx) (string value) (bool ismap))
+    (drop (call ct_emit idx value "^len ((@ q)) int (return (field q __gsize)))\n"))
+    (if ismap (drop (call ct_map_methods idx value))
+        (drop (call ct_list_methods idx value))))
+
+# Option<T> is registered by the caller. Never construct unused payloads
+# or treat a default value (including the empty string or none) as absence.
+(fn ct_try_get ((int idx) (string value) (bool ismap) (int optidx))
+    (drop (call ct_emit idx value "^try_get ((@ q) "))
+    (if ismap (text "(string key)) ") (text "(int i)) "))
+    (text "__g") (print optidx) (putc 32)
+    (if ismap
+        (do (drop (call ct_emit idx value "(let i (call @_probe q key)) "))
+            (text "(if (= (as int (at (field q __gtags) i)) 1) "))
+        (text "(if (and (not (< i 0)) (< i (field q __gsize))) "))
+    (text "(return (vnew __g") (print optidx)
+    (text " 0 (at (field q __gdata) i))) (return (vnew __g")
+    (print optidx) (text " 1))))\n"))

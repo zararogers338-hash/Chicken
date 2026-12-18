@@ -1,0 +1,40 @@
+// Index zero means end of list. next[] holds the links of all three lists.
+fn make_list(links: ints, slot: int, length: int) -> int {
+    if length == 0 { return 0 }
+    links[slot] = make_list(links, slot + 1, length - 1)
+    return slot
+}
+
+fn shorter(links: ints, x: int, y: int) -> bool {
+    let a = x
+    let b = y
+    while b != 0 {
+        if a == 0 { return true }
+        a = links[a]
+        b = links[b]
+    }
+    return false
+}
+
+fn tail(links: ints, x: int, y: int, z: int) -> int {
+    if shorter(links, y, x) {
+        let a = tail(links, links[x], y, z)
+        let b = tail(links, links[y], z, x)
+        let c = tail(links, links[z], x, y)
+        return tail(links, a, b, c)
+    }
+    return z
+}
+
+fn length(links: ints, x: int) -> int {
+    if x == 0 { return 0 }
+    return 1 + length(links, links[x])
+}
+
+fn bench(size: int) -> int {
+    let links = array(int, 32)
+    let x = make_list(links, 1, 15)
+    let y = make_list(links, 16, 10)
+    let z = make_list(links, 26, 6)
+    return length(links, tail(links, x, y, z))
+}

@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# The Chicken compiler reads grammar, validates it, and produces data records.
+# Only this driver touches the filesystem. Never source or eval Eggfile text.
+set -euo pipefail
+export LC_ALL=C
+unset CDPATH
+base=$(cd -P -- "$(dirname -- "$0")" && pwd)
+[[ $# -ge 2 && -f $2 && ! -L $2 ]] || { echo 'Egg: expected a regular Eggfile' >&2; exit 66; }
+op=$1 file=$2
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+if "$base/../bin/egg-parse" <"$file" >"$tmp/records" 2>"$tmp/errors"; then :
+else
+    rc=$?
+    EGG_PATH="$file" awk '
+        /^Chicken E0601 at [0-9]+:[0-9]+:/ {
+            sub(/^Chicken E0601 at /,""); print ENVIRON["EGG_PATH"] ":" $0; next
+        }
+        {print}' "$tmp/errors" >&2
+    exit "$rc"
+fi
+# Stable projection to the 0.15 package format. Task records are local only.
+awk -F '\t' '
+    $1=="name" {name=$2}
+    $1=="kind" {kind=$2}
+    $1=="version" {version=$2}
+    $1=="dep" {keys[++n]=$2; req[n]=$3}
+    END {
+        printf "[package]\nname = \"%s\"\nversion = \"%s\"\nkind = \"%s\"\n\n[dependencies]\n",name,version,kind
+        for(i=1;i<=n;i++)printf "%s = \"%s\"\n",keys[i],req[i]
+    }
+' "$tmp/records" >"$tmp/plain.toml"
+"$base/egg-manifest" "$tmp/plain.toml" >"$tmp/meta"
+case "$op" in
+meta) cat "$tmp/meta" ;;
+toml) cat "$tmp/plain.toml" ;;
+plan)
+    awk -F '\t' '
+        $1=="name" {name=$2}
+        $1=="kind" {kind=($2=="bin"?"app":"lib")}
+        $1=="version" {version=$2}
+        $1=="dep" {deps[++n]=$2 "  " $3}
+        $1=="task" {
+            tasks[++k]=$2 "  " $3
+            for(i=4;i<=NF;i++)tasks[k]=tasks[k] " -> " $i
+        }
+        END {
+            print kind " " name "@" version
+            for(i=1;i<=n;i++) print "  use   " deps[i]
+            for(i=1;i<=k;i++) print "  task  " tasks[i]
+        }
+    ' "$tmp/records" ;;
+steps)
+    [[ $# == 3 && $3 =~ ^[a-z_][a-z_0-9]{0,23}$ ]] || { echo 'Egg: invalid task name' >&2; exit 64; }
+    awk -F '\t' -v wanted="$3" '$1=="task" && $2==wanted {found=1; for(i=3;i<=NF;i++)print $i}
+        END {if(!found){print "Egg: no task named " wanted >"/dev/stderr";exit 65}}' "$tmp/records" ;;
+edit)
+    [[ $# == 4 && $3 =~ ^[a-z][a-z0-9_-]{0,23}$ ]] || exit 64
+    key=$3 spec=$4
+    read -r first last < <(awk -F '\t' -v key="$key" '
+        $1=="range" && $2==key {lo=$3; hi=$4; hit=1}
+        $1=="end" {end=$2}
+        END {if(hit) print lo,hi; else print end,end}' "$tmp/records")
+    [[ $first =~ ^[0-9]+$ && $last =~ ^[0-9]+$ ]] || exit 65
+    # Replace just the declaration, preserving the other UTF-8 bytes.
+    head -c "$first" <"$file"
+    if [[ -n $spec ]]; then
+        if [[ $first == "$last" ]]; then
+            prev=$(head -c "$first" <"$file" | tail -c 1)
+            if [[ -n $prev ]]; then printf '\n'; fi
+            printf '    '
+        fi
+        if [[ $spec == path:* ]]; then
+            printf 'use "%s" from "%s"' "$key" "${spec#path:}"
+        else
+            printf 'use "%s" "%s"' "$key" "$spec"
+        fi
+        if [[ $first == "$last" ]]; then printf '\n'; fi
+    fi
+    tail -c "+$((last+1))" <"$file" ;;
+*) echo 'Egg: invalid manifest operation' >&2; exit 64 ;;
+esac

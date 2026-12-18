@@ -1,0 +1,149 @@
+Fri Dec 18 18:19:11 CST 2026
+recursion_fibonacci 1 kun 42.0644 [6765000.0]
+recursion_fibonacci 1 v8 109.8044 [6765000.0]
+recursion_fibonacci 1 c 12.9492 [6765000.0]
+recursion_fibonacci 2 v8 101.7917 [6765000.0]
+recursion_fibonacci 2 c 14.1084 [6765000.0]
+recursion_fibonacci 2 kun 45.6446 [6765000.0]
+recursion_fibonacci 3 c 13.3153 [6765000.0]
+recursion_fibonacci 3 kun 41.6289 [6765000.0]
+recursion_fibonacci 3 v8 83.4552 [6765000.0]
+recursion_fibonacci 4 kun 38.2219 [6765000.0]
+recursion_fibonacci 4 v8 94.5306 [6765000.0]
+recursion_fibonacci 4 c 11.4186 [6765000.0]
+recursion_fibonacci 5 v8 97.1007 [6765000.0]
+recursion_fibonacci 5 c 11.8061 [6765000.0]
+recursion_fibonacci 5 kun 35.0064 [6765000.0]
+parse_integers 1 kun 32.398 [214786792678288.0]
+parse_integers 1 v8 54.5776 [214786792678288.0]
+parse_integers 1 c 9.5628 [214786792678288.0]
+parse_integers 2 v8 46.2165 [214786792678288.0]
+parse_integers 2 c 8.5853 [214786792678288.0]
+parse_integers 2 kun 36.9956 [214786792678288.0]
+parse_integers 3 c 9.1937 [214786792678288.0]
+parse_integers 3 kun 35.7245 [214786792678288.0]
+parse_integers 3 v8 55.2791 [214786792678288.0]
+parse_integers 4 kun 35.0768 [214786792678288.0]
+parse_integers 4 v8 49.8787 [214786792678288.0]
+parse_integers 4 c 7.6387 [214786792678288.0]
+parse_integers 5 v8 45.055 [214786792678288.0]
+parse_integers 5 c 7.6483 [214786792678288.0]
+parse_integers 5 kun 27.2367 [214786792678288.0]
+print_to_file 1 kun 24.1742 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 1 v8 36.9917 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 1 c 9.7695 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 2 v8 35.0834 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 2 c 7.6169 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 2 kun 22.8528 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 3 c 7.4613 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 3 kun 23.6171 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 3 v8 40.5472 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 4 kun 21.933 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 4 v8 37.3346 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 4 c 7.5493 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 5 v8 43.9852 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 5 c 8.404 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+print_to_file 5 kun 25.112 {'bytes': 1177795, 'sha256': '4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c
+userfunc_mandelbrot 1 kun 65.8745 [14791000.0]
+userfunc_mandelbrot 1 v8 73.2718 [14791000.0]
+userfunc_mandelbrot 1 c 40.1634 [14791000.0]
+userfunc_mandelbrot 2 v8 74.5314 [14791000.0]
+userfunc_mandelbrot 2 c 35.8842 [14791000.0]
+userfunc_mandelbrot 2 kun 68.5618 [14791000.0]
+userfunc_mandelbrot 3 c 34.8213 [14791000.0]
+userfunc_mandelbrot 3 kun 64.637 [14791000.0]
+userfunc_mandelbrot 3 v8 81.6351 [14791000.0]
+userfunc_mandelbrot 4 kun 68.2923 [14791000.0]
+userfunc_mandelbrot 4 v8 78.7186 [14791000.0]
+userfunc_mandelbrot 4 c 36.0967 [14791000.0]
+userfunc_mandelbrot 5 v8 92.3886 [14791000.0]
+userfunc_mandelbrot 5 c 36.3199 [14791000.0]
+userfunc_mandelbrot 5 kun 73.5217 [14791000.0]
+recursion_quicksort 1 kun 77.2979 [0.0, 833128649.618135]
+recursion_quicksort 1 v8 88.1861 [0.0, 833128649.6181346]
+recursion_quicksort 1 c 35.0163 [0.0, 833128649.6181346]
+recursion_quicksort 2 v8 97.9318 [0.0, 833128649.6181346]
+recursion_quicksort 2 c 32.0563 [0.0, 833128649.6181346]
+recursion_quicksort 2 kun 75.8993 [0.0, 833128649.618135]
+recursion_quicksort 3 c 33.2773 [0.0, 833128649.6181346]
+recursion_quicksort 3 kun 87.6522 [0.0, 833128649.618135]
+recursion_quicksort 3 v8 88.3942 [0.0, 833128649.6181346]
+recursion_quicksort 4 kun 89.1022 [0.0, 833128649.618135]
+recursion_quicksort 4 v8 89.9375 [0.0, 833128649.6181346]
+recursion_quicksort 4 c 33.2453 [0.0, 833128649.6181346]
+recursion_quicksort 5 v8 92.6365 [0.0, 833128649.6181346]
+recursion_quicksort 5 c 29.811 [0.0, 833128649.6181346]
+recursion_quicksort 5 kun 89.3355 [0.0, 833128649.618135]
+iteration_pi_sum 1 kun 5.6946 [1.64483407184807, 822.417035924034]
+iteration_pi_sum 1 v8 39.0641 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 1 c 3.5753 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 2 v8 38.9789 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 2 c 4.2122 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 2 kun 5.3949 [1.64483407184807, 822.417035924034]
+iteration_pi_sum 3 c 4.1897 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 3 kun 5.4457 [1.64483407184807, 822.417035924034]
+iteration_pi_sum 3 v8 39.329 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 4 kun 6.5983 [1.64483407184807, 822.417035924034]
+iteration_pi_sum 4 v8 41.9273 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 4 c 4.4933 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 5 v8 45.8656 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 5 c 6.0895 [1.6448340718480652, 822.4170359240342]
+iteration_pi_sum 5 kun 6.3381 [1.64483407184807, 822.417035924034]
+matrix_statistics 1 kun 36.7256 [0.741433596464374, 0.790010265567734]
+matrix_statistics 1 v8 94.914 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 1 c 6.3521 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 2 v8 94.113 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 2 c 5.435 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 2 kun 34.1465 [0.741433596464374, 0.790010265567734]
+matrix_statistics 3 c 6.8149 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 3 kun 35.4284 [0.741433596464374, 0.790010265567734]
+matrix_statistics 3 v8 98.7309 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 4 kun 34.2867 [0.741433596464374, 0.790010265567734]
+matrix_statistics 4 v8 98.4899 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 4 c 4.9414 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 5 v8 96.956 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 5 c 5.3028 [0.7414335964643746, 0.7900102655677336]
+matrix_statistics 5 kun 32.4623 [0.741433596464374, 0.790010265567734]
+matrix_multiply 1 kun 1003.6587 [243.818782477441, 249733420.734537]
+matrix_multiply 1 v8 1385.1852 [243.81878247744106, 249733420.73453736]
+matrix_multiply 1 c 84.0638 [243.81878247744106, 249733420.73453736]
+matrix_multiply 2 v8 1398.8102 [243.81878247744106, 249733420.73453736]
+matrix_multiply 2 c 81.2781 [243.81878247744106, 249733420.73453736]
+matrix_multiply 2 kun 1024.0081 [243.818782477441, 249733420.734537]
+matrix_multiply 3 c 79.6136 [243.81878247744106, 249733420.73453736]
+matrix_multiply 3 kun 1003.2949 [243.818782477441, 249733420.734537]
+matrix_multiply 3 v8 1440.8921 [243.81878247744106, 249733420.73453736]
+matrix_multiply 4 kun 1037.4729 [243.818782477441, 249733420.734537]
+matrix_multiply 4 v8 1381.4789 [243.81878247744106, 249733420.73453736]
+matrix_multiply 4 c 82.8949 [243.81878247744106, 249733420.73453736]
+matrix_multiply 5 v8 1368.4497 [243.81878247744106, 249733420.73453736]
+matrix_multiply 5 c 82.719 [243.81878247744106, 249733420.73453736]
+matrix_multiply 5 kun 1005.1753 [243.818782477441, 249733420.734537]
+Fri Dec 18 18:19:37 CST 2026
+All 120 process results matched independent checks.
+Fri Dec 18 18:19:37 CST 2026
+recursion_fibonacci kun 1176
+recursion_fibonacci v8 53296
+recursion_fibonacci c 1696
+parse_integers kun 4504
+parse_integers v8 55260
+parse_integers c 1692
+print_to_file kun 1176
+print_to_file v8 56540
+print_to_file c 1636
+userfunc_mandelbrot kun 1176
+userfunc_mandelbrot v8 56396
+userfunc_mandelbrot c 1696
+recursion_quicksort kun 1712
+recursion_quicksort v8 56748
+recursion_quicksort c 1696
+iteration_pi_sum kun 1172
+iteration_pi_sum v8 55336
+iteration_pi_sum c 1696
+matrix_statistics kun 1432
+matrix_statistics v8 56532
+matrix_statistics c 2192
+matrix_multiply kun 3504
+matrix_multiply v8 60016
+matrix_multiply c 3232
+Fri Dec 18 18:19:47 CST 2026

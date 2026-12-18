@@ -1,0 +1,57 @@
+// Recover at file level and independently at each numeric cell.
+import std.csv
+import std.string
+
+enum Reading {
+    Seen(int),
+    Invalid(string),
+    Missing
+}
+
+fn classify(text_value: string) -> Reading {
+    let s = string.trim(text_value)
+    if s == "" { return Missing }
+    match string.try_int(s) {
+        Ok(n) => {
+            if n < 0 { return Invalid("negative count") }
+            return Seen(n)
+        }
+        Err(reason) => return Invalid(reason)
+    }
+}
+
+fn first<T>(xs: List<T>) -> Option<T> {
+    return xs.try_get(0)
+}
+
+fn main() {
+    match csv.try_read("examples/survey.csv") {
+        Err(reason) => { print("无法读表："); println(reason); exit(1) }
+        Ok(t) => {
+            if t.cols != 2 { println("需要两列"); exit(2) }
+            let totals = Map<string, int>()
+            let names = List<string>()
+            let total = 0
+            let row = 1
+            while row < t.rows {
+                let name = csv.get(t, row, 0)
+                match classify(csv.get(t, row, 1)) {
+                    Reading.Seen(n) => {
+                        if !totals.has(name) { names.push(name) }
+                        totals.put(name, totals.get(name, 0) + n)
+                        total = total + n
+                    }
+                    Invalid(why) => { print(name); print("：跳过无效值，"); println(why) }
+                    Missing => { print(name); println("：未记录") }
+                }
+                row = row + 1
+            }
+            match first<string>(names) {
+                Some(bird) => { print(bird); print(" 小计 "); println(totals.get(bird, 0)) }
+                None => println("没有有效记录")
+            }
+            print("有效鸟种 "); println(names.len())
+            print("观测总数 "); println(total)
+        }
+    }
+}

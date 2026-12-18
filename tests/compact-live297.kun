@@ -1,0 +1,70 @@
+import std.json
+import std.string
+
+fn read_doc(x: int) -> json_doc {
+    let s = string.concat("{\"a\":",string.from_int(x))
+    let data = string.concat(s,",\"big\":9223372036854775808,\"bad\":33.5,\"missing\":null,\"row\":[{\"\\u9e1f\":-9223372036854775808}]}")
+    match json.parse(data) {
+        Ok(doc) => return doc
+        Err(e) => {println(e);exit(13)}
+    }
+}
+fn pressure(n: int) {
+    let i = 0
+    let tmps = array(int, 3)
+    while i < n {
+        tmps = array(int, 12+i%41)
+        if tmps[1] != 0 { exit(14) }
+        tmps[1]=i
+        i=i+1
+    }
+    if tmps[1] != n-1 { exit(15) }
+}
+fn stress(d:json_doc) {
+    let alias=d
+    let k = json.get(alias,0,"a")
+    let inner = json.at(alias,json.get(alias,0,"row"),0)
+    let bird = json.get(alias,inner,"鸟")
+    let big = json.get(alias,0,"big")
+    let bad = json.get(alias,0,"bad")
+    let missing = json.get(alias,0,"missing")
+    pressure(4507)
+    match json.int(d,big) {
+        Ok(ignored) => exit(17)
+        Err(held) => {
+            pressure(10001)
+            match json.int(alias,k) {
+                Ok(v) => println(v)
+                Err(unused) => exit(18)
+            }
+            match json.int(d,bad) {
+                Ok(ignored) => exit(19)
+                Err(why) => {
+                    pressure(8000)
+                    match json.int(alias,bird) {
+                        Ok(n) => println(n)
+                        Err(x) => println(x)
+                    }
+                    println(why)
+                }
+            }
+            println(held)
+        }
+    }
+    match json.int(d,missing) {
+        Err(e) => { pressure(4000); println(e) }
+        Ok(ignored) => exit(20)
+    }
+    pressure(5000)
+    match json.int(d,k) {
+        Ok(n) => println(n)
+        Err(e) => println(e)
+    }
+}
+fn main() {
+    let doc=read_doc(524294)
+    stress(doc)
+    let other=read_doc(9223372036854775807i)
+    stress(other)
+}
+

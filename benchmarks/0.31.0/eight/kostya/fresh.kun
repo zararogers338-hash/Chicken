@@ -1,0 +1,35 @@
+
+fn main() {
+
+let input=array(byte,131072); let enc=array(byte,174764); let back=array(byte,131072); let tab=array(int,64); let rev=array(int,128);
+let i=0;let t=0;let j=0;let a=0;let b=0;let c=0; let sum=0;
+while(i<64){
+ if(i<26){tab[i]=i+65;}else if(i<52){tab[i]=i+71;}else if(i<62){tab[i]=i-4;}else if(i==62){tab[i]=43;}else{tab[i]=47;}
+ rev[tab[i]]=i;i=i+1;
+}
+i=0;while(i<131072){input[i]=byte(97);i=i+1;}
+while(t<@N@){
+enc=array(byte,0);back=array(byte,0);enc=array(byte,174764);back=array(byte,131072);
+ i=0;j=0;
+ while(i<131070){
+  a=int(input[i]);b=int(input[i+1]);c=int(input[i+2]);
+  enc[j]=byte(tab[int(a/4)]);enc[j+1]=byte(tab[(a%4)*16+int(b/16)]);enc[j+2]=byte(tab[(b%16)*4+int(c/64)]);enc[j+3]=byte(tab[c%64]);
+  i=i+3;j=j+4;
+ }
+ a=int(input[i]);b=int(input[i+1]);
+ enc[j]=byte(tab[int(a/4)]);enc[j+1]=byte(tab[(a%4)*16+int(b/16)]);enc[j+2]=byte(tab[(b%16)*4]);enc[j+3]=byte(61);
+ sum=sum+int(enc[t%174764]);
+ j=0;i=0;
+ while(j<174760){
+  a=rev[int(enc[j])];b=rev[int(enc[j+1])];c=rev[int(enc[j+2])];
+  back[i]=byte(a*4+int(b/16)); back[i+1]=byte((b%16)*16+int(c/4));back[i+2]=byte((c%4)*64+rev[int(enc[j+3])]);
+  i=i+3;j=j+4;
+ }
+ a=rev[int(enc[j])];b=rev[int(enc[j+1])];c=rev[int(enc[j+2])];
+ back[i]=byte(a*4+int(b/16));back[i+1]=byte((b%16)*16+int(c/4));
+ sum=sum+int(back[t%131072]); t=t+1;
+}
+i=0;
+while(i<131072){if(back[i]!=input[i]){println(-1);}i=i+1;}
+println(sum);println(174764*t);println(131072*t);
+}

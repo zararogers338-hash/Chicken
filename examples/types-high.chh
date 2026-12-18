@@ -1,0 +1,21 @@
+# Compile with ./bin/chicken run examples/types-high.chh
+(typed)
+(struct reading (string station) (int change) (float value) (bool valid))
+
+(fn main ()
+    (let (reading r) (new reading "North" (- 1 2) 18.75 true))
+    (let history (array float 2))
+    (store history 0 (field r value))
+    (put r value (call adjust r))
+    (store history 1 (field r value))
+    (print (field r station))
+    (text "  delta=")
+    (print (field r change))
+    (text "  value=")
+    (print (at history 1))
+    (text "  valid=")
+    (print (and (field r valid) (< 0.0 (at history 1))))
+    (putc 10))
+
+(fn adjust ((reading r)) float
+    (return (+ (field r value) (as float (field r change)))))

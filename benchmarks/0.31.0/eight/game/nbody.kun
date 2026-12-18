@@ -1,0 +1,91 @@
+
+fn main() {
+let x=array(float,5); let y=array(float,5); let z=array(float,5); let vx=array(float,5); let vy=array(float,5); let vz=array(float,5); let w=array(float,5); let r=array(float,25);
+x[0]=float.from_bits(0u);
+y[0]=float.from_bits(0u);
+z[0]=float.from_bits(0u);
+vx[0]=float.from_bits(0u);
+vy[0]=float.from_bits(0u);
+vz[0]=float.from_bits(0u);
+w[0]=float.from_bits(4630752910647379422u);
+x[1]=float.from_bits(4617136985637443884u);
+y[1]=float.from_bits(13831276472945335164u);
+z[1]=float.from_bits(13815503212731821040u);
+vx[1]=float.from_bits(4603636522180398268u);
+vy[1]=float.from_bits(4613514450253485211u);
+vz[1]=float.from_bits(13806297956130359061u);
+w[1]=float.from_bits(4585593052079010776u);
+x[2]=float.from_bits(4620886515960171111u);
+y[2]=float.from_bits(4616330128746480048u);
+z[2]=float.from_bits(13824312888416487036u);
+vx[2]=float.from_bits(13830602978996229186u);
+vy[2]=float.from_bits(4610900871547424531u);
+vz[2]=float.from_bits(4576004977915405236u);
+w[2]=float.from_bits(4577659745833829943u);
+x[3]=float.from_bits(4623448502799161807u);
+y[3]=float.from_bits(13848068476887262846u);
+z[3]=float.from_bits(13820585560578031008u);
+vx[3]=float.from_bits(4607555276345777135u);
+vy[3]=float.from_bits(13829371927649893317u);
+vz[3]=float.from_bits(13800770248941649532u);
+w[3]=float.from_bits(4565592097032511155u);
+x[4]=float.from_bits(4624847617829197610u);
+y[4]=float.from_bits(13851360893013107232u);
+z[4]=float.from_bits(4595626498235032896u);
+vx[4]=float.from_bits(4606994084859067466u);
+vy[4]=float.from_bits(4603531791922690979u);
+vz[4]=float.from_bits(13808541718954796534u);
+w[4]=float.from_bits(4566835785178257836u);
+
+let i=0; let j=0; let t=0;
+let dx=0.0; let dy=0.0; let dz=0.0; let r2=0.0; let h=0.0; let m=0.0; let e=0.0;
+i=1;
+while (i<5){
+ vx[0]=vx[0]-vx[i]*w[i]; vy[0]=vy[0]-vy[i]*w[i]; vz[0]=vz[0]-vz[i]*w[i]; i=i+1;
+}
+vx[0]=vx[0]/w[0]; vy[0]=vy[0]/w[0]; vz[0]=vz[0]/w[0];
+i=0;
+while(i<25){ r[i]=20.0; i=i+1; }
+t=0;
+while (t<2){
+ e=0.0; i=0;
+ while(i<5){
+  e=e+0.5*w[i]*(vx[i]*vx[i]+vy[i]*vy[i]+vz[i]*vz[i]);
+  j=i+1;
+  while(j<5){
+   dx=x[i]-x[j]; dy=y[i]-y[j]; dz=z[i]-z[j];
+   r2=dx*dx+dy*dy+dz*dz;
+   h=r[i*5+j];
+   let a=0;
+   while(a<12){h=0.5*(h+r2/h); a=a+1;}
+   r[i*5+j]=h; e=e-w[i]*w[j]/h;
+   j=j+1;
+  }
+  i=i+1;
+ }
+ println(e);
+ if(t==0){
+  let step=0;
+  while(step<@N@){
+   i=0;
+   while(i<5){
+    j=i+1;
+    while(j<5){
+     dx=x[i]-x[j]; dy=y[i]-y[j]; dz=z[i]-z[j];
+     r2=dx*dx+dy*dy+dz*dz;
+     h=r[i*5+j]; h=0.5*(h+r2/h);h=0.5*(h+r2/h);h=0.5*(h+r2/h);h=0.5*(h+r2/h);
+     r[i*5+j]=h; m=0.01/(r2*h);
+     vx[i]=vx[i]-dx*w[j]*m;vy[i]=vy[i]-dy*w[j]*m;vz[i]=vz[i]-dz*w[j]*m;
+     vx[j]=vx[j]+dx*w[i]*m;vy[j]=vy[j]+dy*w[i]*m;vz[j]=vz[j]+dz*w[i]*m;
+     j=j+1;
+    }
+    i=i+1;
+   }
+   i=0;
+   while (i<5){x[i]=x[i]+0.01*vx[i];y[i]=y[i]+0.01*vy[i];z[i]=z[i]+0.01*vz[i];i=i+1;}
+   step=step+1;
+  }
+ }
+ t=t+1;
+}
+}

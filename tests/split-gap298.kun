@@ -1,0 +1,55 @@
+import std.string
+struct Owner {
+ words: strs
+ id: string
+}
+fn churn(times:int){
+ let i=0
+ while i<times {
+  let x=array(int,3+i%4)
+  x[0]=i*3
+  i=i+1
+ }
+}
+fn update(h:Owner, idx:int, n:int) {
+ let s=string.concat("S",string.from_int(n))
+ h.words[idx]=s
+ h.id=string.concat("P",s)
+}
+fn main() {
+ let n=int(read())
+ let pace=int(read())
+ let iters=int(read())
+ let extra=int(read())
+ let gap=array(int,300000)
+ let k=array(int,47500+n)
+ let b=array(int,47500)
+ let c=array(int,47500)
+ let d=array(int,47500)
+ k[47499]=203
+ let a=array(string,8194)
+ let h=new Owner(a,"ok")
+ gap=array(int,1)
+ kfc()
+ gcstep(4)
+ churn(35)
+ gcstep(pace)
+ let i=0
+ while i<iters {
+    update(h,(i*151)%8194,i)
+    churn(pace*2)
+    println(h.words[(i*151)%8194])
+    println(h.id)
+    i=i+1
+ }
+ let wanted=array(int,260000+extra*100)
+ wanted[259999]=377
+ i=0
+ while i<iters {
+    println(a[(i*151)%8194])
+    i=i+1
+ }
+ kfc()
+ println(gap[0]+b[0]+c[0]+d[0]+k[47499]+wanted[259999])
+ println(h.id)
+}

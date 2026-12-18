@@ -1,0 +1,111 @@
+{
+  "row": {
+    "name": "knucleotide",
+    "scale": "250000_in",
+    "kind": "adapted",
+    "verified": true,
+    "note": "滚动编码，输出全部单碱基、双碱基和指定五个片段计数。省去通用哈希表构建。",
+    "rounds": 3,
+    "kun_ms": 13.974192,
+    "kun_kib": 1944,
+    "v8_ms": 134.930313,
+    "v8_kib": 57752,
+    "c_ms": 8.080597,
+    "c_kib": 1636
+  },
+  "cpu": 18,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 13457392,
+        "peak_kib": 1944,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      },
+      {
+        "elapsed_ns": 13974192,
+        "peak_kib": 1944,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      },
+      {
+        "elapsed_ns": 14440767,
+        "peak_kib": 1944,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 150702502,
+        "peak_kib": 57752,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      },
+      {
+        "elapsed_ns": 133086960,
+        "peak_kib": 56472,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      },
+      {
+        "elapsed_ns": 134930313,
+        "peak_kib": 58252,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 7108014,
+        "peak_kib": 1636,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      },
+      {
+        "elapsed_ns": 10358729,
+        "peak_kib": 1636,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      },
+      {
+        "elapsed_ns": 8080597,
+        "peak_kib": 1636,
+        "length": 155,
+        "sha256": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+        "head": "1250000\n378721\n247412\n246904\n376963\n114710\n75004\n74812\n114195\n74983\n48935\n48871\n74622\n74819\n48844\n48776\n74465\n114208\n74629\n74445\n113681\n14717\n4463\n472\n9\n9\n"
+      }
+    ]
+  },
+  "params": null,
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=15740 out=634 transport=start\nKun opt: 5390 -> 3493 instructions | folded=20 identity=0 branches=12 dead_blocks=231 jumps=14 direct_loads=5 duplicate_resets=20 inlined=0 scalar_slots=0 clean_resets=63 forwarded=0 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=17474 out=1917 transport=reuse\nKun native: CHN3 3494 records, 107850 bytes; groups=953 register_ops=2441 typed=39 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=104 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2441 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=23 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=5 adaptive=1 small_json_sites=0 barrier_sites=80 fast_barrier_sites=80 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=5 print_groups=4 print_fragments=8 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=1 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=1 bit_ops=6 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=18 nest_defs=39 range_hoists=10 checked_indices=6 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=10634 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=6 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/kn/tmpzxb0jtxm/knucleotide-\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "knucleotide-.kun": "ead099c0448e261aefcc5a29db1752693952d7c7b0ecc504bcf02711538ce435",
+    "knucleotide-.c": "12276bc74a129c85e7d5981f4c006d2909ce1e19243a7dd16c4fdcd2c84cfc34",
+    "knucleotide-.cjs": "fa5a47dcab386a00fae566092d55a5bb1a12ce0e36392365636177961374bcb7"
+  },
+  "native": {
+    "kun": "1e76e382f49f67443d771ba63bdb992284e7afab9251ace1f94688e87f862d33",
+    "c": "a376364897b2fb3783ae69048344de992657a4c33cc9c4f89678587101090e26"
+  }
+}

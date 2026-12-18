@@ -1,0 +1,263 @@
+// DeltaBlue incremental constraint solver, integer variable ids (0 is null).
+// Kinds 1, 2, 3 and 4 stand for equality, scale, stay and edit respectively.
+// The projection workload shares scale and offset at variable ids 1 and 2.
+struct planner {
+    val: ints
+    walk: ints
+    stay: bools
+    mark: ints
+    owner: ints
+    first: ints
+    links: ints
+    edges: ints
+    a: ints
+    b: ints
+    strength: ints
+    kind: ints
+    out: ints
+    todo: ints
+    endq: int
+    n: int
+    nedges: int
+    stamp: int
+}
+
+fn new_planner(n: int) -> planner {
+    let p = new planner(array(int,n),array(int,n),array(bool,n),array(int,n),array(int,n),array(int,n),array(int,n*4),array(int,n*4),array(int,n),array(int,n),array(int,n),array(int,n),array(int,n),array(int,n*2),0,0,0,1)
+    let i = 1
+    while i < n {
+        p.walk[i] = 10000
+        p.stay[i] = true
+        i = i+1
+    }
+    return p
+}
+
+fn bind_var(p: planner, c: int, v: int) {
+    let e = p.nedges+1
+    p.nedges = e
+    p.edges[e] = c
+    p.links[e] = p.first[v]
+    p.first[v] = e
+}
+
+fn run_one(p: planner, c: int) {
+    let kind = p.kind[c]
+    let out = p.out[c]
+    let x = p.a[c]
+    let y = p.b[c]
+    if kind == 1 {
+        if out == y { p.val[y] = p.val[x] }
+        else { p.val[x] = p.val[y] }
+    } else if kind == 2 {
+        if out == y { p.val[y] = p.val[x] * p.val[1] + p.val[2] }
+        else { p.val[x] = (p.val[y]-p.val[2])/p.val[1] }
+    }
+}
+
+fn refresh(p: planner, c: int) {
+    let out = p.out[c]
+    let kind = p.kind[c]
+    p.walk[out] = p.strength[c]
+    if kind >= 3 {
+        p.stay[out] = kind != 4
+    } else {
+        let src = p.a[c]
+        if src == out { src = p.b[c] }
+        if p.walk[src] > p.walk[out] { p.walk[out] = p.walk[src] }
+        p.stay[out] = p.stay[src]
+        if kind == 2 { p.stay[out] = p.stay[out] && p.stay[1] && p.stay[2] }
+        if p.stay[out] { run_one(p,c) }
+    }
+}
+
+fn consumers(p: planner, v: int) {
+    let e = p.first[v]
+    while e > 0 {
+        let c = p.edges[e]
+        if c != p.owner[v] && p.out[c] != 0 {
+            p.todo[p.endq] = c
+            p.endq = p.endq+1
+        }
+        e = p.links[e]
+    }
+}
+
+fn satisfy(p: planner, first: int) {
+    p.stamp = p.stamp+1
+    let mark = p.stamp
+    let c = first
+    while c > 0 {
+        let x = p.a[c]
+        let y = p.b[c]
+        let out = x
+        if y != 0 {
+            if p.mark[x] == mark || (p.mark[y] != mark && p.walk[x] <= p.walk[y]) { out = y }
+        }
+        if p.mark[out] == mark || p.strength[c] >= p.walk[out] {
+            if p.strength[c] == -800 { exit(72) }
+            return
+        }
+        p.out[c] = out
+        if y != 0 {
+            if out == x { p.mark[y] = mark }
+            else { p.mark[x] = mark }
+            if p.kind[c] == 2 {
+                p.mark[1] = mark
+                p.mark[2] = mark
+            }
+        }
+        let old = p.owner[out]
+        if old > 0 { p.out[old] = 0 }
+        p.owner[out] = c
+        p.todo[0] = c
+        p.endq = 1
+        let i = 0
+        while i < p.endq {
+            let current = p.todo[i]
+            if p.mark[p.out[current]] == mark { exit(73) }
+            refresh(p,current)
+            consumers(p,p.out[current])
+            i = i+1
+        }
+        p.mark[out] = mark
+        c = old
+    }
+}
+
+fn constraint(p: planner, kind: int, a: int, b: int, strength: int) -> int {
+    let c = p.n+1
+    p.n = c
+    p.a[c] = a
+    p.b[c] = b
+    p.strength[c] = strength
+    p.kind[c] = kind
+    bind_var(p,c,a)
+    if b > 0 { bind_var(p,c,b) }
+    if kind == 2 {
+        bind_var(p,c,1)
+        bind_var(p,c,2)
+    }
+    satisfy(p,c)
+    return c
+}
+
+fn remove_edit(p: planner, edit: int) {
+    let start = p.out[edit]
+    p.kind[edit] = 0
+    p.out[edit] = 0
+    p.owner[start] = 0
+    p.walk[start] = 10000
+    p.stay[start] = true
+    let lost = array(int,p.n+1)
+    let n = 0
+    p.todo[0] = start
+    p.endq = 1
+    let i = 0
+    while i < p.endq {
+        let v = p.todo[i]
+        let e = p.first[v]
+        while e > 0 {
+            let c = p.edges[e]
+            if p.kind[c] != 0 {
+                if p.out[c] == 0 {
+                    let j = n
+                    while j > 0 && p.strength[lost[j-1]] > p.strength[c] {
+                        lost[j] = lost[j-1]
+                        j = j-1
+                    }
+                    lost[j] = c
+                    n = n+1
+                } else if c != p.owner[v] {
+                    refresh(p,c)
+                    p.todo[p.endq] = p.out[c]
+                    p.endq = p.endq+1
+                }
+            }
+            e = p.links[e]
+        }
+        i = i+1
+    }
+    i = 0
+    while i < n {
+        satisfy(p,lost[i])
+        i = i+1
+    }
+}
+
+fn change(p: planner, v: int, value: int, check: int) {
+    let edit = constraint(p,4,v,0,-400)
+    let plan = array(int,p.n+1)
+    let count = 0
+    p.stamp = p.stamp+1
+    p.todo[0] = edit
+    p.endq = 1
+    let i = 0
+    while i < p.endq {
+        let c = p.todo[i]
+        let out = p.out[c]
+        let src = p.a[c]
+        if src == out { src = p.b[c] }
+        if p.mark[out] != p.stamp && (src == 0 || p.stay[src] || p.owner[src] == 0 || p.mark[src] == p.stamp) {
+            plan[count] = c
+            count = count+1
+            p.mark[out] = p.stamp
+            consumers(p,out)
+        }
+        i = i+1
+    }
+    let repeat = 10
+    if check > 0 { repeat = 100 }
+    i = 0
+    while i < repeat {
+        p.val[v] = value
+        if check > 0 { p.val[v] = i }
+        let k = 0
+        while k < count {
+            run_one(p,plan[k])
+            k = k+1
+        }
+        if check > 0 && p.val[check] != i { exit(74) }
+        i = i+1
+    }
+    remove_edit(p,edit)
+}
+
+fn bench(n: int) -> int {
+    let chain = new_planner(n+8)
+    let i = 1
+    while i <= n {
+        constraint(chain,1,i,i+1,-800)
+        i = i+1
+    }
+    constraint(chain,3,n+1,0,-200)
+    change(chain,1,0,n+1)
+    let p = new_planner(2*n+10)
+    p.val[1] = 10
+    p.val[2] = 1000
+    i = 1
+    while i <= n {
+        p.val[2*i+1] = i
+        p.val[2*i+2] = i
+        constraint(p,3,2*i+1,0,0)
+        constraint(p,2,2*i+1,2*i+2,-800)
+        i = i+1
+    }
+    change(p,2*n+1,17,0)
+    if p.val[2*n+2] != 1170 { return 0 }
+    change(p,2*n+2,1050,0)
+    if p.val[2*n+1] != 5 { return 0 }
+    change(p,1,5,0)
+    i = 1
+    while i < n {
+        if p.val[2*i+2] != i*5+1000 { return 0 }
+        i = i+1
+    }
+    change(p,2,2000,0)
+    i = 1
+    while i < n {
+        if p.val[2*i+2] != i*5+2000 { return 0 }
+        i = i+1
+    }
+    return 1
+}

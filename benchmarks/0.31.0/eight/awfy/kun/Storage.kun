@@ -1,0 +1,24 @@
+// Recursive per-node allocations. Completed children are represented by lengths.
+fn tree(depth: int, state: ints) -> int {
+    state[0] = state[0] + 1
+    if depth == 1 {
+        state[1] = (state[1] * 1309 + 13849) % 65536
+        let leaf = array(int, state[1] % 10 + 1)
+        return len(leaf)
+    }
+    let node = array(int, 4)
+    let i = 0
+    while i < 4 {
+        node[i] = tree(depth - 1, state)
+        i = i + 1
+    }
+    return len(node)
+}
+
+fn bench(size: int) -> int {
+    let state = array(int, 2)
+    state[1] = 74755
+    let result = tree(7, state)
+    if result != 4 { exit(70) }
+    return state[0]
+}

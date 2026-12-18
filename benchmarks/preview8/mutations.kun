@@ -1,0 +1,42 @@
+// The old array is the only owner of the fresh string after write() returns.
+fn replace(labels: strs, index: int, value: int) {
+    let raw = array(byte, 2)
+    raw[0] = byte(65 + value % 23)
+    raw[1] = byte(97 + value % 19)
+    labels[index] = freeze(raw, 2)
+}
+
+fn churn(labels: strs, ticket: int) -> int {
+    let i = 0
+    let sum = 0
+    while i < 24576 {
+        if i % 16 == 0 {
+            replace(labels, (i/16 * 37) % 1024 * 2, i + ticket)
+        }
+        let scratch = array(int, 2 + i % 11)
+        if scratch[1] != 0 { exit(52) }
+        scratch[1] = i + ticket
+        sum = sum + scratch[1]
+        i = i + 1
+    }
+    // Live labels span multiple minor and major cycles, including replacements.
+    i = 0
+    while i < 1024 {
+        let text = labels[2*i]
+        if len(text) != 2 { exit(53) }
+        sum = sum + (i+1) * (256 * int(text[0]) + int(text[1]))
+        i = i + 1
+    }
+    return sum
+}
+
+fn main() {
+    let labels = array(string, 2048)
+    gcstep(256)
+    kfc()
+    let token = read()
+    while token < 255u {
+        println(churn(labels, int(token)))
+        token = read()
+    }
+}

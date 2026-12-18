@@ -1,0 +1,92 @@
+[
+  {
+    "lang": "kun",
+    "round": 1,
+    "cpu": 0,
+    "ms": 719.436186,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "v8",
+    "round": 1,
+    "cpu": 0,
+    "ms": 1259.237938,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "c",
+    "round": 1,
+    "cpu": 0,
+    "ms": 572.014737,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "v8",
+    "round": 2,
+    "cpu": 0,
+    "ms": 1215.343486,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "c",
+    "round": 2,
+    "cpu": 0,
+    "ms": 565.411729,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "kun",
+    "round": 2,
+    "cpu": 0,
+    "ms": 738.554365,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "c",
+    "round": 3,
+    "cpu": 0,
+    "ms": 588.00082,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "kun",
+    "round": 3,
+    "cpu": 0,
+    "ms": 873.483675,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  {
+    "lang": "v8",
+    "round": 3,
+    "cpu": 0,
+    "ms": 1146.186995,
+    "rc": 0,
+    "stdout": "agggtaaa|tttaccct 178\n[cgt]gggtaaa|tttaccc[acg] 624\na[act]ggtaaa|tttacc[agt]t 2120\nag[act]gtaaa|tttac[agt]ct 1444\nagg[act]taaa|ttta[agt]cct 2723\naggg[acg]aaa|ttt[cgt]ccct 767\nagggt[cgt]aa|tt[acg]accct 713\nagggta[cgt]a|t[acg]taccct 805\nagggtaa[cgt]|[acg]ttaccct 1086\n\n25416745\n25000000\n13694114\n",
+    "stderr": "",
+    "input_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  }
+]

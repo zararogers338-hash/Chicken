@@ -1,0 +1,26 @@
+// Keep 32 million int elements live. Visit every 4 KiB page explicitly.
+// After the two high arrays die, verify zero-fill and reread the first.
+fn main() {
+    let a = array(int,10500000)
+    let b = array(int,10600000)
+    let c = array(int,10900000)
+    let i = 0
+    while i < len(a) { a[i]=i+1; i=i+512; }
+    i=0
+    while i < len(b) { b[i]=i+2; i=i+512; }
+    i=0
+    while i < len(c) { c[i]=i+3; i=i+512; }
+    a[10499999]=17
+    b[10599999]=23
+    c[10899999]=31
+    kfc()
+    println(len(a)+len(b)+len(c))
+    println(a[10499999]+b[10599999]+c[10899999])
+    println(b[10000384]+c[10000384])
+    b=a
+    c=a
+    kfc()
+    let fresh=array(int,21000000)
+    println(fresh[0]+fresh[10000384]+fresh[20999999])
+    println(a[10499999]+b[10499999]+c[10499999])
+}

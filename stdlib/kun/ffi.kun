@@ -1,0 +1,148 @@
+// std.ffi. Handles are process-local integers. No pointer crosses the ABI.
+fn ffi_request(op: int, handle: int, flag: int, buf: bytes) -> int {
+    if op < 64 || op > 71 || handle < 0 || handle > 2147483647 || flag < 0 || flag > 65535 || len(buf) < 4 || len(buf) > 65536 {
+        readn(1263861760u + 71u * 65536u, array(byte, 4))
+        return -1
+    }
+    let n = handle
+    let i = 0
+    while i < 4 {
+        buf[i] = byte(n % 256)
+        n = n / 256
+        i = i + 1
+    }
+    let raw = readn(1263861760u + uint(op) * 65536u + uint(flag), buf)
+    if raw > 9223372036854775807u {
+        return -1
+    }
+    return int(raw)
+}
+
+fn ffi_error() -> string {
+    let b = array(byte, 384)
+    let n = ffi_request(70, 0, 0, b)
+    if n < 0 {
+        return "FFI service unavailable"
+    }
+    return freeze(b, n)
+}
+
+fn ffi_copy(b: bytes, first: int, value: string) {
+    let i = 0
+    while i < len(value) {
+        b[first + i] = value[i]
+        i = i + 1
+    }
+}
+
+fn ffi_open(path: string) -> int {
+    if len(path) > 4095 {
+        return ffi_request(71, 0, 0, array(byte, 4))
+    }
+    let b = array(byte, len(path) + 4)
+    ffi_copy(b, 4, path)
+    return ffi_request(64, 0, 0, b)
+}
+
+fn ffi_close(lib: int) -> int {
+    return ffi_request(65, lib, 0, array(byte, 4))
+}
+
+fn ffi_bind(lib: int, symbol: string, signature: string) -> int {
+    if len(symbol) > 127 || len(signature) > 96 {
+        return ffi_request(71, 0, 0, array(byte, 4))
+    }
+    let b = array(byte, 4 + len(symbol) + len(signature))
+    ffi_copy(b, 4, symbol)
+    ffi_copy(b, 4 + len(symbol), signature)
+    return ffi_request(66, lib, len(symbol), b)
+}
+
+// Encode the sign separately so the minimum signed value is representable.
+fn ffi_number(f: int, pos: int, bits: int, negative: bool, tag: int) -> int {
+    if pos < 1 || pos > 16 {
+        return ffi_request(71, f, 0, array(byte, 4))
+    }
+    let b = array(byte, 12)
+    let i = 4
+    let current = bits
+    while i < 12 {
+        b[i] = byte(current % 256)
+        current = current / 256
+        i = i + 1
+    }
+    if negative {
+        b[11] = byte(int(b[11]) + 128)
+    }
+    return ffi_request(67, f, tag + pos, b)
+}
+
+fn ffi_arg_int(f: int, pos: int, value: int) -> int {
+    if value < 0 {
+        return ffi_number(f, pos, -1 - value, true, 0)
+    }
+    return ffi_number(f, pos, value, false, 0)
+}
+
+// The public FFI API intentionally normalizes negative zero.
+fn ffi_arg_float(f: int, pos: int, value: float) -> int {
+    let bits = float.bits(value)
+    return ffi_number(f, pos, int(bits % 9223372036854775808u), value < 0.0, 16384)
+}
+
+fn ffi_arg_text(f: int, pos: int, value: string) -> int {
+    if pos < 1 || pos > 16 || len(value) > 65532 {
+        return ffi_request(71, f, 0, array(byte, 4))
+    }
+    let b = array(byte, 4 + len(value))
+    ffi_copy(b, 4, value)
+    return ffi_request(67, f, 32768 + pos, b)
+}
+
+fn ffi_magnitude(b: bytes) -> int {
+    let x = int(b[7]) % 128
+    let i = 7
+    while i > 0 {
+        i = i - 1
+        x = x * 256 + int(b[i])
+    }
+    return x
+}
+
+fn ffi_call_int(f: int) -> Result<int, string> {
+    let b = array(byte, 8)
+    if ffi_request(68, f, 0, b) < 0 {
+        return Err(ffi_error())
+    }
+    let x = ffi_magnitude(b)
+    if int(b[7]) >= 128 {
+        return Ok(-1 - x)
+    }
+    return Ok(x)
+}
+
+fn ffi_call_float(f: int) -> Result<float, string> {
+    let b = array(byte, 8)
+    if ffi_request(68, f, 1, b) < 0 {
+        return Err(ffi_error())
+    }
+    let bits = uint(ffi_magnitude(b))
+    if bits == 0u { return Ok(0.0) }
+    if int(b[7]) >= 128 { bits = bits + 9223372036854775808u }
+    return Ok(float.from_bits(bits))
+}
+
+fn ffi_call_void(f: int) -> Result<int, string> {
+    if ffi_request(68, f, 2, array(byte, 8)) < 0 {
+        return Err(ffi_error())
+    }
+    return Ok(0)
+}
+
+fn ffi_reset(f: int) -> int {
+    return ffi_request(69, f, 1, array(byte, 4))
+}
+
+fn ffi_release(f: int) -> int {
+    return ffi_request(69, f, 0, array(byte, 4))
+}

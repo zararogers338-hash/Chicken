@@ -1,0 +1,161 @@
+// std.table: immutable UTF-8 tables and conversions to dense numeric columns.
+fn table_call(op: int, b: bytes) -> int {
+    if op < 1 || op > 22 || len(b) > 65536 {
+        readn(1263861760u + 94u * 65536u + 20u, array(byte, 1))
+        return -1
+    }
+    let n = readn(1263861760u + 94u * 65536u + uint(op), b)
+    if n > 9223372036854775807u {
+        return -1
+    }
+    return int(n)
+}
+
+fn table_error() -> string {
+    let b = array(byte, 256)
+    let n = table_call(19, b)
+    if n < 0 { return "table service unavailable" }
+    return freeze(b, n)
+}
+
+fn table_copy(b: bytes, pos: int, text: string) {
+    let i = 0
+    while i < len(text) {
+        b[pos + i] = text[i]
+        i = i + 1
+    }
+}
+
+fn table_read_csv(path: string) -> int {
+    if len(path) > 4095 { return table_call(20, array(byte, 1)) }
+    let b = array(byte, len(path))
+    table_copy(b, 0, path)
+    return table_call(1, b)
+}
+
+fn table_parse_csv(text: string) -> int {
+    if len(text) > 65536 { return table_call(20, array(byte, 1)) }
+    let b = array(byte, len(text))
+    table_copy(b, 0, text)
+    return table_call(2, b)
+}
+
+fn table_u32(b: bytes, pos: int, value: int) {
+    let n = value
+    let i = 0
+    while i < 4 {
+        b[pos + i] = byte(n % 256)
+        n = n / 256
+        i = i + 1
+    }
+}
+
+fn table_packet(h: int, idx: int, key: string, extra: string, minimum: int) -> bytes {
+    let n = 20 + len(key) + len(extra)
+    if n < minimum { n = minimum }
+    if h < 1 || h > 2147483647 || idx < 0 || idx > 2147483647 || n > 65536 {
+        return array(byte, 1)
+    }
+    let b = array(byte, n)
+    table_u32(b, 0, h)
+    table_u32(b, 4, idx)
+    table_u32(b, 8, len(key))
+    table_copy(b, 20, key)
+    table_copy(b, 20 + len(key), extra)
+    return b
+}
+
+fn table_close(h: int) -> int {
+    return table_call(3, table_packet(h, 0, "", "", 0))
+}
+
+fn table_rows(h: int) -> int {
+    return table_call(4, table_packet(h, 0, "", "", 0))
+}
+
+fn table_columns(h: int) -> int {
+    return table_call(5, table_packet(h, 0, "", "", 0))
+}
+
+fn table_column(h: int, key: string) -> int {
+    return table_call(6, table_packet(h, 0, key, "", 0))
+}
+
+fn table_string_at(op: int, h: int, idx: int, key: string) -> Result<string, string> {
+    let n = table_call(op, table_packet(h, idx, key, "", 0))
+    if n < 0 { return Err(table_error()) }
+    if n == 0 { return Ok("") }
+    let b = table_packet(h, idx, key, "", n)
+    if table_call(op + 14, b) != n { return Err(table_error()) }
+    return Ok(freeze(b, n))
+}
+
+fn table_name(h: int, col: int) -> Result<string, string> {
+    return table_string_at(7, h, col, "")
+}
+
+fn table_cell(h: int, row: int, key: string) -> Result<string, string> {
+    return table_string_at(8, h, row, key)
+}
+
+// IEEE binary64 as in std.ffi, with no text round-trip for numeric results.
+fn table_number(op: int, h: int, idx: int, key: string) -> Result<float, string> {
+    let b = table_packet(h, idx, key, "", 0)
+    if table_call(op, b) < 0 { return Err(table_error()) }
+    let bits = 0u
+    let i = 8
+    while i > 0 {
+        i = i - 1
+        bits = bits * 256u + uint(b[i])
+    }
+    return Ok(float.from_bits(bits))
+}
+
+fn table_value(h: int, row: int, key: string) -> Result<float, string> {
+    return table_number(9, h, row, key)
+}
+
+fn table_filter_ge(h: int, key: string, threshold: float) -> int {
+    let b = table_packet(h, 0, key, "", 0)
+    if len(b) < 20 { return table_call(20, b) }
+    let bits = float.bits(threshold)
+    let i = 12
+    while i < 20 {
+        b[i] = byte(bits % 256u)
+        bits = bits / 256u
+        i = i + 1
+    }
+    return table_call(10, b)
+}
+
+fn table_where(h: int, key: string, text: string) -> int {
+    return table_call(11, table_packet(h, 0, key, text, 0))
+}
+
+fn table_group_sum(h: int, key: string, value: string) -> int {
+    return table_call(12, table_packet(h, 0, key, value, 0))
+}
+
+fn table_group_count(h: int, key: string) -> int {
+    return table_call(13, table_packet(h, 0, key, "", 0))
+}
+
+fn table_group_mean(h: int, key: string, value: string) -> int {
+    return table_call(14, table_packet(h, 0, key, value, 0))
+}
+
+fn table_sum(h: int, key: string) -> Result<float, string> {
+    return table_number(15, h, 0, key)
+}
+
+fn table_min(h: int, key: string) -> Result<float, string> {
+    return table_number(16, h, 0, key)
+}
+
+fn table_max(h: int, key: string) -> Result<float, string> {
+    return table_number(17, h, 0, key)
+}
+
+fn table_mean(h: int, key: string) -> Result<float, string> {
+    return table_number(18, h, 0, key)
+}

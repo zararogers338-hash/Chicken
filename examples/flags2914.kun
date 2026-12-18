@@ -1,0 +1,15 @@
+// Store two flags in the last byte of a packed buffer and count the active bits.
+import std.bits
+import std.buffer
+fn main() {
+    let flags=buffer.make(1000000)
+    if !buffer.fill(flags,0) {exit(61)}
+    let mask=bits.bor(bits.shl(1u,7u),bits.shl(1u,2u))
+    if !buffer.set(flags,999999,int(mask)) {exit(62)}
+    kfc()
+    let value=buffer.get(flags,999999)
+    println(buffer.len(flags))
+    println(len(flags.words))
+    println(value)
+    println(bits.popcount(uint(value)))
+}

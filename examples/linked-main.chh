@@ -1,0 +1,5 @@
+(extern double 17 1)
+
+(fn main ()
+    (print (call double 21))
+    (putc 10))

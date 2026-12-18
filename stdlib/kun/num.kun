@@ -1,0 +1,265 @@
+// Contiguous, owned Float64 arrays. Packets use the same little-endian
+// representation in the interpreter and both native backends.
+fn num_request(op: int, buf: bytes) -> int {
+    if op < 0 || op > 36 || len(buf) > 65536 {
+        return -1
+    }
+    let code = readn(1263861760u + 93u * 65536u + uint(op), buf)
+    if code > 9223372036854775807u {
+        return -1
+    }
+    return int(code)
+}
+
+fn num_error() -> string {
+    let buf = array(byte, 192)
+    let n = num_request(0, buf)
+    if n < 0 {
+        return "numerical service unavailable"
+    }
+    return freeze(buf, n)
+}
+
+fn num_u32(buf: bytes, offset: int, value: int) {
+    let x = value
+    if x < 0 || x > 2147483647 {
+        x = 4294967295
+    }
+    let i = 0
+    while i < 4 {
+        buf[offset + i] = byte(x % 256)
+        x = x / 256
+        i = i + 1
+    }
+}
+
+// Preserve the payload of each finite binary64 value, including both zeros.
+fn num_put(buf: bytes, offset: int, value: float) {
+    let bits = float.bits(value)
+    let i = 0
+    while i < 8 {
+        buf[offset + i] = byte(bits % 256u)
+        bits = bits / 256u
+        i = i + 1
+    }
+}
+
+fn num_take(buf: bytes, offset: int) -> float {
+    let bits = 0u
+    let i = 8
+    while i > 0 {
+        i = i - 1
+        bits = bits * 256u + uint(buf[offset + i])
+    }
+    return float.from_bits(bits)
+}
+
+fn num_packet(a: int, b: int, r: int, c: int, x: float, y: float) -> bytes {
+    let buf = array(byte, 32)
+    if a != 0 { num_u32(buf, 0, a) }
+    if b != 0 { num_u32(buf, 4, b) }
+    if r != 0 { num_u32(buf, 8, r) }
+    if c != 0 { num_u32(buf, 12, c) }
+    num_put(buf, 16, x)
+    num_put(buf, 24, y)
+    return buf
+}
+
+fn num_real(op: int, buf: bytes) -> Result<float, string> {
+    if num_request(op, buf) != 8 {
+        return Err(num_error())
+    }
+    return Ok(num_take(buf, 0))
+}
+
+fn num_full(rows: int, cols: int, value: float) -> int {
+    return num_request(1, num_packet(0, 0, rows, cols, value, 0.0))
+}
+
+fn num_zeros(rows: int, cols: int) -> int {
+    return num_full(rows, cols, 0.0)
+}
+
+fn num_ones(rows: int, cols: int) -> int {
+    return num_full(rows, cols, 1.0)
+}
+
+fn num_arange(rows: int, cols: int, start: float, step: float) -> int {
+    return num_request(2, num_packet(0, 0, rows, cols, start, step))
+}
+
+fn num_eye(n: int) -> int {
+    return num_request(13, num_packet(0, 0, n, n, 0.0, 0.0))
+}
+
+fn num_get(h: int, row: int, col: int) -> Result<float, string> {
+    return num_real(14, num_packet(h, 0, row, col, 0.0, 0.0))
+}
+
+fn num_set(h: int, row: int, col: int, value: float) -> int {
+    return num_request(15, num_packet(h, 0, row, col, value, 0.0))
+}
+
+fn num_reshape(h: int, rows: int, cols: int) -> int {
+    return num_request(20, num_packet(h, 0, rows, cols, 0.0, 0.0))
+}
+
+fn num_scale(h: int, scale: float) -> int {
+    return num_request(6, num_packet(h, 0, 0, 0, scale, 0.0))
+}
+
+fn num_affine(h: int, scale: float, offset: float) -> int {
+    return num_request(7, num_packet(h, 0, 0, 0, scale, offset))
+}
+
+fn num_simd(enabled: bool) -> int {
+    if enabled {
+        return num_request(30, num_packet(1, 0, 0, 0, 0.0, 0.0))
+    }
+    return num_request(30, array(byte, 32))
+}
+
+fn num_rows(a: int) -> int {
+    return num_request(16, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_cols(a: int) -> int {
+    return num_request(17, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_size(a: int) -> int {
+    return num_request(19, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_copy(a: int) -> int {
+    return num_request(21, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_transpose(a: int) -> int {
+    return num_request(10, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_close(a: int) -> int {
+    return num_request(18, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_add(a: int, b: int) -> int {
+    return num_request(3, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_sub(a: int, b: int) -> int {
+    return num_request(4, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_mul(a: int, b: int) -> int {
+    return num_request(5, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_div(a: int, b: int) -> int {
+    return num_request(12, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_matmul(a: int, b: int) -> int {
+    return num_request(11, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_hstack(a: int, b: int) -> int {
+    return num_request(25, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_solve(a: int, b: int) -> int {
+    return num_request(26, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_dot(a: int, b: int) -> Result<float, string> {
+    return num_real(9, num_packet(a, b, 0, 0, 0.0, 0.0))
+}
+
+fn num_sum(a: int) -> Result<float, string> {
+    return num_real(8, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_mean(a: int) -> Result<float, string> {
+    return num_real(22, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_min(a: int) -> Result<float, string> {
+    return num_real(23, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_max(a: int) -> Result<float, string> {
+    return num_real(24, num_packet(a, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_threads(count: int) -> int {
+    return num_request(32, num_packet(count, 0, 0, 0, 0.0, 0.0))
+}
+
+fn num_lanes() -> int {
+    return num_request(31, array(byte, 32))
+}
+
+fn num_cores() -> int {
+    return num_request(33, array(byte, 32))
+}
+
+fn num_workers() -> int {
+    return num_request(34, array(byte, 32))
+}
+
+fn num_memory() -> int {
+    return num_request(35, array(byte, 32))
+}
+
+// Copy to or from Kun's ordinary float arrays in bounded packets.
+fn num_transfer(h: int, data: floats, upload: bool) -> int {
+    let count = num_size(h)
+    if count < 1 {
+        return -1
+    }
+    if len(data) != count {
+        return num_request(36, array(byte, 32))
+    }
+    let pos = 0
+    while pos < count {
+        let n = count - pos
+        if n > 2048 { n = 2048 }
+        let buf = array(byte, 32 + n * 8)
+        num_u32(buf, 0, h)
+        num_u32(buf, 8, pos)
+        num_u32(buf, 12, n)
+        let i = 0
+        if upload {
+            while i < n {
+                num_put(buf, 32 + i * 8, data[pos + i])
+                i = i + 1
+            }
+            if num_request(27, buf) != 0 { return -1 }
+        } else {
+            if num_request(28, buf) != n * 8 { return -1 }
+            while i < n {
+                data[pos + i] = num_take(buf, i * 8)
+                i = i + 1
+            }
+        }
+        pos = pos + n
+    }
+    return 0
+}
+
+fn num_from_floats(data: floats, rows: int, cols: int) -> int {
+    if rows < 1 || cols < 1 || rows > 67108864 || cols > 67108864 || len(data) != rows * cols {
+        return num_request(36, array(byte, 32))
+    }
+    let h = num_zeros(rows, cols)
+    if h < 1 { return -1 }
+    if num_transfer(h, data, true) != 0 {
+        num_close(h)
+        return num_request(36, array(byte, 32))
+    }
+    return h
+}
+
+fn num_copy_to(h: int, data: floats) -> int {
+    return num_transfer(h, data, false)
+}

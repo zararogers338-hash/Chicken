@@ -1,0 +1,37 @@
+// 257 个鸡舍上报 4096 条记录。相同编号会构造内容相同的不同字符串。
+import std.string
+
+fn tally(events: strs) {
+    let counts = Map<string,int>()
+    let i = 0
+    while i < len(events) {
+        let name = events[i]
+        counts.put(name, counts.get(name,0) + 1)
+        i = i + 1
+    }
+    let total = 0
+    i = 0
+    while i < 257 {
+        let label = string.concat("鸡舍-",string.from_int(i))
+        let n = counts.get(label,0)
+        if n < 15 || n > 16 { exit(1) }
+        total = total+n
+        i = i + 1
+    }
+    println(counts.len())
+    println(total)
+    println(counts.get("鸡舍-31",0))
+}
+
+fn main() {
+    let events = array(string,4096)
+    // 先把数组晋升为老对象，再让它持有新创建的字符串。
+    kfc()
+    let i = 0
+    while i < len(events) {
+        let id = (73*i+31)%257
+        events[i] = string.concat("鸡舍-",string.from_int(id))
+        i = i + 1
+    }
+    tally(events)
+}

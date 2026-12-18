@@ -1,0 +1,347 @@
+// Kun ML preview. One row per sample. Runtime shape checks at the API boundary.
+// Model parameters are packed by output unit: its input weights, then bias.
+struct ml_matrix {
+    rows: int
+    cols: int
+    data: floats
+}
+struct ml_model {
+    inputs: int
+    hidden: int
+    outputs: int
+    weights: floats
+}
+
+fn ml_zeros(rows: int, cols: int) -> ml_matrix {
+    if rows < 1 || cols < 1 || rows > 65536 || cols > 65536 { exit(64) }
+    if rows * cols > 65536 { exit(64) }
+    return new ml_matrix(rows, cols, array(float, rows * cols))
+}
+
+fn ml_check(a: ml_matrix) {
+    if a.rows < 1 || a.cols < 1 || a.rows > 65536 || a.cols > 65536 { exit(64) }
+    if a.rows * a.cols != len(a.data) { exit(64) }
+}
+
+fn ml_matmul(a: ml_matrix, b: ml_matrix) -> ml_matrix {
+    ml_check(a)
+    ml_check(b)
+    if a.cols != b.rows { exit(64) }
+    let c = ml_zeros(a.rows, b.cols)
+    let i = 0
+    while i < a.rows {
+        let k = 0
+        while k < a.cols {
+            let v = a.data[i * a.cols + k]
+            let j = 0
+            while j < b.cols {
+                let p = i * b.cols + j
+                c.data[p] = c.data[p] + v * b.data[k * b.cols + j]
+                j = j + 1
+            }
+            k = k + 1
+        }
+        i = i + 1
+    }
+    return c
+}
+
+fn ml_mse(a: ml_matrix, b: ml_matrix) -> float {
+    ml_check(a)
+    ml_check(b)
+    if a.rows != b.rows || a.cols != b.cols { exit(64) }
+    let sum = 0.0
+    let i = 0
+    while i < len(a.data) {
+        let diff = a.data[i] - b.data[i]
+        sum = sum + diff * diff
+        i = i + 1
+    }
+    return sum / float(len(a.data))
+}
+
+fn ml_params(inputs: int, hidden: int, outputs: int) -> int {
+    if inputs < 1 || inputs > 4096 || hidden < 0 || hidden > 4096 || outputs < 1 || outputs > 4096 { exit(64) }
+    let count = (inputs + 1) * outputs
+    if hidden != 0 {
+        count = (inputs + 1) * hidden + (hidden + 1) * outputs
+    }
+    if count > 32768 { exit(64) }
+    return count
+}
+
+// hidden = 0 selects affine regression. Otherwise: affine, ReLU, affine.
+fn ml_net(inputs: int, hidden: int, outputs: int, seed: int) -> ml_model {
+    let count = ml_params(inputs, hidden, outputs)
+    if seed < 1 || seed >= 2147483647 { exit(64) }
+    let w = array(float, count)
+    let i = 0
+    let state = seed
+    while i < count {
+        state = state * 48271 % 2147483647
+        w[i] = float(state % 2001 - 1000) / 1000.0
+        i = i + 1
+    }
+    return new ml_model(inputs, hidden, outputs, w)
+}
+
+fn ml_validate(m: ml_model, x: ml_matrix) {
+    ml_check(x)
+    if x.cols != m.inputs || len(m.weights) != ml_params(m.inputs, m.hidden, m.outputs) { exit(64) }
+}
+
+fn ml_targets(m: ml_model, x: ml_matrix, y: ml_matrix) {
+    ml_validate(m, x)
+    ml_check(y)
+    if y.rows != x.rows || y.cols != m.outputs { exit(64) }
+}
+
+// Source stride and parameter offset are independent. No allocations here.
+fn ml_dot(w: floats, base: int, a: floats, start: int, width: int) -> float {
+    let result = w[base + width]
+    let j = 0
+    while j < width {
+        result = result + w[base + j] * a[start + j]
+        j = j + 1
+    }
+    return result
+}
+
+fn ml_forward(m: ml_model, x: ml_matrix, row: int, h: floats, out: floats) {
+    let input = row * m.inputs
+    let step = m.inputs + 1
+    let j = 0
+    while j < m.hidden {
+        let z = ml_dot(m.weights, j * step, x.data, input, m.inputs)
+        if z < 0.0 { z = 0.0 }
+        h[j] = z
+        j = j + 1
+    }
+    let k = 0
+    while k < m.outputs {
+        if m.hidden == 0 {
+            out[k] = ml_dot(m.weights, k * step, x.data, input, m.inputs)
+        } else {
+            let offset = step * m.hidden + k * (m.hidden + 1)
+            out[k] = ml_dot(m.weights, offset, h, 0, m.hidden)
+        }
+        k = k + 1
+    }
+}
+
+fn ml_predict(m: ml_model, x: ml_matrix) -> ml_matrix {
+    ml_validate(m, x)
+    let pred = ml_zeros(x.rows, m.outputs)
+    let h = array(float, m.hidden)
+    let out = array(float, m.outputs)
+    let i = 0
+    while i < x.rows {
+        ml_forward(m, x, i, h, out)
+        let k = 0
+        while k < m.outputs {
+            pred.data[i * m.outputs + k] = out[k]
+            k = k + 1
+        }
+        i = i + 1
+    }
+    return pred
+}
+
+fn ml_add_grad(g: floats, base: int, a: floats, start: int, width: int, d: float) {
+    let j = 0
+    while j < width {
+        g[base + j] = g[base + j] + a[start + j] * d
+        j = j + 1
+    }
+    g[base + width] = g[base + width] + d
+}
+
+// Gradient of mean squared error across every sample AND every output.
+// Accumulate with the old weights. Only update after a full backward pass.
+fn ml_backward(m: ml_model, x: ml_matrix, y: ml_matrix, h: floats, out: floats, g: floats) {
+    let t = 0
+    while t < len(g) {
+        g[t] = 0.0
+        t = t + 1
+    }
+    let scale = 2.0 / float(len(y.data))
+    let i = 0
+    let step = m.inputs + 1
+    while i < x.rows {
+        ml_forward(m, x, i, h, out)
+        let k = 0
+        while k < m.outputs {
+            let d = scale * (out[k] - y.data[i * m.outputs + k])
+            if m.hidden == 0 {
+                ml_add_grad(g, k * step, x.data, i * m.inputs, m.inputs, d)
+            } else {
+                let base = step * m.hidden + k * (m.hidden + 1)
+                ml_add_grad(g, base, h, 0, m.hidden, d)
+                let j = 0
+                while j < m.hidden {
+                    if h[j] > 0.0 {
+                        ml_add_grad(g, j * step, x.data, i * m.inputs, m.inputs, d * m.weights[base + j])
+                    }
+                    j = j + 1
+                }
+            }
+            k = k + 1
+        }
+        i = i + 1
+    }
+}
+
+fn ml_gradient(m: ml_model, x: ml_matrix, y: ml_matrix) -> floats {
+    ml_targets(m, x, y)
+    let g = array(float, len(m.weights))
+    ml_backward(m, x, y, array(float, m.hidden), array(float, m.outputs), g)
+    return g
+}
+
+fn ml_fit(m: ml_model, x: ml_matrix, y: ml_matrix, epochs: int, rate: float) -> float {
+    ml_targets(m, x, y)
+    if epochs < 0 || rate <= 0.0 { exit(64) }
+    let h = array(float, m.hidden)
+    let out = array(float, m.outputs)
+    let g = array(float, len(m.weights))
+    let epoch = 0
+    while epoch < epochs {
+        ml_backward(m, x, y, h, out, g)
+        let i = 0
+        while i < len(m.weights) {
+            m.weights[i] = m.weights[i] - rate * g[i]
+            i = i + 1
+        }
+        epoch = epoch + 1
+    }
+    return ml_mse(ml_predict(m, x), y)
+}
+
+// KML1, little endian: magic, u16 inputs/hidden/outputs/count,
+// count finite binary64 weights, then u32 Adler-32 over all preceding bytes.
+// Kun has no bit cast. Powers of two scale the significand without rounding.
+// Both signs of zero compare equal in Kun and are written as positive zero.
+
+fn ml_cp_count(x: int, h: int, y: int) -> int {
+    if x < 1 || x > 4096 || h < 0 || h > 4096 || y < 1 || y > 4096 {
+        exit(74)
+    }
+    let count = (x + 1) * y
+    if h != 0 { count = (x + 1) * h + (h + 1) * y }
+    if count > 32768 { exit(74) }
+    return count
+}
+
+fn ml_cp_pack(value: float) -> uint {
+    if value == 0.0 { return 0u }
+    let sign = 0u
+    let v = value
+    if v < 0.0 {
+        sign = 9223372036854775808u
+        v = 0.0 - v
+    }
+    let e = 1023
+    let step = float(4294967296u)
+    while v >= step { v = v / step; e = e + 32 }
+    while v >= 2.0 { v = v / 2.0; e = e + 1 }
+    while v < 1.0 / step && e > 32 { v = v * step; e = e - 32 }
+    while v < 1.0 && e > 1 { v = v * 2.0; e = e - 1 }
+    if v < 1.0 { e = 0 } else { v = v - 1.0 }
+    let unit = 4503599627370496u
+    return sign + uint(e) * unit + uint(v * float(unit))
+}
+
+fn ml_cp_unpack(word: uint) -> float {
+    let signbit = 9223372036854775808u
+    let unit = 4503599627370496u
+    let e = int((word % signbit) / unit)
+    if e == 2047 { exit(74) }
+    let v = float(word % unit) / float(unit)
+    if e == 0 { e = 1 } else { v = v + 1.0 }
+    let step = float(4294967296u)
+    while e >= 1055 { v = v * step; e = e - 32 }
+    while e > 1023 { v = v * 2.0; e = e - 1 }
+    while e <= 991 { v = v / step; e = e + 32 }
+    while e < 1023 { v = v / 2.0; e = e + 1 }
+    if word >= signbit { return -1.0 * v }
+    return v
+}
+
+fn ml_cp_sum(state: uints, b: uint) {
+    state[0] = (state[0] + b) % 65521u
+    state[1] = (state[1] + state[0]) % 65521u
+}
+
+fn ml_cp_write(fd: uint, state: uints, word: uint, width: int) {
+    let v = word
+    let i = 0
+    while i < width {
+        let b = v % 256u
+        if send(fd, byte(b)) != 1u { exit(74) }
+        ml_cp_sum(state, b)
+        v = v / 256u
+        i = i + 1
+    }
+}
+
+// A one-byte readn returns an error value even on system read errors.
+fn ml_cp_read(fd: uint, state: uints, buf: bytes, width: int) -> uint {
+    let v = 0u
+    let scale = 1u
+    let i = 0
+    while i < width {
+        if readn(fd, buf) != 1u { exit(74) }
+        let b = uint(buf[0])
+        ml_cp_sum(state, b)
+        v = v + b * scale
+        i = i + 1
+        if i < width { scale = scale * 256u }
+    }
+    return v
+}
+
+fn ml_save(m: ml_model, path: string) {
+    let count = ml_cp_count(m.inputs, m.hidden, m.outputs)
+    if len(m.weights) != count { exit(74) }
+    let fd = create(path)
+    if fd == 18446744073709551615u { exit(74) }
+    let state = array(uint, 2)
+    state[0] = 1u
+    ml_cp_write(fd, state, 827084107u, 4)
+    ml_cp_write(fd, state, uint(m.inputs), 2)
+    ml_cp_write(fd, state, uint(m.hidden), 2)
+    ml_cp_write(fd, state, uint(m.outputs), 2)
+    ml_cp_write(fd, state, uint(count), 2)
+    let i = 0
+    while i < count {
+        ml_cp_write(fd, state, ml_cp_pack(m.weights[i]), 8)
+        i = i + 1
+    }
+    ml_cp_write(fd, state, state[0] + state[1] * 65536u, 4)
+    if close(fd) != 1u { exit(74) }
+}
+
+fn ml_load(path: string) -> ml_model {
+    let fd = open(path)
+    if fd == 18446744073709551615u { exit(74) }
+    let state = array(uint, 2)
+    state[0] = 1u
+    let buf = array(byte, 1)
+    if ml_cp_read(fd, state, buf, 4) != 827084107u { exit(74) }
+    let x = int(ml_cp_read(fd, state, buf, 2))
+    let h = int(ml_cp_read(fd, state, buf, 2))
+    let y = int(ml_cp_read(fd, state, buf, 2))
+    let n = int(ml_cp_read(fd, state, buf, 2))
+    if n != ml_cp_count(x, h, y) { exit(74) }
+    let w = array(float, n)
+    let i = 0
+    while i < n {
+        w[i] = ml_cp_unpack(ml_cp_read(fd, state, buf, 8))
+        i = i + 1
+    }
+    let checksum = state[0] + state[1] * 65536u
+    if ml_cp_read(fd, state, buf, 4) != checksum { exit(74) }
+    if readn(fd, buf) != 0u { exit(74) }
+    if close(fd) != 1u { exit(74) }
+    return new ml_model(x, h, y, w)
+}

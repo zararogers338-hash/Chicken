@@ -1,0 +1,64 @@
+{
+  "system": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "processor": "AMD Ryzen 9 9955HX3D 16-Core Processor",
+  "cpu": 0,
+  "node": "v24.19.0",
+  "v8": "13.6.233.17-node.51",
+  "node_binary": {
+    "size": 125989464,
+    "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12"
+  },
+  "kun": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "gcc": "13.3.0",
+  "libs": [
+    "libjson-c5:amd64\t0.17-1build1",
+    "libpcre2-8-0:amd64\t10.42-4ubuntu2.2",
+    "libssl3t64:amd64\t3.0.13-0ubuntu3.18"
+  ],
+  "start": "2026-12-18T18:17:42,690879834+08:00",
+  "end": "2026-12-18T18:18:12,242119944+08:00",
+  "rounds": 3,
+  "compiler_manifest": {
+    "size": 31640,
+    "sha256": "65d88f68710c8746a892867d0f80f4ff713a013f0baf32f30912c530854bafa8"
+  },
+  "files": {
+    "regex-redux": {
+      "kun_elf": {
+        "size": 678215,
+        "sha256": "4e60a7e5629a36734354d31b30ad957629bdd38267b6fd53ab4bb4ae550e805e"
+      },
+      "c_elf": {
+        "size": 16808,
+        "sha256": "344ba6fff9fcac0dd39275e7f1e2296df2d2725052272e27fe544a5bf16e9692"
+      },
+      "kun": {
+        "size": 3486,
+        "sha256": "37c10d0d42d77102bbcaf88be97815a04529ef471c4c73d19f9e434793fcbfae"
+      },
+      "c": {
+        "size": 2372,
+        "sha256": "c9e799e8088a7d43f56b972a5f394d863b21b05cf2d502b4286d51fa83ba0980"
+      },
+      "cjs": {
+        "size": 801,
+        "sha256": "58dfb61e3e64dc4a689f0796449627716a69450d6f7bca5651596bdef8674e42"
+      }
+    }
+  },
+  "inputs": {
+    "250000.fa": {
+      "size": 2541745,
+      "sha256": "c79f4de8054a37bd3f114db149fdd548d25dbeeebe91bdf26049b08b68dbcafe"
+    },
+    "2500000.fa": {
+      "size": 25416745,
+      "sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+    },
+    "5000000.fa": {
+      "size": 50833411,
+      "sha256": "97197f5957a12f8a859ba7edff6d97994daa18afacd77db21fa68c6f2e447e38"
+    }
+  }
+}

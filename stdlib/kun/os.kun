@@ -1,0 +1,94 @@
+// Linux process information, paths and clocks. No command execution.
+fn os_call(op: int, arg: int, buf: bytes) -> int {
+    if op < 0 || op > 7 {
+        return -22
+    }
+    if arg < 0 || arg > 65535 {
+        return -22
+    }
+    let raw = readn(1263861760u + uint(op) * 65536u + uint(arg), buf)
+    if raw > 9223372036854775807u {
+        return -1 - int(18446744073709551615u - raw)
+    }
+    return int(raw)
+}
+
+fn os_pid() -> int {
+    return os_call(0, 0, array(byte, 1))
+}
+
+fn os_argc() -> int {
+    return os_call(1, 0, array(byte, 1))
+}
+
+fn os_arg(index: int) -> Result<string, string> {
+    if index < 0 || index >= os_argc() || index > 65535 {
+        return Err("argument out of range")
+    }
+    let b = array(byte, 65536)
+    let n = os_call(2, index, b)
+    if n < 0 {
+        return Err("argument exceeds 65536 bytes")
+    }
+    return Ok(freeze(b, n))
+}
+
+fn os_env(name: string) -> Result<string, string> {
+    if len(name) < 1 || len(name) > 65535 {
+        return Err("invalid environment name")
+    }
+    let b = array(byte, 65536)
+    let i = 0
+    while i < len(name) {
+        b[i] = name[i]
+        i = i + 1
+    }
+    let n = os_call(3, len(name), b)
+    if n == -2 {
+        return Err("environment variable not set")
+    }
+    if n == -34 {
+        return Err("environment value exceeds 65536 bytes")
+    }
+    if n < 0 {
+        return Err("invalid environment name")
+    }
+    return Ok(freeze(b, n))
+}
+
+fn os_cwd() -> Result<string, string> {
+    let b = array(byte, 4096)
+    let n = os_call(4, 0, b)
+    if n < 0 {
+        return Err("cannot read working directory")
+    }
+    return Ok(freeze(b, n))
+}
+
+fn os_unix_ms() -> int {
+    return os_call(5, 0, array(byte, 1))
+}
+
+fn os_monotonic_ms() -> int {
+    return os_call(6, 0, array(byte, 1))
+}
+
+fn os_sleep_ms(ms: int) -> int {
+    if ms < 0 {
+        return -22
+    }
+    let b = array(byte, 1)
+    let remaining = ms
+    while remaining > 0 {
+        let chunk = remaining
+        if chunk > 65535 {
+            chunk = 65535
+        }
+        let rc = os_call(7, chunk, b)
+        if rc < 0 {
+            return rc
+        }
+        remaining = remaining - chunk
+    }
+    return 0
+}

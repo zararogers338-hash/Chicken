@@ -1,0 +1,4 @@
+// This private function has the same name as the one in arithmetic.kun.
+fn factor() -> string { return "坤语言" }
+
+export fn hello() -> string { return factor() }

@@ -1,0 +1,28 @@
+fn work(x: ints, y: ints, n: int) -> int {
+    let i = 0
+    let s = 0
+    while i + 2 < n {
+        let v = x[i+1]
+        if v > x[i] && v > x[i+2] { s = s + 1 }
+        i = i + 1
+    }
+    return s
+}
+fn main() {
+    let n = 15158
+    let x = array(int, n)
+    let y = array(int, n)
+    let i = 0
+    while i < n {
+        x[i] = (43 * i + 242) % 945
+        y[i] = (125 * i + 7) % 659
+        i = i + 1
+    }
+    let checksum = 0
+    let t = 0
+    while t < 129 {
+        checksum = checksum + work(x, y, n)
+        t = t + 1
+    }
+    println(checksum)
+}

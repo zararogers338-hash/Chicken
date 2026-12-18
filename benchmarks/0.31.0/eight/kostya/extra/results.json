@@ -1,0 +1,30 @@
+[
+  {
+    "name": "primes",
+    "scale": "5,000,000 / 32338",
+    "kind": "adapted",
+    "verified": true,
+    "rounds": 3,
+    "note": "完整 Atkin 筛和两位状态隐式十进制前缀树，埃氏筛复核总数及全部命中。",
+    "kun_ms": 225.161631,
+    "kun_kib": 5016,
+    "v8_ms": 173.6504,
+    "v8_kib": 60416,
+    "c_ms": 29.187294,
+    "c_kib": 5280
+  },
+  {
+    "name": "json",
+    "scale": "524,288 coordinates",
+    "kind": "adapted",
+    "verified": true,
+    "rounds": 3,
+    "note": "同一份完整的嵌套 JSON，Kun 逐对象解析，V8 与 C/json-c 整体解析，逐项核对坐标均值。",
+    "kun_ms": 4653.868227,
+    "kun_kib": 6576,
+    "v8_ms": 881.114231,
+    "v8_kib": 455768,
+    "c_ms": 2435.678575,
+    "c_kib": 1354860
+  }
+]

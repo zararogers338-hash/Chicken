@@ -1,0 +1,207 @@
+// SQLite handles are positive, process-local identifiers. A status below zero
+// is a failure. Read db.error() before the next database operation.
+fn db_call(op: int, handle: int, arg: int, packet: bytes) -> int {
+    if op < 48 || op > 63 || handle < 0 || handle > 2147483647 || arg < 0 || arg > 65535 || len(packet) < 4 || len(packet) > 65536 {
+        readn(1263861760u + 63u * 65536u, array(byte, 4))
+        return -21
+    }
+    let n = handle
+    let i = 0
+    while i < 4 {
+        packet[i] = byte(n % 256)
+        n = n / 256
+        i = i + 1
+    }
+    let raw = readn(1263861760u + uint(op) * 65536u + uint(arg), packet)
+    if raw > 9223372036854775807u {
+        return -1 - int(18446744073709551615u - raw)
+    }
+    return int(raw)
+}
+
+fn db_error() -> string {
+    let data = array(byte, 512)
+    let n = db_call(62, 0, 0, data)
+    if n < 0 {
+        return "cannot retrieve database error"
+    }
+    return freeze(data, n)
+}
+
+fn db_index(idx: int, flag: int) -> int {
+    if idx < 0 || idx >= 16384 {
+        return -1
+    }
+    return idx + flag
+}
+
+fn db_input(op: int, handle: int, idx: int, text_value: string) -> int {
+    if len(text_value) > 65532 {
+        return db_call(63, 0, 0, array(byte, 4))
+    }
+    let buf = array(byte, len(text_value) + 4)
+    let i = 0
+    while i < len(text_value) {
+        buf[i + 4] = text_value[i]
+        i = i + 1
+    }
+    return db_call(op, handle, idx, buf)
+}
+
+fn db_open(path: string) -> int {
+    return db_input(48, 0, 0, path)
+}
+
+fn db_close(conn: int) -> int {
+    return db_call(49, conn, 0, array(byte, 4))
+}
+
+fn db_exec(conn: int, sql: string) -> int {
+    return db_input(50, conn, 0, sql)
+}
+
+fn db_begin(conn: int) -> int {
+    return db_exec(conn, "BEGIN")
+}
+
+fn db_commit(conn: int) -> int {
+    return db_exec(conn, "COMMIT")
+}
+
+fn db_rollback(conn: int) -> int {
+    return db_exec(conn, "ROLLBACK")
+}
+
+fn db_prepare(conn: int, sql: string) -> int {
+    return db_input(51, conn, 0, sql)
+}
+
+fn db_finalize(stmt: int) -> int {
+    return db_call(52, stmt, 0, array(byte, 4))
+}
+
+fn db_reset(stmt: int) -> int {
+    return db_call(53, stmt, 0, array(byte, 4))
+}
+
+// Encode the low 63 bits separately from the sign so INT64_MIN is exact.
+fn db_number(stmt: int, pos: int, bits: int, negative: bool) -> int {
+    let buf = array(byte, 12)
+    let left = bits
+    let i = 4
+    while i < 12 {
+        buf[i] = byte(left % 256)
+        left = left / 256
+        i = i + 1
+    }
+    if negative {
+        buf[11] = byte(int(buf[11]) + 128)
+    }
+    return db_call(54, stmt, pos, buf)
+}
+
+fn db_bind_int(stmt: int, idx: int, value: int) -> int {
+    let pos = db_index(idx, 0)
+    if value < 0 {
+        return db_number(stmt, pos, -1 - value, true)
+    }
+    return db_number(stmt, pos, value, false)
+}
+
+fn db_bind_float(stmt: int, idx: int, value: float) -> int {
+    let bits = float.bits(value)
+    return db_number(stmt, db_index(idx, 32768), int(bits % 9223372036854775808u), bits >= 9223372036854775808u)
+}
+
+fn db_bind_text(stmt: int, idx: int, value: string) -> int {
+    return db_input(55, stmt, db_index(idx, 0), value)
+}
+
+fn db_bind_blob(stmt: int, idx: int, value: string) -> int {
+    return db_input(55, stmt, db_index(idx, 32768), value)
+}
+
+fn db_bind_null(stmt: int, idx: int) -> int {
+    return db_call(56, stmt, db_index(idx, 0), array(byte, 4))
+}
+
+fn db_step(stmt: int) -> int {
+    return db_call(57, stmt, 0, array(byte, 4))
+}
+
+fn db_column_type(stmt: int, col: int) -> int {
+    return db_call(58, stmt, db_index(col, 0), array(byte, 4))
+}
+
+fn db_is_null(stmt: int, col: int) -> bool {
+    return db_column_type(stmt, col) == 5
+}
+
+fn db_magnitude(buf: bytes) -> int {
+    let value = int(buf[7]) % 128
+    let i = 7
+    while i > 0 {
+        i = i - 1
+        value = value * 256 + int(buf[i])
+    }
+    return value
+}
+
+fn db_integer(op: int, handle: int, idx: int) -> Result<int, string> {
+    let buf = array(byte, 8)
+    if db_call(op, handle, idx, buf) < 0 {
+        return Err(db_error())
+    }
+    let value = db_magnitude(buf)
+    if int(buf[7]) >= 128 {
+        return Ok(-1 - value)
+    }
+    return Ok(value)
+}
+
+fn db_column_int(stmt: int, col: int) -> Result<int, string> {
+    return db_integer(59, stmt, db_index(col, 0))
+}
+
+fn db_column_float(stmt: int, col: int) -> Result<float, string> {
+    let buf = array(byte, 8)
+    if db_call(59, stmt, db_index(col, 32768), buf) < 0 {
+        return Err(db_error())
+    }
+    let bits = uint(db_magnitude(buf))
+    if int(buf[7]) >= 128 { bits = bits + 9223372036854775808u }
+    return Ok(float.from_bits(bits))
+}
+
+fn db_output(stmt: int, idx: int) -> Result<string, string> {
+    let buf = array(byte, 65536)
+    let n = db_call(60, stmt, idx, buf)
+    if n < 0 {
+        return Err(db_error())
+    }
+    return Ok(freeze(buf, n))
+}
+
+fn db_column_text(stmt: int, col: int) -> Result<string, string> {
+    return db_output(stmt, db_index(col, 0))
+}
+
+fn db_column_name(stmt: int, col: int) -> Result<string, string> {
+    return db_output(stmt, db_index(col, 16384))
+}
+
+fn db_column_blob(stmt: int, col: int) -> Result<string, string> {
+    return db_output(stmt, db_index(col, 32768))
+}
+
+fn db_changes(conn: int) -> int {
+    return db_call(61, conn, 0, array(byte, 4))
+}
+
+fn db_column_count(stmt: int) -> int {
+    return db_call(61, stmt, 1, array(byte, 4))
+}
+
+fn db_last_id(conn: int) -> Result<int, string> {
+    return db_integer(61, conn, 2)
+}

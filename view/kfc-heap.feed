@@ -1,0 +1,679 @@
+# KFC heap, 0.13. A block is span, kind, two masks, mark/link, length, data.
+# The user pointer addresses length. 524288 is the permanent empty string.
+# 2 = end-exclusive frontier, 40 = furthest frontier ever reached.
+# 41 = free block count, 42 = upper bound on nonempty bin addresses.
+# 43..48 survive a collection. 49..52 select/clear an allocation. 53..55 sweep.
+# 56..59 and 62..64 are free-list scratch. Only 60..61 are used by gc_valid.
+
+# Public ABI: length kind heapMask chMask -> user address, or 0 on failure.
+LABEL gc_alloc
+STORE 46
+STORE 45
+STORE 44
+STORE 43
+# Reject oversized and wrapped lengths before adding the six header cells.
+# Even a full block ends below 1048576, as required by guest block I/O.
+LOAD 43
+# @kfc LENGTH_LIMIT
+LIT 524281
+LT
+JZ kh_fail
+LOAD 44
+JZ kh_fail
+LOAD 44
+LIT 6
+LT
+JZ kh_fail
+LOAD 43
+# @kfc HEADER_CELLS
+LIT 6
+ADD
+STORE 47
+# @kfc HIGH
+LOAD 40
+JZ kh_init
+JMP kh_check
+
+# Prepare powers of two once. The final doubling wraps to zero in u64.
+LABEL kh_init
+# @kfc FIRST_BLOCK
+LIT 524289
+# @kfc HIGH
+STORE 40
+# @kfc POWERS
+LIT 63300
+# @kfc BIT_ADDRESS
+STORE 61
+LIT 1
+# @kfc BIT_POWER
+STORE 60
+LABEL kh_power
+# @kfc BIT_ADDRESS
+LOAD 61
+# @kfc BIT_POWER
+LOAD 60
+PUT
+# @kfc BIT_ADDRESS
+LOAD 61
+LIT 1
+ADD
+# @kfc BIT_ADDRESS
+STORE 61
+# @kfc BIT_POWER
+LOAD 60
+DUP
+ADD
+DUP
+# @kfc BIT_POWER
+STORE 60
+JZ kh_check
+JMP kh_power
+
+LABEL kh_check
+LIT 0
+STORE 48
+# @kfc STEP
+LOAD 33
+DUP
+JZ kh_default
+JMP kh_threshold
+LABEL kh_default
+DROP
+# @kfc DEFAULT_STEP
+LIT 512
+LABEL kh_threshold
+STORE 64
+# @kfc SINCE_GC
+LOAD 29
+LOAD 64
+LT
+JZ kh_collect
+JMP kh_try
+LABEL kh_collect
+LOAD 48
+JZ kh_once
+JMP kh_fail
+LABEL kh_once
+LIT 1
+STORE 48
+LOAD 35
+LIT 1
+ADD
+STORE 35
+CALL gc_collect
+LABEL kh_try
+# @kfc FREE
+LOAD 41
+JZ kh_grow
+LOAD 47
+CALL kh_bin
+STORE 59
+LABEL kh_bins
+# @kfc LAST_BIN
+LOAD 42
+LOAD 59
+LT
+JZ kh_head
+JMP kh_grow
+LABEL kh_next_bin
+LOAD 59
+LIT 1
+ADD
+STORE 59
+JMP kh_bins
+LABEL kh_head
+LOAD 59
+GET
+DUP
+STORE 49
+JZ kh_next_bin
+LOAD 49
+GET
+DUP
+STORE 50
+LOAD 47
+LT
+JZ kh_take_head
+
+# Only the first coarse bin can contain smaller blocks. Skip known misses.
+# On a failed search, remember the true maximum until another insertion.
+LOAD 59
+# @kfc BIN_MAX_OFFSET_IN_CELLS
+LIT 104
+ADD
+GET
+LOAD 47
+LT
+JZ kh_search
+JMP kh_next_bin
+LABEL kh_search
+LIT 0
+STORE 64
+LABEL kh_skip
+LOAD 64
+LOAD 50
+LT
+JZ kh_advance
+LOAD 50
+STORE 64
+LABEL kh_advance
+LOAD 49
+LIT 4
+ADD
+DUP
+STORE 58
+GET
+DUP
+STORE 49
+JZ kh_missed
+LOAD 49
+GET
+DUP
+STORE 50
+LOAD 47
+LT
+JZ kh_take_inside
+JMP kh_skip
+LABEL kh_missed
+LOAD 59
+# @kfc BIN_MAX_OFFSET_IN_CELLS
+LIT 104
+ADD
+LOAD 64
+PUT
+JMP kh_next_bin
+
+# Move the skipped prefix to the tail, so repeated same-size allocations
+# do not keep walking the same undersized blocks. Tail stores a link address.
+LABEL kh_take_inside
+LOAD 49
+LIT 4
+ADD
+GET
+DUP
+STORE 64
+JZ kh_take_last
+LOAD 59
+# @kfc COARSE_COUNT
+LIT 52
+ADD
+GET
+LOAD 59
+GET
+PUT
+LOAD 59
+LOAD 64
+PUT
+LABEL kh_take_last
+LOAD 58
+LIT 0
+PUT
+LOAD 59
+# @kfc COARSE_COUNT
+LIT 52
+ADD
+LOAD 58
+PUT
+JMP kh_removed
+LABEL kh_take_head
+LOAD 59
+LOAD 49
+LIT 4
+ADD
+GET
+PUT
+LABEL kh_removed
+# @kfc FREE
+LOAD 41
+LIT 1
+SUB
+# @kfc FREE
+STORE 41
+# Never leave a remainder too short to contain a complete header.
+LOAD 50
+LOAD 47
+SUB
+# @kfc HEADER_CELLS
+LIT 6
+LT
+JZ kh_split
+JMP kh_prepare
+LABEL kh_split
+LOAD 49
+LOAD 47
+ADD
+LOAD 50
+LOAD 47
+SUB
+CALL kh_insert
+LOAD 47
+STORE 50
+JMP kh_prepare
+
+# Bump allocation is constant time for untouched storage. A shortage can
+# request one collection, including when the threshold was not yet reached.
+LABEL kh_grow
+# @kfc FRONTIER
+LOAD 2
+LOAD 47
+ADD
+# @kfc HEAP_END
+LIT 1048576
+LT
+JZ kh_collect
+# @kfc FRONTIER
+LOAD 2
+DUP
+STORE 49
+LOAD 47
+DUP
+STORE 50
+ADD
+# @kfc FRONTIER
+STORE 2
+
+# Clear only the previously opened part of the payload. A coalesced block
+# may contain retired headers, even after sweep lowered the frontier.
+LABEL kh_prepare
+LOAD 49
+# @kfc HEADER_CELLS
+LIT 6
+ADD
+DUP
+STORE 51
+# @kfc HIGH
+LOAD 40
+LT
+JZ kh_publish
+LOAD 51
+LOAD 43
+ADD
+DUP
+STORE 52
+# @kfc HIGH
+LOAD 40
+LT
+JZ kh_limit
+JMP kh_zero
+LABEL kh_limit
+# @kfc HIGH
+LOAD 40
+STORE 52
+LABEL kh_zero
+LOAD 51
+LOAD 52
+LT
+JZ kh_publish
+LOAD 51
+LIT 0
+PUT
+LOAD 51
+LIT 1
+ADD
+STORE 51
+JMP kh_zero
+LABEL kh_publish
+# @kfc HIGH
+LOAD 40
+# @kfc FRONTIER
+LOAD 2
+LT
+JZ kh_header
+# @kfc FRONTIER
+LOAD 2
+# @kfc HIGH
+STORE 40
+LABEL kh_header
+LOAD 49
+LOAD 50
+PUT
+LOAD 49
+LIT 1
+ADD
+LOAD 44
+PUT
+LOAD 49
+LIT 2
+ADD
+LOAD 45
+PUT
+LOAD 49
+LIT 3
+ADD
+LOAD 46
+PUT
+LOAD 49
+LIT 4
+ADD
+LIT 0
+PUT
+LOAD 49
+# @kfc LENGTH_OFFSET_IN_CELLS
+LIT 5
+ADD
+DUP
+LOAD 43
+PUT
+DUP
+CALL kh_toggle
+# @kfc BLOCKS
+LOAD 25
+LIT 1
+ADD
+# @kfc BLOCKS
+STORE 25
+# @kfc SINCE_GC
+LOAD 29
+LIT 1
+ADD
+# @kfc SINCE_GC
+STORE 29
+# @kfc CELLS
+LOAD 26
+LOAD 50
+ADD
+# @kfc CELLS
+STORE 26
+# @kfc PEAK
+LOAD 27
+# @kfc CELLS
+LOAD 26
+LT
+JZ kh_return
+# @kfc CELLS
+LOAD 26
+# @kfc PEAK
+STORE 27
+LABEL kh_return
+RET
+LABEL kh_fail
+LIT 0
+RET
+
+# Segregated free lists. Absolute head address = 63400 + class.
+# Classes 6..63 are exact. Larger spans use 4 classes per power of two
+# (64..79, 80..95, ..., 458752..524287). Heads 63464..63515 have
+# corresponding tail pointers at +52 and conservative size maxima at +104.
+LABEL kh_bin
+DUP
+LIT 64
+LT
+JZ kh_coarse
+# @kfc BIN_HEAD
+LIT 63400
+ADD
+RET
+LABEL kh_coarse
+LIT 16
+DIV
+STORE 62
+# @kfc BIN_COARSE
+LIT 63460
+STORE 63
+LABEL kh_reduce
+LOAD 62
+LIT 8
+LT
+JZ kh_halve
+LOAD 62
+LOAD 63
+ADD
+RET
+LABEL kh_halve
+LOAD 62
+LIT 2
+DIV
+STORE 62
+LOAD 63
+LIT 4
+ADD
+STORE 63
+JMP kh_reduce
+
+# Insert (base, span) into its size class.
+LABEL kh_insert
+STORE 57
+STORE 56
+LOAD 56
+LOAD 57
+PUT
+LOAD 56
+LIT 1
+ADD
+LIT 0
+PUT
+LOAD 57
+CALL kh_bin
+STORE 64
+# @kfc LAST_BIN
+LOAD 42
+LOAD 64
+LT
+JZ kh_bound_ok
+LOAD 64
+# @kfc LAST_BIN
+STORE 42
+LABEL kh_bound_ok
+LOAD 57
+LIT 64
+LT
+JZ kh_coarse_add
+JMP kh_prepend
+LABEL kh_coarse_add
+LOAD 64
+GET
+JZ kh_empty
+LOAD 64
+# @kfc BIN_MAX_OFFSET_IN_CELLS
+LIT 104
+ADD
+GET
+LOAD 57
+LT
+JZ kh_prepend
+JMP kh_set_max
+LABEL kh_empty
+LOAD 64
+# @kfc COARSE_COUNT
+LIT 52
+ADD
+LOAD 56
+LIT 4
+ADD
+PUT
+LABEL kh_set_max
+LOAD 64
+# @kfc BIN_MAX_OFFSET_IN_CELLS
+LIT 104
+ADD
+LOAD 57
+PUT
+LABEL kh_prepend
+LOAD 56
+LIT 4
+ADD
+LOAD 64
+GET
+PUT
+LOAD 64
+LOAD 56
+PUT
+# @kfc FREE
+LOAD 41
+LIT 1
+ADD
+# @kfc FREE
+STORE 41
+RET
+
+# Sweep physical blocks once. A free run extends from slot 55 to slot 53.
+# Only runs between survivors need list nodes. The final run becomes fresh
+# capacity and is cleared lazily by kh_prepare when subsequently reused.
+LABEL gc_sweep
+# @kfc BIN_FIRST
+LIT 63406
+STORE 58
+LABEL kh_clear_heads
+# @kfc LAST_BIN
+LOAD 42
+LOAD 58
+LT
+JZ kh_clear_head
+JMP kh_scan_init
+LABEL kh_clear_head
+LOAD 58
+LIT 0
+PUT
+LOAD 58
+LIT 1
+ADD
+STORE 58
+JMP kh_clear_heads
+LABEL kh_scan_init
+LIT 0
+# @kfc FREE
+STORE 41
+LIT 0
+# @kfc LAST_BIN
+STORE 42
+# @kfc FIRST_BLOCK
+LIT 524289
+DUP
+STORE 53
+STORE 55
+LABEL kh_scan
+LOAD 53
+# @kfc FRONTIER
+LOAD 2
+LT
+JZ kh_trim
+LOAD 53
+GET
+LOAD 53
+ADD
+STORE 54
+LOAD 53
+LIT 1
+ADD
+GET
+JZ kh_scan_next
+LOAD 53
+LIT 4
+ADD
+GET
+JZ kh_reclaim
+LOAD 53
+LIT 4
+ADD
+LIT 0
+PUT
+LOAD 55
+LOAD 53
+LT
+JZ kh_survivor
+LOAD 55
+LOAD 53
+LOAD 55
+SUB
+CALL kh_insert
+LABEL kh_survivor
+LOAD 54
+STORE 55
+JMP kh_scan_next
+LABEL kh_reclaim
+LOAD 53
+# @kfc LENGTH_OFFSET_IN_CELLS
+LIT 5
+ADD
+CALL kh_toggle
+# @kfc BLOCKS
+LOAD 25
+LIT 1
+SUB
+# @kfc BLOCKS
+STORE 25
+# @kfc CELLS
+LOAD 26
+LOAD 53
+GET
+SUB
+# @kfc CELLS
+STORE 26
+# @kfc SWEPT
+LOAD 28
+LIT 1
+ADD
+# @kfc SWEPT
+STORE 28
+LABEL kh_scan_next
+LOAD 54
+STORE 53
+JMP kh_scan
+LABEL kh_trim
+LOAD 55
+# @kfc FRONTIER
+STORE 2
+RET
+
+# Exact reference bitmap. A successful allocation and its single reclamation
+# each toggle one bit, including offset 63. Empty string and interiors are not
+# roots. Obsolete bits are removed before any adjacent free blocks are merged.
+LABEL gc_valid
+DUP
+# @kfc FIRST_BLOCK
+LIT 524289
+LT
+JZ kh_in_range
+JMP kh_invalid
+LABEL kh_in_range
+DUP
+# @kfc FRONTIER
+LOAD 2
+LT
+JZ kh_invalid
+CALL kh_bit
+# @kfc BIT_ADDRESS
+LOAD 61
+GET
+# @kfc BIT_POWER
+LOAD 60
+DIV
+LIT 2
+MOD
+RET
+LABEL kh_invalid
+DROP
+LIT 0
+RET
+LABEL kh_toggle
+CALL kh_bit
+# @kfc BIT_ADDRESS
+LOAD 61
+DUP
+GET
+# @kfc BIT_POWER
+LOAD 60
+XOR
+PUT
+RET
+LABEL kh_bit
+# @kfc EMPTY_STRING
+LIT 524288
+SUB
+DUP
+LIT 64
+MOD
+# @kfc POWERS
+LIT 63300
+ADD
+GET
+# @kfc BIT_POWER
+STORE 60
+LIT 64
+DIV
+# @kfc BITMAP
+LIT 55040
+ADD
+# @kfc BIT_ADDRESS
+STORE 61
+RET

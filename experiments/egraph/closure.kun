@@ -1,0 +1,225 @@
+// A small e-graph over pure checked integer expressions.
+// Input is infix, optionally separated by '='. No Rust FFI or host optimizer.
+struct Graph {
+    op: ints
+    a: ints
+    b: ints
+    parent: ints
+    cost: ints
+    pick: ints
+    n: int
+}
+
+fn fail(){
+    println("Invalid infix input (max 128 nodes)")
+    exit(65)
+}
+fn root(g:Graph,x:int)->int {
+    let v=x
+    while g.parent[v]!=v {
+        g.parent[v]=g.parent[g.parent[v]]
+        v=g.parent[v]
+    }
+    return v
+}
+fn merge(g:Graph,x:int,y:int)->int {
+    let u=root(g,x)
+    let v=root(g,y)
+    if u==v {return 0}
+    if u<v {g.parent[v]=u} else {g.parent[u]=v}
+    return 1
+}
+fn addnode(g:Graph,op:int,a:int,b:int)->int {
+    let i=g.n
+    if i>=128 {fail()}
+    g.op[i]=op
+    g.parent[i]=i
+    g.a[i]=a
+    g.b[i]=b
+    g.cost[i]=1000000
+    g.n=i+1
+    return i
+}
+fn closegraph(g:Graph){
+    let change=1
+    while change>0 {
+        change=0
+        let i=0
+        while i<g.n {
+            let tag=g.op[i]
+            let a=root(g,g.a[i])
+            let b=root(g,g.b[i])
+            // Nodes 0 and 1 are the canonical constant-zero and one classes.
+            if (tag==43 || tag==45) && b==root(g,0) {change=change+merge(g,i,a)}
+            if tag==43 && a==root(g,0) {change=change+merge(g,i,b)}
+            if tag==42 && a==root(g,1) {change=change+merge(g,i,b)}
+            if tag==42 && b==root(g,1) {change=change+merge(g,i,a)}
+            // Erase operands only if the whole class contains a leaf.
+            // A potentially overflowing subexpression must still execute.
+            if tag==45 && a==b && g.op[a]>=48 {change=change+merge(g,i,0)}
+            if tag==42 && ((a==root(g,0) && g.op[b]>=48) || (b==root(g,0) && g.op[a]>=48)) {
+                change=change+merge(g,i,0)
+            }
+            // x+x and x*2 have the same checked overflow boundary.
+            if tag==43 && a==b {
+                let h=0
+                while h<g.n {
+                    if g.op[h]==42 {
+                        let u=root(g,g.a[h])
+                        let v=root(g,g.b[h])
+                        if (a==u && v==root(g,2)) || (a==v && u==root(g,2)) {change=change+merge(g,i,h)}
+                    }
+                    h=h+1
+                }
+            }
+            let j=0
+            while j<i {
+                if g.op[j]==tag {
+                    let c=root(g,g.a[j])
+                    let d=root(g,g.b[j])
+                    if (a==c && b==d) || ((tag==43 || tag==42) && a==d && b==c) {
+                        change=change+merge(g,i,j)
+                    }
+                }
+                j=j+1
+            }
+            i=i+1
+        }
+    }
+}
+fn extract(g:Graph){
+    let changed=true
+    while changed {
+        changed=false
+        let i=0
+        while i<g.n {
+            let id=root(g,i)
+            let c=1
+            if g.op[i]<48 {c=1+g.cost[root(g,g.a[i])]+g.cost[root(g,g.b[i])]}
+            if c<g.cost[id] {g.cost[id]=c;g.pick[id]=i;changed=true}
+            i=i+1
+        }
+    }
+}
+struct Input {
+    text: ints
+    size: ints
+    n: int
+}
+fn isdigit(c:int)->bool {return c>=48 && c<=57}
+fn letter(c:int)->bool {return (c>=65 && c<=90) || (c>=97 && c<=122) || c==95}
+fn symbol(s:Input,i:int,j:int)->int {
+    let width=j-i
+    if width==1 && isdigit(s.text[i]) {return s.text[i]}
+    let x=0
+    while x<i {
+        if s.size[x]==width {
+            let h=0
+            while h<width && s.text[x+h]==s.text[i+h] {h=h+1}
+            if h==width {return x+128}
+        }
+        x=x+1
+    }
+    s.size[i]=width
+    return 128+i
+}
+fn show(g:Graph,s:Input,id:int){
+    let i=g.pick[root(g,id)]
+    let tag=g.op[i]
+    if tag<48 {
+        print("(")
+        show(g,s,g.a[i])
+        send(1u,byte(tag))
+        show(g,s,g.b[i])
+        print(")")
+    } else if tag<128 {send(1u,byte(tag))}
+    else {
+        let k=tag-128
+        let end=k+s.size[k]
+        while k<end {send(1u,byte(s.text[k]));k=k+1}
+    }
+}
+fn prec(c:int)->int {if c==42 {return 2} return 1}
+fn collapse(g:Graph,stk:ints,n:int,op:int)->int {
+    if n<2 || op==40 {fail()}
+    stk[n-2]=addnode(g,op,stk[n-2],stk[n-1])
+    return n-1
+}
+fn parse(g:Graph,s:Input,lo:int,hi:int)->int {
+    let stk=array(int,129)
+    let ops=array(int,513)
+    let n=0
+    let k=0
+    let i=lo
+    let expect=true
+    while i<hi {
+        let c=s.text[i]
+        if c==32 || c==9 || c==13 {i=i+1}
+        else if c==40 {
+            if !expect {fail()}
+            ops[k]=40;k=k+1;i=i+1
+        } else if c==41 {
+            if expect {fail()}
+            while k>0 && ops[k-1]!=40 {k=k-1;n=collapse(g,stk,n,ops[k])}
+            if k==0 {fail()}
+            k=k-1;i=i+1
+        } else if c==43 || c==45 || c==42 {
+            if expect {fail()}
+            while k>0 && ops[k-1]!=40 && prec(ops[k-1])>=prec(c) {
+                k=k-1;n=collapse(g,stk,n,ops[k])
+            }
+            ops[k]=c;k=k+1;i=i+1;expect=true
+        } else {
+            if !expect {fail()}
+            let start=i
+            if isdigit(c) {
+                let num=0
+                while i<hi && isdigit(s.text[i]) {
+                    num=num*10+s.text[i]-48
+                    if num>4294967295 {fail()}
+                    i=i+1
+                }
+                if i-start>1 && c==48 {fail()}
+            } else if letter(c) {
+                while i<hi && (letter(s.text[i]) || isdigit(s.text[i])) {i=i+1}
+            } else {fail()}
+            let tag=symbol(s,start,i)
+            stk[n]=addnode(g,tag,0,0);n=n+1;expect=false
+        }
+    }
+    if expect {fail()}
+    while k>0 {k=k-1;n=collapse(g,stk,n,ops[k])}
+    if n!=1 {fail()}
+    return stk[0]
+}
+fn solve(s:Input){
+    let g=new Graph(array(int,128),array(int,128),array(int,128),array(int,128),array(int,128),array(int,128),0)
+    let zero=addnode(g,48,0,0)
+    let one=addnode(g,49,0,0)
+    let two=addnode(g,50,0,0)
+    let sep=0
+    while sep<s.n && s.text[sep]!=61 {sep=sep+1}
+    let left=parse(g,s,0,sep)
+    let right=-1
+    if sep<s.n {right=parse(g,s,sep+1,s.n)}
+    closegraph(g)
+    extract(g)
+    if right>=0 {
+        if root(g,left)==root(g,right) {print("PROVED ")} else {print("UNKNOWN ")}
+    }
+    show(g,s,left)
+    println("")
+}
+fn main(){
+    let raw=read()
+    while raw<256u {
+        let s=new Input(array(int,512),array(int,512),0)
+        while raw<256u && raw!=10u {
+            if s.n>=512 {fail()}
+            s.text[s.n]=int(raw);s.n=s.n+1
+            raw=read()
+        }
+        if s.n>0 {solve(s)}
+        if raw==10u {raw=read()}
+    }
+}

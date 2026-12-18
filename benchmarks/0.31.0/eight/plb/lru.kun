@@ -1,0 +1,58 @@
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+// Slot zero serves as a circular list sentinel. Stored value equals the key.
+fn touch(prev: ints, next: ints, exists: ints, key: int, cap: int, insert: bool) -> int {
+    if exists[key] == 0 && !insert { return 0 }
+    let unlink = key
+    if exists[key] == 0 {
+        if exists[0] < cap {
+            exists[0] = exists[0] + 1
+            unlink = 0
+        } else {
+            unlink = next[0]
+            exists[unlink] = 0
+        }
+    }
+    if unlink != 0 {
+        next[prev[unlink]] = next[unlink]
+        prev[next[unlink]] = prev[unlink]
+    }
+    exists[key] = 1
+    prev[key] = prev[0]
+    next[prev[0]] = key
+    next[key] = 0
+    prev[0] = key
+    return 1
+}
+
+fn main() {
+    let cap = num(0)
+    let n = num(1)
+    let m = cap * 10
+    let prev = array(int,m+1)
+    let next = array(int,m+1)
+    let used = array(int,m+1)
+    let a = 0
+    let b = 1
+    let count = 0
+    let i = 0
+    while i < n {
+        a = (1103515245*a+12345) % 2147483648
+        b = (1103515245*b+12345) % 2147483648
+        touch(prev,next,used,a%m+1,cap,true)
+        count = count+touch(prev,next,used,b%m+1,cap,false)
+        i = i+1
+    }
+    println(count)
+    println(n-count)
+}

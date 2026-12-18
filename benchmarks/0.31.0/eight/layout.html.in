@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轰炸鸡 0.31.0 · 八套跨语言实测</title>
+<style>
+:root{--ink:#18263d;--mint:#047961;--hot:#b74422;--muted:#586b7d;--line:#dbe3e8;--paper:#f2f5f6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{margin:auto;width:min(1240px,95%);padding:28px 0 60px}header{position:relative;overflow:hidden;background:#11283c;color:white;padding:34px 38px;border-radius:20px}header:after{content:"";border:40px double #8af5d824;position:absolute;right:-140px;top:-190px;width:365px;height:365px;transform:rotate(30deg);border-radius:40px;pointer-events:none}header small{color:#8de0c7;letter-spacing:2px}h1{font-size:clamp(26px,3.3vw,45px);line-height:1.2;margin:12px 0 8px}header p{color:#d2dfe9;margin:0}a{color:#096283;text-underline-offset:3px}header a{display:inline-block;color:white;margin:15px 22px 0 0}h2{font-size:21px;margin:0}h3{font-size:16px;margin:0 0 7px}p{margin:6px 0}small,.muted{color:var(--muted)}.mono,td,.badge,.ratio{font-variant-numeric:tabular-nums}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}button,select,input{font:inherit;color:inherit;border:1px solid var(--line);padding:8px 12px;background:white;border-radius:9px}button,select{cursor:pointer}button:hover{border-color:#15896e}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbf68}button.card{padding:16px;text-align:left;border-radius:13px;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0}button[aria-pressed=true]{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint);background:#f2fffa}.card strong{line-height:1.35;font-size:16px;letter-spacing:-.4px}.card .row{justify-content:space-between;margin-top:auto;padding-top:10px}.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.ratio{font-weight:650;color:var(--mint)}.rail{height:5px;background:#e5e9ed;border-radius:4px;overflow:hidden;margin:4px 0}.rail i{display:block;height:100%;background:#139779}.panel{background:white;border:1px solid var(--line);border-radius:15px;margin-top:16px;padding:21px}.top{justify-content:space-between}.controls{margin:16px 0}.controls input{min-width:160px;flex:1}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right}th,td{padding:10px;border-bottom:1px solid var(--line)}th{background:#f0f4f7;color:#355169}th:first-child,td:first-child,td:nth-child(2),th:nth-child(2){text-align:left}td:nth-child(2){white-space:normal;min-width:100px;max-width:220px}td:first-child button{border:0;padding:0;font-weight:650;display:block;text-align:left;color:#17577c}td:first-child button:hover{text-decoration:underline}.kun{background:#f0faf6;font-weight:bold}.win{color:var(--mint);font-weight:650}.loss{color:var(--hot)}.badge{font-size:12px;display:inline-flex;border-radius:4px;padding:1px 6px;background:#edf3f6;color:#465e72}.adapt{background:#fff2df;color:#8c4b08}.detail td{text-align:left;padding:15px;background:#f5f9fa;white-space:normal}.detail a{margin-right:20px}.note{border-left:3px solid #c98130;background:#fff8ee;padding:12px 18px;border-radius:0 10px 10px 0;margin:12px 0}.foot{margin:24px 0;color:var(--muted);font-size:14px}.foot a{margin-right:12px}.results{font-size:14px;display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}.legend{margin-top:12px;color:var(--muted);font-size:13px}.stat{border-top:1px solid #ffffff35;margin-top:18px;padding-top:10px;color:#b5ccdf;gap:24px}.stat b{font-size:22px;margin-right:4px;color:white}
+@media(max-width:930px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:22px}.panel{padding:12px}.controls>*{font-size:14px}.card strong{font-size:15px}.card .row{gap:2px}button.card{padding:12px}.stat{gap:12px}main{padding:10px 0}.grid{gap:6px}.note{font-size:14px}.row.top{align-items:start}td,th{padding:8px 6px}}
+@media print{body{background:white}header{background:#fff;color:#123}header *{color:#123!important}.controls,header a,.foot{display:none}.scroll{overflow:visible}.panel{border:none;padding:0}table{font-size:11px}td,th{padding:4px}main{width:100%}tr{break-inside:avoid}}
+</style>
+<main><header><small>CHICKEN / KUN　·　0.31.0　/　B-29</small><h1>八套跨语言实测</h1><p>轰炸鸡与 Node.js V8、GCC 编译的 C 同机对照 · 正式版 72 组编译输入已核验</p><div id="stats" class="row stat"></div>
+<a href="results.csv">下载 CSV</a><a href="results.json">完整数据</a><a href="README.md">方法与限制</a></header>
+<section class="panel">
+<h2>自举后生成的程序有没有变？</h2>
+<p>同一输入分别由 0.30.0、0.31.0 和独立重建版编译。@@SAME@@ / 72 组在两版间生成相同的 ELF 文件。主表记录开发版扩展后端生成的程序执行时间。相同的程序在不同轮次仍有用时波动。</p>
+<p class="muted">下表为强制编译用时中位数。old 表示使用 0.30.0 源文件，new 表示 0.31.0 源文件。不同列编译同一行的相同源码。</p>
+<div class="scroll" id="builds"></div>
+<details><summary style="color:#096283;cursor:pointer">两代自举工具链，构建同一份 0.30.0 源码</summary>
+<div class="scroll" id="selfbuild"></div>
+<p class="muted">均使用各代自举产生的编译器。每版 4 次交替构建。<a href="../native-build-times.json">原始记录</a></p></details>
+<details><summary style="color:#096283;cursor:pointer">6 个额外小规模测试，单看无 Python 构建的执行速度</summary>
+<div class="scroll" id="nativesamples"></div>
+<p class="muted">全部为毫秒。五种程序各测 5 轮。原生后端省去了 Python 依赖，未实现扩展后端全部优化。下表不计入 81 组。<a href="../native-samples.json">原始记录</a></p></details>
+<p class="muted"><a href="image-proof.json">程序哈希</a>　<a href="../build-times.json">编译原始耗时</a>　<a href="../bootstrap.json">多代重建记录</a></p>
+</section><section class="panel">
+<h2>对 V8 的胜率为 @@v8pct@@%</h2>
+<p>主口径为每组输入一票。81 组里要赢 49 组才能超过六成。上版赢了 52 组，这版赢了 @@v8_wins@@ 组。下方三个筛选帮你判断结论受测量口径的影响。</p>
+<div class="row">
+<button id="wide">用时比 V8 少至少 5%　@@v8_wins_5pct@@ / 81</button>
+<button id="repeatable">多轮测量中领先 V8　@@v8_multi_sample_wins@@ / 77</button>
+<button id="near">与 V8 相差不到 5%　@@v8_close@@ 组</button>
+</div>
+<p class="muted">按套件内的题名合并输入，取 V8 用时除以轰炸鸡用时的中位数，共 @@v8_title_wins@@ / 62 个题项领先。部分套件题目重合，40 组有适配。<a href="verdict.json">统计口径数据</a></p>
+</section>
+<section class="panel"><h2>历史追踪的 31 组，这次怎样？</h2>
+<p>持续追踪的 8 组中，本轮 @@watchwin@@ 组中位数更低，@@watchloss@@ 组更高。两列均为旧版用时除以新版用时，大于 1 表示加速。小于 5% 的差距请视作接近。</p>
+<div class="scroll" id="highlights"></div>
+<p class="muted">沿用 0.30 报告追踪的 31 组，按当时的题目和输入交替重测，@@allwin@@ 组快于 0.30，@@allloss@@ 组仍慢。下方可按测量方式分别查看。</p>
+<div class="row" style="margin:12px 0"><button id="watch">历史关注的 8 组</button><button id="last">全部 31 组</button><button id="rest">本轮同核仍慢的 @@allloss@@ 组</button><button id="better">本轮同核改善的 @@allwin@@ 组</button></div>
+<p>同一核心交替测试的常见负载、回归复查、正式计时各自保留原始值。<a href="regressions.json">查看 31 组追踪数据</a>　<a href="stability.json">五项独立加测</a>　<a href="policy-full.json">两项循环策略对照</a></p>
+<details><summary style="cursor:pointer;color:#096283;font-weight:600">展开 18 组同核对照</summary><div class="scroll" id="pairs"></div>
+<p class="muted">两版各启动 4 次，按 AB、BA、BA、AB 的顺序交替执行。所有输出逐字节相同。<a href="paired.json">查看逐轮数据</a></p></details>
+<details style="margin:10px 0"><summary style="cursor:pointer;color:#096283;font-weight:600">展开 19 组重点复查与 14 项 AWFY 同核对照</summary>
+<p>前 19 组为两版各运行 4 次，其余 14 项为两版各预热 4 批、正式测量 14 对。补测不计入主表。<a href="recheck.json">复查记录</a>　<a href="awfy-paired/README.md">AWFY 细节</a></p>
+<div class="scroll" id="follow"></div></details>
+<div class="note"><b>运行时类型反馈</b>　额外的接口样例让同一调用点依次遇到 5 种实现。前 4 种触发热点编译，第 5 种触发通用回退。此项不计入八套主表。<a href="runtime.json">查看逐次记录</a></div>
+<details><summary style="color:#096283;cursor:pointer">动态派发、数组调用与循环调度 · 6 轮独立开关对照</summary>
+<div class="scroll" id="features"></div><p class="muted">每项用同一源码轮换三组进程。关闭列只关闭指定开关。开关可能同时影响多个子机制，详见 <a href="features.json">逐轮记录</a>。</p></details>
+<p class="muted">以下卡片统计各输入组中 0.31 用时更短的次数。多组在不同核心并行，工作量和计时边界不同，不宜合并为语言总排名。主表中的 0.30 历史列来自上次报告。</p></section>
+<div class="grid" id="suites"></div>
+<section class="panel" id="sheet"><div class="row top"><h2 id="title"></h2><button id="all">显示全部套件</button></div><p id="desc"></p>
+<div class="row controls"><input id="q" placeholder="按题名、套件或输入检索" aria-label="查找"><select id="filter" aria-label="筛选"><option value="">全部成绩</option><option value="win">快于 V8</option><option value="wide">至少快 5%</option><option value="repeatable">多轮测量且领先 V8</option><option value="near">与 V8 相差不到 5%</option><option value="loss">慢于 V8</option><option value="c">快于 C</option><option value="watch">历史关注项</option><option value="last">历史追踪项</option><option value="rest">同核复查仍慢</option><option value="better">同核复查改善</option><option value="regress">比历史 0.30 慢</option><option value="adapt">适配项目</option><option value="one">单轮结果</option><option value="rss">含内存记录</option></select><select id="sort" aria-label="排序"><option value="">默认顺序</option><option value="best">对 V8 优势最大</option><option value="slow">对 V8 差距最大</option><option value="time">轰炸鸡耗时最高</option></select><button id="reset">重置</button></div>
+<div class="results" id="count"></div><div class="scroll"><table><thead><tr><th>题目 · 点开明细</th><th>输入规模</th><th>0.30 历史 ms</th><th>0.31 ms</th><th>V8 ms</th><th>C ms</th><th>V8 / 鸡</th><th>C / 鸡</th><th>测量轮数</th><th>口径</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="legend">毫秒越低越好。比值大于 1 表示轰炸鸡更快。差距小于 5% 时标为接近，胜负仍按未舍入的时间计算。多轮取中位数，单轮仅作观察。点开题名查看适配说明、内存和数据。</p>
+<div class="note" id="special"></div><div id="more" class="foot"></div></section>
+<section class="foot"><b>测试环境</b>　AMD Ryzen 9 9955HX3D · WSL2 Linux x86-64 · Node v24.19.0 · V8 13.6 · GCC 13.3<br>同一项的三方固定在同一个逻辑处理器，逐一运行。不同任务可在其他核心并行。C 及 Kun 提前构建，编译耗时未计入。成绩仅来自本机，未提交官方排行榜。</section></main>
+<script>
+const d=@@PAYLOAD@@;
+const $=id=>document.getElementById(id),entries=Object.entries(d),all=entries.flatMap(([id,g])=>g.rows.map(r=>({...r,id})));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:n<1?5:2,maximumFractionDigits:n<1?6:3});
+const num=(a,k)=>a.filter(r=>r.kun_ms<r[k+'_ms']).length;
+let tab='';
+$('builds').innerHTML='<table><thead><tr><th>编译对象</th><th>0.30 B-29</th><th>0.31 B-29</th><th>0.31 无 Python 版</th></tr></thead><tbody>'+Object.entries(@@BUILDS@@).map(([n,m])=>'<tr><td>'+n+'</td><td>'+m.v030.toFixed(2)+' ms</td><td>'+m.v031.toFixed(2)+' ms</td><td>'+m.bootstrap.toFixed(2)+' ms</td></tr>').join('')+'</tbody></table>';
+$('selfbuild').innerHTML='<table><thead><tr><th>源码</th><th>0.30 自举</th><th>0.31 自举</th><th>耗时下降</th></tr></thead><tbody>'+Object.entries(@@SELF@@).map(([n,m])=>'<tr><td>'+n+'</td><td>'+m.previous_native.toFixed(2)+' ms</td><td>'+m.current_native.toFixed(2)+' ms</td><td>'+((1-m.current_native/m.previous_native)*100).toFixed(1)+'%</td></tr>').join('')+'</tbody></table>';
+$('nativesamples').innerHTML='<table><thead><tr><th>任务</th><th>输入</th><th>0.30 自举路径</th><th>0.31 原生版</th><th>0.31 扩展版</th><th>V8</th><th>C</th></tr></thead><tbody>'+@@NS@@.map(x=>'<tr><td>'+x.name+'</td><td>'+x.size+'</td>'+['old','native','kun','v8','c'].map(k=>'<td>'+x.median_ms[k].toFixed(2)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+$('stats').innerHTML='<span><b>'+num(all,'v8')+'/'+all.length+'</b> 快于 V8</span><span><b>'+num(all,'c')+'/'+all.length+'</b> 快于 C</span><span><b>'+entries.reduce((s,[k,g])=>s+g.titles,0)+'</b> 个题项</span><span><b>'+all.length+'</b> 组输入</span><span><b>'+all.length*3+'</b> 份计时结果</span>';
+$('suites').innerHTML=entries.map(([k,g])=>'<button class="card" data-id="'+k+'"><small>'+g.desc+' · '+g.titles+' 题</small><strong>'+g.name+'</strong><div class="row"><span class="ratio">胜 V8　'+g.v8+' / '+g.rows.length+'</span><small>胜 C　'+g.c+' / '+g.rows.length+'</small></div><div class="rail"><i style="width:'+100*g.v8/g.rows.length+'%"></i></div></button>').join('');
+function factor(x){return '<span class="'+(x>1?'win':'loss')+'">'+(x<.1?x.toFixed(3):x.toFixed(2))+'×</span>'+(Math.abs(x-1)<.05?' ≈':'')}
+const paired=@@PAIRS@@;
+$('pairs').innerHTML='<table><thead><tr><th>程序</th><th>输入</th><th>0.30 ms</th><th>0.31 ms</th><th>0.30 / 0.31</th></tr></thead><tbody>'+paired.map(r=>'<tr><td>'+esc(r.case)+'</td><td>'+esc(r.n||'bench.b')+'</td><td>'+fmt(r.V30)+'</td><td>'+fmt(r.V31)+'</td><td>'+factor(r.V30/r.V31)+'</td></tr>').join('')+'</tbody></table>';
+const follow=@@FOLLOW@@;
+$('follow').innerHTML='<table><thead><tr><th>程序</th><th>输入</th><th>0.30 ms</th><th>0.31 ms</th><th>0.30 / 0.31</th></tr></thead><tbody>'+follow.map(r=>'<tr><td>'+esc(r.case)+'</td><td>'+esc(r.n)+'</td><td>'+fmt(r.V30)+'</td><td>'+fmt(r.V31)+'</td><td>'+factor(r.V30/r.V31)+'</td></tr>').join('')+'</tbody></table>';
+const highlights=@@HIGHLIGHTS@@,features=@@FEATURES@@;
+$('highlights').innerHTML='<table><thead><tr><th>历史关注项</th><th>工作规模</th><th>上轮 0.29 / 0.30</th><th>本轮 0.30 / 0.31</th></tr></thead><tbody>'+highlights.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.scale)+'</td><td>'+factor(x.old_pair)+'</td><td>'+factor(x.paired_speed)+'</td></tr>').join('')+'</tbody></table>';
+$('features').innerHTML='<table><thead><tr><th>测试</th><th>关闭的优化开关</th><th>0.30 ms</th><th>关闭后 ms</th><th>0.31 ms</th><th>关闭 / 默认</th></tr></thead><tbody>'+features.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.key)+'</td><td>'+fmt(x.V30)+'</td><td>'+fmt(x.off)+'</td><td>'+fmt(x.V31)+'</td><td>'+factor(x.off/x.V31)+'</td></tr>').join('')+'</tbody></table>';
+function view(){
+ const g=d[tab],query=$('q').value.trim().toLowerCase(),mode=$('filter').value;
+ const match={wide:r=>r.kun_ms<=.95*r.v8_ms,repeatable:r=>r.rounds>1&&r.kun_ms<r.v8_ms,near:r=>Math.abs(r.kun_ms/r.v8_ms-1)<.05,watch:r=>r.previous_watch,last:r=>r.last_regression,rest:r=>r.last_regression&&r.controlled_factor<1,better:r=>r.last_regression&&r.controlled_factor>1,regress:r=>r.kun_ms>r.previous_ms,win:r=>r.kun_ms<r.v8_ms,loss:r=>r.kun_ms>r.v8_ms,c:r=>r.kun_ms<r.c_ms,adapt:r=>r.kind!=='full',one:r=>r.rounds===1,rss:r=>!!r.kun_kib};
+ const a=all.filter(r=>(!g||r.id===tab)&&(!mode||match[mode](r))&&[r.name,r.scale,d[r.id].name].join(' ').toLowerCase().includes(query));
+ const sorter={best:(a,b)=>b.v8_ms/b.kun_ms-a.v8_ms/a.kun_ms,slow:(a,b)=>a.v8_ms/a.kun_ms-b.v8_ms/b.kun_ms,time:(a,b)=>b.kun_ms-a.kun_ms}[$('sort').value];if(sorter)a.sort(sorter);
+ for(const b of document.querySelectorAll('.card'))b.setAttribute('aria-pressed',String(tab===b.dataset.id));
+ $('title').textContent=g?g.name:'全部套件';$('desc').textContent=g?g.method:'适合查找同一个算法的不同输入。各套件独立计时。';
+ $('count').innerHTML='<b>当前 '+a.length+' 组</b><span>领先 V8 '+num(a,'v8')+' 组</span><span>领先 C '+num(a,'c')+' 组</span><span>适配 '+a.filter(r=>r.kind!=='full').length+' 组</span>';
+ $('rows').innerHTML=a.map((r,i)=>'<tr><td><button data-i="'+i+'" aria-expanded="false">'+esc(r.name)+' ＋</button>'+(!g?'<small>'+esc(d[r.id].name)+'</small>':'')+'</td><td>'+esc(r.scale)+'</td><td>'+fmt(r.previous_ms)+'</td><td class="kun">'+fmt(r.kun_ms)+'</td><td>'+fmt(r.v8_ms)+'</td><td>'+fmt(r.c_ms)+'</td><td>'+factor(r.v8_ms/r.kun_ms)+'</td><td>'+factor(r.c_ms/r.kun_ms)+'</td><td>'+r.rounds+'</td><td><span class="badge '+(r.kind==='full'?'':'adapt')+'">'+(r.kind==='full'?'移植':'适配')+'</span></td></tr><tr hidden class="detail" id="info'+i+'"><td colspan="10"><p>'+esc(r.note||d[r.id].method)+(r.last_regression?'　同核复测 0.30 / 0.31 '+factor(r.controlled_factor):'')+'</p><p>历史对照　P17 '+fmt(r.p29_ms)+' ms　0.30 '+fmt(r.previous_ms)+' ms　0.30 / 0.31　'+factor(r.previous_factor)+'</p>'+(r.kun_kib?'<p>进程峰值 RSS（MiB）　轰炸鸡 '+(r.kun_kib/1024).toFixed(2)+'　 V8 '+(r.v8_kib/1024).toFixed(2)+'　 C '+(r.c_kib/1024).toFixed(2)+'</p>':'')+'<a href="'+esc(r.raw)+'">核验数据</a><a href="'+r.id+'/README.md">方法说明</a><a href="'+d[r.id].url+'">上游项目</a></td></tr>').join('')||'<tr><td colspan="10">当前筛选没有匹配项</td></tr>';
+ for(const b of document.querySelectorAll('[data-i]'))b.onclick=()=>{const row=$('info'+b.dataset.i);row.hidden=!row.hidden;b.setAttribute('aria-expanded',String(!row.hidden));b.textContent=a[Number(b.dataset.i)].name+(row.hidden?' ＋':' －')};
+ const special={primes:'每秒完整筛选次数　'+['轰炸鸡','V8','C'].map((x,i)=>x+' '+d.primes.rows[0][['kun','v8','c'][i]+'_passes_s'].toFixed(2)).join('　')+'。每轮末次计数均为 78,498。',speed:'十亿项近似值为 3.1415926525880504。补测 12 轮中位数分别为 @@repeat@@ 毫秒。逐项相加与任意精度逐位求 π 是两项不同测试。',game:'二叉树仅保留深度 11 的子树。k-nucleotide 采用滚动编码和定长计数。查看每题说明后再比较。',awfy:'对象表示、分配及算法存在适配。不能把差距全部归因于垃圾回收器。',kostya:'Kun 按对象处理 JSON，V8 与 C 构建整棵树。内存数字同时受到解析策略与运行时的影响。'};
+ $('special').textContent=special[tab]||'标为适配的程序在数据布局、算法、输出或执行方式上有变化。所有数值都来自本机实测。';
+ $('more').innerHTML=g?'<a href="'+tab+'/README.md">套件方法</a><a href="'+tab+'/results.json">套件数据</a><a href="'+g.url+'">上游项目 ↗</a>':'';
+}
+function choose(k){tab=k;for(const id of ['q','sort','filter'])$(id).value='';view()}
+for(const el of document.querySelectorAll('.card'))el.onclick=()=>{choose(el.dataset.id);$('sheet').scrollIntoView({block:'start'})};
+for(const key of ['q','sort','filter'])$(key).oninput=view;
+for(const key of ['watch','last','rest','better','wide','repeatable','near'])$(key).onclick=()=>{choose('');$('filter').value=key;view();$('sheet').scrollIntoView({block:'start'})};
+$('all').onclick=()=>choose('');$('reset').onclick=()=>choose(tab);choose('');
+</script></html>

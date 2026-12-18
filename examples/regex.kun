@@ -1,0 +1,13 @@
+import std.regex
+
+fn main() {
+    let record = "游隼 12 只"
+    match regex.capture("^(\\p{L}+) ([0-9]+) 只$", record, 1) {
+        Ok(species) => println(species)
+        Err(e) => println(e)
+    }
+    match regex.replace_all("[0-9]+", record, "若干") {
+        Ok(text_value) => println(text_value)
+        Err(e) => println(e)
+    }
+}

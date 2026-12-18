@@ -1,0 +1,233 @@
+// Pure Kun arithmetic on finite binary64 values.
+fn math_pi() -> float { return 3.141592653589793 }
+fn math_e() -> float { return 2.718281828459045 }
+fn math_abs(x: float) -> float {
+    if x <= 0.0 { return 0.0 - x }
+    return x
+}
+fn math_min(x: float, y: float) -> float {
+    if x < y { return x }
+    return y
+}
+fn math_max(x: float, y: float) -> float {
+    if x > y { return x }
+    return y
+}
+
+// Every binary64 value of magnitude >= 2^53 is already an integer.
+fn math_floor(x: float) -> float {
+    if math_abs(x) >= float(9007199254740992i) { return x }
+    let v = float(int(x))
+    if x < v { return v - 1.0 }
+    return v
+}
+fn math_ceil(x: float) -> float {
+    return 0.0 - math_floor(0.0 - x)
+}
+fn math_round(x: float) -> float {
+    let a = math_abs(x)
+    let v = math_floor(a)
+    if a - v >= 0.5 { v = v + 1.0 }
+    if x < 0.0 { return 0.0 - v }
+    return v
+}
+
+// Normalize first. Newton's iteration never divides by a subnormal estimate.
+fn math_sqrt(x: float) -> float {
+    if x < 0.0 { exit(65) }
+    if x == 0.0 { return 0.0 }
+    let scale = 1.0
+    while x >= 4.0 {
+        x = x * 0.25
+        scale = scale * 2.0
+    }
+    while x < 1.0 {
+        x = x * 4.0
+        scale = scale * 0.5
+    }
+    let t = 1.5
+    let i = 0
+    while i < 6 {
+        t = 0.5 * (t + x / t)
+        i = i + 1
+    }
+    return t * scale
+}
+
+// exp(x) = 2^k * exp(r). Split ln(2) so k times the high part is exact.
+fn math_exp(x: float) -> float {
+    if x > 709.782712893384 { exit(65) }
+    if x < -746.0 { return 0.0 }
+    let k = int(math_round(x / 0.6931471805599453))
+    let r = x - float(k) * (2977044471.0 / 4294967296.0)
+    r = r - float(k) * (0.1908214929270588 / 1000000000.0)
+    let t = 1.0
+    let n = 16
+    while n > 0 {
+        t = 1.0 + r * t / float(n)
+        n = n - 1
+    }
+    // Keep the scale normal until the final multiply, even for k < -1022.
+    while k > 0 {
+        t = t * 2.0
+        k = k - 1
+    }
+    while k < -1022 {
+        t = t * 0.5
+        k = k + 1
+    }
+    let scale = 1.0
+    while k < 0 {
+        scale = scale * 0.5
+        k = k + 1
+    }
+    return t * scale
+}
+
+// Shift x near one. log(x) = 2 * (z + z^3/3 + z^5/5 + ...).
+fn math_log(x: float) -> float {
+    if x <= 0.0 { exit(65) }
+    let k = 0
+    while x > 1.414213562373095 {
+        x = x * 0.5
+        k = k + 1
+    }
+    while x < 0.7071067811865475 {
+        x = x * 2.0
+        k = k - 1
+    }
+    let z = (x - 1.0) / (x + 1.0)
+    let term = z
+    let total = z
+    let i = 3
+    while i <= 23 {
+        term = term * (z * z)
+        total = total + term / float(i)
+        i = i + 2
+    }
+    return float(k) * 0.6931471805599453 + 2.0 * total
+}
+fn math_log2(x: float) -> float { return math_log(x) / 0.6931471805599453 }
+fn math_log10(x: float) -> float { return math_log(x) / 2.302585092994046 }
+
+// Squaring works for INT_MIN as well: divide a negative exponent toward zero.
+fn math_powi(x: float, n: int) -> float {
+    // Near one, raising a rounded reciprocal or square to a huge power
+    // magnifies its error. log uses (a - 1)/(a + 1) directly in this range.
+    // Check parity in int: it may be lost when converting n to binary64.
+    let a = math_abs(x)
+    if (n > 32 || n < -32) && a >= 0.75 && a <= 1.25 {
+        let magnitude = math_exp(float(n) * math_log(a))
+        if x < 0.0 && n % 2 != 0 { return 0.0 - magnitude }
+        return magnitude
+    }
+    if n < 0 {
+        if x == 0.0 { exit(65) }
+        x = 1.0 / x
+    }
+    let out = 1.0
+    while n != 0 {
+        if n % 2 != 0 { out = out * x }
+        n = n / 2
+        if n != 0 { x = x * x }
+    }
+    return out
+}
+fn math_pow(x: float, exponent: float) -> float {
+    if math_abs(exponent) > float(9007199254740992i) { exit(65) }
+    let n = int(exponent)
+    if float(n) == exponent { return math_powi(x, n) }
+    if x == 0.0 && exponent > 0.0 { return 0.0 }
+    return math_exp(exponent * math_log(x))
+}
+
+// Reduce to [-pi/4, pi/4] with a two-part pi/2. Quadrant selects the series.
+fn math_trig(x: float, shift: int) -> float {
+    if math_abs(x) > 1000000.0 { exit(65) }
+    let q = int(math_round(x / (math_pi() * 0.5)))
+    let r = x - float(q) * (1686629713.0 / 1073741824.0)
+    r = r - float(q) * (0.06077100506506193 / 1000000000.0)
+    let quadrant = (q % 4 + 4 + shift) % 4
+    let term = r
+    let k = 3
+    if quadrant % 2 == 1 {
+        term = 1.0
+        k = 2
+    }
+    let total = term
+    while k <= 20 {
+        term = term * (0.0 - r * r) / float(k * (k - 1))
+        total = total + term
+        k = k + 2
+    }
+    if quadrant >= 2 { return 0.0 - total }
+    return total
+}
+fn math_sin(x: float) -> float { return math_trig(x, 0) }
+fn math_cos(x: float) -> float { return math_trig(x, 1) }
+fn math_tan(x: float) -> float {
+    let cosine = math_cos(x)
+    if math_abs(cosine) < 0.000000000000001 { exit(65) }
+    return math_sin(x) / cosine
+}
+
+// Divide by the larger magnitude before squaring.
+fn math_hypot(x: float, y: float) -> float {
+    let a = math_abs(x)
+    let b = math_abs(y)
+    let hi = math_max(a, b)
+    if hi == 0.0 { return 0.0 }
+    let ratio = math_min(a, b) / hi
+    return hi * math_sqrt(1.0 + ratio * ratio)
+}
+
+// Reduce to the octant, then to |r| <= sqrt(2)-1 before summation.
+fn math_atan2(y: float, x: float) -> float {
+    let a = math_abs(x)
+    let b = math_abs(y)
+    let hi = math_max(a, b)
+    if hi == 0.0 { exit(65) }
+    let r = math_min(a, b) / hi
+    let angle = 0.0
+    if r > 0.414213562373095 {
+        r = (r - 1.0) / (r + 1.0)
+        angle = math_pi() * 0.25
+    }
+    let term = r
+    let total = r
+    let i = 3
+    while i <= 43 {
+        term = term * (0.0 - r * r)
+        total = total + term / float(i)
+        i = i + 2
+    }
+    angle = angle + total
+    if b > a { angle = math_pi() * 0.5 - angle }
+    if x < 0.0 { angle = math_pi() - angle }
+    if y < 0.0 { return 0.0 - angle }
+    return angle
+}
+fn math_atan(x: float) -> float { return math_atan2(x, 1.0) }
+
+// Avoid positive exponential arguments. Use a short expm1 series near zero.
+fn math_sigmoid(x: float) -> float {
+    let e = math_exp(0.0 - math_abs(x))
+    if x < 0.0 { return e / (1.0 + e) }
+    return 1.0 / (1.0 + e)
+}
+fn math_tanh(x: float) -> float {
+    if x >= 20.0 { return 1.0 }
+    if x <= -20.0 { return -1.0 }
+    let z = 2.0 * x
+    if math_abs(z) < 1.0 {
+        let t = 1.0
+        let n = 20
+        while n > 1 {
+            t = 1.0 + z * t / float(n)
+            n = n - 1
+        }
+        let u = z * t
+        return u / (u + 2.0)
+    }
+    return 2.0 * math_sigmoid(z) - 1.0
+}

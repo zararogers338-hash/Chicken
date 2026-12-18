@@ -1,0 +1,113 @@
+{
+  "row": {
+    "name": "fannkuch-redux",
+    "scale": "10",
+    "kind": "full",
+    "verified": true,
+    "note": "遍历所有排列，核对校验和、最大翻转数和排列数。",
+    "rounds": 3,
+    "kun_ms": 203.534631,
+    "kun_kib": 1432,
+    "v8_ms": 232.942128,
+    "v8_kib": 53676,
+    "c_ms": 186.831885,
+    "c_kib": 1636
+  },
+  "cpu": 26,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 205804243,
+        "peak_kib": 1432,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      },
+      {
+        "elapsed_ns": 197268016,
+        "peak_kib": 1432,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      },
+      {
+        "elapsed_ns": 203534631,
+        "peak_kib": 1432,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 234131662,
+        "peak_kib": 53676,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      },
+      {
+        "elapsed_ns": 231223348,
+        "peak_kib": 54188,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      },
+      {
+        "elapsed_ns": 232942128,
+        "peak_kib": 53164,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 186831885,
+        "peak_kib": 1636,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      },
+      {
+        "elapsed_ns": 183560823,
+        "peak_kib": 1632,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      },
+      {
+        "elapsed_ns": 187068644,
+        "peak_kib": 1676,
+        "length": 17,
+        "sha256": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+        "head": "73196\n38\n3628800\n"
+      }
+    ]
+  },
+  "params": {
+    "N": 10
+  },
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=13826 out=571 transport=start\nKun opt: 4959 -> 3063 instructions | folded=8 identity=0 branches=4 dead_blocks=224 jumps=6 direct_loads=5 duplicate_resets=19 inlined=0 scalar_slots=0 clean_resets=65 forwarded=1 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=15324 out=1765 transport=reuse\nKun native: CHN3 3064 records, 89699 bytes; groups=809 register_ops=2227 typed=27 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=64 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2227 exact_pairs=0 stream_loops=1 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=26 ir_plans=2 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=1 memory_versions=2 memory_accesses=2 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=80 fast_barrier_sites=80 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=3 print_groups=1 print_fragments=6 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=3 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=6 strided_loops=0 short_circuits=1 bit_ops=1 num_regions=1 pinned_fp=0 fission=0 nest_loops=7 nest_depth=3 nest_phi=37 nest_defs=96 range_hoists=6 checked_indices=11 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=9635 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=4 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/fk/tmp3qsn16s7/fannkuch-redux-10\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "fannkuch-redux-10.c": "1bae6ac3c72b2dd152aaa26dee293be395e8dc0ce626174832e836c77822ba1a",
+    "fannkuch-redux-10.cjs": "c39fc03e411d2b7e20ac6b129437c0073fdc56632e08fe7f4c8d8f08520446d4",
+    "fannkuch-redux-10.kun": "ab0003d9a5bf7a76db9397dcd6f0319282788750f231c3c5322af5f08142b451"
+  },
+  "native": {
+    "kun": "4d56400d847a7bcc8316410dc7e3f48f5802e1f2f622261bd7a80a369ec1eee1",
+    "c": "d9a86dd6a1705419e45a40f09b0fa1629ebf438c8ee0714506cea60619449601"
+  }
+}

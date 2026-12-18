@@ -1,0 +1,80 @@
+// Mix dynamically generated keys, changing operands, aliases and KFC.
+import std.string
+
+fn series(m: Map<string, int>, key: string, first: int, step: int) {
+    m.put(key, m.get(key, first) + step)
+}
+
+fn check(ok: bool, code: int) {
+    if !ok {
+        exit(code)
+    }
+}
+
+fn main() {
+    let m = Map<string, int>()
+    let alias = m
+    let a = "a"
+    let b = "i"
+    let c = "q"
+    let empty = ""
+    let odd = "游\0隼"
+    // a, i, q deliberately collide at the initial size of eight.
+    m.put(a, m.get(a, 5) + 1)
+    m.put(b, m.get(b, 0) + 2)
+    m.put(c, m.get(c, 5) * 4)
+    alias.put(empty, alias.get(empty, 2) - 4)
+    alias.put(odd, alias.get(odd, 0) + 37)
+    check(m.remove(b), 10)
+    m.put(c, m.get(c, 100) - 3)
+    m.put(b, m.get(b, 90) + 9)
+    check(m.len() == 5 && m.get(c, 0) == 17 && m.get(b, 0) == 99, 11)
+    check(m.get(empty, 0) == -2 && m.get(odd, 0) == 37, 12)
+    m.put(a, m.get(a, 0) * 2)
+    check(m.get(a, 0) == 12, 13)
+    let keys = array(string, 257)
+    let totals = array(int, 257)
+    let i = 0
+    while i < 257 {
+        keys[i] = string.concat("观测-", string.from_int(i))
+        totals[i] = -1
+        i = i + 1
+    }
+    let j = 0
+    while j < 4096 {
+        let slot = (j * 107 + 13) % 257
+        let name = keys[slot]
+        let step = j % 19
+        if j % 17 == 0 {
+            alias.remove(name)
+            totals[slot] = -1
+        }
+        if j % 31 == 0 {
+            // Rebuild a string at another address with the same contents.
+            name = string.concat("观测-", string.from_int(slot))
+            kfc()
+        }
+        series(m, name, -1, step)
+        totals[slot] = totals[slot] + step
+        check(alias.get(keys[slot], -999) == totals[slot], 14)
+        j = j + 1
+    }
+    kfc()
+    check(m.len() == 262 && m.get(odd, 0) == 37 && m.get(a, 0) == 12, 15)
+    let k = 0
+    while k < 257 {
+        let current = keys[k]
+        check(m.has(current) && m.get(current, -999) == totals[k], 16)
+        check(m.remove(current) && !m.has(current), 17)
+        m.put(current, m.get(current, 7) + 11)
+        check(m.get(current, -999) == 18, 18)
+        k = k + 1
+    }
+    let u = Map<string, uint>()
+    u.put(a, u.get(a, 8u) + 3u)
+    u.put(a, u.get(a, 0u) * 2u)
+    u.put(a, u.get(a, 0u) - 1u)
+    check(u.get(a, 0u) == 21u, 19)
+    println(m.len())
+    println("OK")
+}

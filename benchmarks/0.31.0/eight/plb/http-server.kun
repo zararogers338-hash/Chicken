@@ -1,0 +1,71 @@
+import std.net
+import std.task
+import std.http
+import std.json
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+fn respond(peer: int) {
+    match http.read_request(peer) {
+        Err(e) => exit(70)
+        Ok(q) => {
+            if q.path != "/" || q.method != "POST" { exit(71) }
+            match json.parse(q.body) {
+                Err(why) => exit(72)
+                Ok(d) => {
+                    match json.int(d,json.get(d,0,"value")) {
+                        Err(reason) => exit(73)
+                        Ok(value) => {
+                            if http.reply(peer,200,"text/plain",string.from_int(value))!=0 { exit(74) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+fn main() {
+    let n=num(0)
+    let server=net.listen(0)
+    if server<0 { exit(75) }
+    let port=net.port(server)
+    let pid=task.fork()
+    if pid==0 {
+        let t=0
+        while t<n {
+            let peer=net.accept(server)
+            if peer<0 { exit(76) }
+            respond(peer)
+            net.close(peer)
+            t=t+1
+        }
+        net.close(server)
+        exit(0)
+    }
+    net.close(server)
+    if pid<0 { exit(77) }
+    let total=0
+    let i=1
+    while i<=n {
+        let body=string.concat(string.concat("{\"value\":",string.from_int(i)),"}")
+        match http.post("127.0.0.1",port,"/","application/json",body) {
+            Ok(r) => {
+                if r.status != 200 || string.int(r.body) != i { exit(78) }
+                total=total+string.int(r.body)
+            }
+            Err(err) => exit(79)
+        }
+        i=i+1
+    }
+    if task.join(pid)!=0 { exit(80) }
+    println(total)
+}

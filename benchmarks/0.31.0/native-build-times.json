@@ -1,0 +1,191 @@
+{
+  "cpu": 10,
+  "order": [
+    [
+      "previous_native",
+      "current_native",
+      "previous_installed",
+      "current_installed"
+    ],
+    [
+      "previous_installed",
+      "current_installed",
+      "previous_native",
+      "current_native"
+    ],
+    [
+      "current_installed",
+      "previous_native",
+      "current_native",
+      "previous_installed"
+    ],
+    [
+      "current_native",
+      "previous_installed",
+      "current_installed",
+      "previous_native"
+    ]
+  ],
+  "results": {
+    "examples/add.kun": {
+      "raw": {
+        "previous_native": [
+          90186672,
+          96496713,
+          86027360,
+          86378171
+        ],
+        "current_native": [
+          50803305,
+          51013882,
+          53624330,
+          49001489
+        ],
+        "previous_installed": [
+          41852032,
+          39140750,
+          41813030,
+          41153370
+        ],
+        "current_installed": [
+          39095456,
+          40538922,
+          42613723,
+          41976507
+        ]
+      },
+      "median_ms": {
+        "previous_native": 88.2824215,
+        "current_native": 50.9085935,
+        "previous_installed": 41.4832,
+        "current_installed": 41.2577145
+      },
+      "hashes": {
+        "previous_native": "5ae0f503bf20e7a60299bd24b72b06f3f2f92889245845ea280c960b343437af",
+        "current_native": "3d290bc38b28a0ad4e10ce3325a5adeca7a9f27c5f8c27ae5f6a2e96f93385ed",
+        "previous_installed": "5ae0f503bf20e7a60299bd24b72b06f3f2f92889245845ea280c960b343437af",
+        "current_installed": "3d290bc38b28a0ad4e10ce3325a5adeca7a9f27c5f8c27ae5f6a2e96f93385ed"
+      }
+    },
+    "examples/egraph.kun": {
+      "raw": {
+        "previous_native": [
+          91283383,
+          95272596,
+          92628704,
+          100737146
+        ],
+        "current_native": [
+          51894607,
+          54376964,
+          60635805,
+          61526040
+        ],
+        "previous_installed": [
+          43989297,
+          40758998,
+          54336518,
+          48700099
+        ],
+        "current_installed": [
+          40932661,
+          41834771,
+          39745185,
+          42019103
+        ]
+      },
+      "median_ms": {
+        "previous_native": 93.95065,
+        "current_native": 57.5063845,
+        "previous_installed": 46.344698,
+        "current_installed": 41.383716
+      },
+      "hashes": {
+        "previous_native": "bb5a5b8d05c9b5f1d3d48e08abf506165fa9f32ae0734b394aba9511925f9b04",
+        "current_native": "52083f4595957aa36e9334391a6604918836940013b95c071f895e0f7c054173",
+        "previous_installed": "bb5a5b8d05c9b5f1d3d48e08abf506165fa9f32ae0734b394aba9511925f9b04",
+        "current_installed": "52083f4595957aa36e9334391a6604918836940013b95c071f895e0f7c054173"
+      }
+    },
+    "src/kun-chn3.kun": {
+      "raw": {
+        "previous_native": [
+          774062553,
+          777475547,
+          865127117,
+          808098157
+        ],
+        "current_native": [
+          224238525,
+          217465774,
+          232645840,
+          236544787
+        ],
+        "previous_installed": [
+          166864998,
+          168309473,
+          175147534,
+          174842354
+        ],
+        "current_installed": [
+          138025390,
+          135252065,
+          129279718,
+          134448886
+        ]
+      },
+      "median_ms": {
+        "previous_native": 792.786852,
+        "current_native": 228.4421825,
+        "previous_installed": 171.5759135,
+        "current_installed": 134.8504755
+      },
+      "hashes": {
+        "previous_native": "a8074cc49105ae69371199babf4ae65f0e6e6a6c04c3180a3ba4870d3d6b18ac",
+        "current_native": "627b5684f8ef42694115892ea0469d40cf821802410c7d3dd1c2ad6762c8cf7d",
+        "previous_installed": "a8074cc49105ae69371199babf4ae65f0e6e6a6c04c3180a3ba4870d3d6b18ac",
+        "current_installed": "627b5684f8ef42694115892ea0469d40cf821802410c7d3dd1c2ad6762c8cf7d"
+      }
+    },
+    "src/kun-egraph.kun": {
+      "raw": {
+        "previous_native": [
+          1072712301,
+          1065984557,
+          1128610444,
+          1074541920
+        ],
+        "current_native": [
+          296872243,
+          304235186,
+          307769060,
+          297897363
+        ],
+        "previous_installed": [
+          210840302,
+          229900330,
+          234391305,
+          224611214
+        ],
+        "current_installed": [
+          177433529,
+          172287548,
+          176895586,
+          169714745
+        ]
+      },
+      "median_ms": {
+        "previous_native": 1073.6271105,
+        "current_native": 301.0662745,
+        "previous_installed": 227.255772,
+        "current_installed": 174.591567
+      },
+      "hashes": {
+        "previous_native": "2f27afcf9a3f213657725cf79674e2b7d608b09353adfea40f4a5cd84e2410e1",
+        "current_native": "2a199c1bd3b3d8839ef76edbaf8ca00ad435937028391fd5d6ca5dd0a5188614",
+        "previous_installed": "2f27afcf9a3f213657725cf79674e2b7d608b09353adfea40f4a5cd84e2410e1",
+        "current_installed": "2a199c1bd3b3d8839ef76edbaf8ca00ad435937028391fd5d6ca5dd0a5188614"
+      }
+    }
+  }
+}

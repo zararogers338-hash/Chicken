@@ -1,0 +1,25 @@
+import std.string
+
+fn main() {
+    let label = "Hello, 鸡🐣"
+    let message = string.concat("Hello, ", "鸡🐣")
+    let buf = array(byte, 10)
+    buf[1] = byte(65)
+    buf[8] = byte(253)
+    let snapshot = freeze(buf, 9)
+    buf[1] = byte(66)
+    println(label)
+    println(message == label)
+    println(message == "Hello, 鸡🐣")
+    println(len(message))
+    let i = 0
+    let sum = 0
+    while i < len(message) {
+        sum = sum + int(message[i])
+        i = i + 1
+    }
+    println(sum)
+    println(len(snapshot))
+    println(int(snapshot[1]))
+    println(int(snapshot[8]))
+}

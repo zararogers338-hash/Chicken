@@ -1,0 +1,147 @@
+// Bind Kun module declarations to HCL extern/export records.
+// The project driver supplies an ASCII interface plan, followed by a single
+// lowered module. No other module's function bodies enter this compiler pass.
+struct bindings {
+    c: int
+    scratch: bytes
+    aliases: strs
+    names: strs
+    ids: strs
+    size: int
+}
+
+fn advance(b: bindings) {
+    let v = read()
+    if v == 18446744073709551615u { b.c = -1 }
+    else { b.c = int(v) }
+}
+
+fn token(b: bindings) -> string {
+    while b.c == 32 { advance(b) }
+    let n = 0
+    while b.c > 32 {
+        if n >= len(b.scratch) { exit(65) }
+        b.scratch[n] = byte(b.c)
+        n = n + 1
+        advance(b)
+    }
+    if n == 0 { exit(65) }
+    return freeze(b.scratch, n)
+}
+
+fn endline(b: bindings) {
+    while b.c >= 0 && b.c != 10 { advance(b) }
+    if b.c != 10 { exit(65) }
+    advance(b)
+}
+
+fn symbol(id: string) {
+    print("__egg_")
+    print(id)
+}
+
+fn add_import(b: bindings) {
+    let i = b.size
+    if i >= len(b.ids) { exit(65) }
+    b.aliases[i] = token(b)
+    b.names[i] = token(b)
+    let id = token(b)
+    b.ids[i] = id
+    b.size = i + 1
+    // An import under two aliases still needs only one HCL declaration.
+    let j = 0
+    while j < i {
+        if b.ids[j] == id { return }
+        j = j + 1
+    }
+    let result = token(b)
+    print("(extern ")
+    symbol(id)
+    print(" "); print(id); print(" (")
+    while b.c == 32 {
+        print(token(b)); print(" ")
+    }
+    print(")")
+    if result != "unit" { print(" "); print(result) }
+    println(")")
+}
+
+fn add_export(b: bindings) {
+    let name = token(b)
+    let id = token(b)
+    let row = token(b)
+    let col = token(b)
+    print("#"); print(row); print(":"); println(col)
+    print("(export "); print(name); print(" "); print(id); println(")")
+}
+
+fn bind_call(b: bindings) {
+    let alias = token(b)
+    let name = token(b)
+    let j = 0
+    while j < b.size {
+        if b.aliases[j] == alias && b.names[j] == name {
+            symbol(b.ids[j]); println()
+            return
+        }
+        j = j + 1
+    }
+    exit(65)
+}
+
+// 1..6 million are reserved for the bundled standard library. Other
+// units carry their project index so linked errors keep the right file.
+fn location(b: bindings, base: int) {
+    advance(b)
+    let row = 0
+    while b.c >= 48 && b.c < 58 {
+        row = 10 * row + b.c - 48
+        advance(b)
+    }
+    if b.c != 58 { exit(65) }
+    if row < 1000000 { row = row + base }
+    print("#"); print(row)
+}
+
+fn main() {
+    let b = new bindings(0, array(byte, 64), array(string, 2048), array(string, 2048), array(string, 2048), 0)
+    advance(b)
+    let base = 0
+    while b.c >= 48 && b.c < 58 {
+        base = 10 * base + b.c - 48
+        advance(b)
+    }
+    let kind = token(b)
+    endline(b)
+    println("(typed)")
+    if kind == "lib" { println("(lib)") }
+    else if kind != "bin" { exit(65) }
+    let directive = token(b)
+    while directive != "end" {
+        if directive == "i" { add_import(b) }
+        else if directive == "x" { add_export(b) }
+        else { exit(65) }
+        endline(b)
+        directive = token(b)
+    }
+    endline(b)
+    if token(b) != "(typed)" { exit(65) }
+    endline(b)
+    // Only complete, unquoted metadata lines carry a leading '@'.
+    while b.c >= 0 {
+        if b.c == 64 {
+            let op = token(b)
+            if op == "@ref" { bind_call(b) }
+            else if op != "@import" && op != "@export" { exit(65) }
+            endline(b)
+        } else {
+            if b.c == 35 { location(b, base) }
+            while b.c >= 0 && b.c != 10 {
+                putc(b.c)
+                advance(b)
+            }
+            putc(10)
+            if b.c == 10 { advance(b) }
+        }
+    }
+}

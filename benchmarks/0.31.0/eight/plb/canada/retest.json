@@ -1,0 +1,51 @@
+{
+  "compiler": "0.31.0",
+  "toolchain_freeze": "2026-12-18 18:17:28 CST (UTC+08:00)",
+  "cpu": 8,
+  "checks": [
+    {
+      "name": "json-serde",
+      "verified": 9,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 1562.893185,
+      "kun_031_ms": 1729.659595,
+      "ratio": 0.9035842598843848
+    }
+  ],
+  "inputs": [
+    {
+      "name": "LICENSE.data",
+      "sha256": "6adf6a58cbf7a5649462b8585959c037eaba94d394e176fb7a62acb52a326f84"
+    },
+    {
+      "name": "canada.c",
+      "sha256": "fff2cf01f0caad65e1f3497293aa155769e94f247ffe84837ccc03236d826e0c"
+    },
+    {
+      "name": "canada.js",
+      "sha256": "edde4d04eb51d1c05a12cc54322d331d43a6934c46ab6570ad699a8c64f9af6b"
+    },
+    {
+      "name": "canada.json",
+      "sha256": "f83b3b354030d5dd58740c68ac4fecef64cb730a0d12a90362a7f23077f50d78"
+    },
+    {
+      "name": "canada.kun",
+      "sha256": "569d7c1f3d01ec58a7cf12675a4f19b99f80e73dc817e2e5cda8651cdc6618c8"
+    },
+    {
+      "name": "run.py",
+      "sha256": "a353e24f0063f30280b5cd80444658e0a8ad9e02a0a5cf36a3d16a32629ac885"
+    }
+  ],
+  "compiler_manifest_sha256": "65d88f68710c8746a892867d0f80f4ff713a013f0baf32f30912c530854bafa8",
+  "compiler_manifest_items": 360,
+  "final_runtime_sha256": "09606be532b0c85b33009585f4f4ecd52c319d207c21dd82cc4b7c6995d3ffcd",
+  "native_driver_sha256": "16f8834e27e81e3a1aa4565e67bf43085072db4d2c638b42f1699f33dc7456a8",
+  "kun_high_sha256": "ac4cd85e6b41fd0eff8dd307db717206a642011623375c0cd9c778741e326a58",
+  "node_sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "hardware": "AMD Ryzen 9 9955HX3D",
+  "instructions": "KUN_NATIVE_PASSES=required KUN_PASS_TRACE=1 kun build --b29 --opt-stats, gcc -O3 -march=native -ffp-contract=off, node v24.19.0"
+}

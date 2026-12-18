@@ -1,0 +1,47 @@
+// 返回第一批的库存。这里的输入串在函数退出后没有其他持有者。
+import std.json
+import std.string
+
+fn opening() -> json_doc {
+    let s = string.concat("{\"eggs\":120,", "\"reserved\":20}")
+    match json.parse(s) {
+        Ok(doc) => { return doc }
+        Err(e) => { println(e); exit(10) }
+    }
+}
+
+fn main() {
+    let initial = opening()
+    let entries = array(string,3)
+    entries[0] = "{\"change\":7}"
+    entries[1] = "{\"change\":-2}"
+    entries[2] = "{\"change\":4}"
+    let i = 0
+    let delta = 0
+    while i < 3000 {
+        match json.parse(entries[i%3]) {
+            Ok(doc) => {
+                match json.int(doc,json.get(doc,0,"change")) {
+                    Ok(n) => { delta = delta+n }
+                    Err(why) => { println(why); exit(11) }
+                }
+            }
+            Err(problem) => { println(problem); exit(12) }
+        }
+        i = i+1
+    }
+    // 中间处理过 3000 条记录，此时仍应读到当初的两个数。
+    match json.int(initial,json.get(initial,0,"eggs")) {
+        Ok(count) => {
+            match json.int(initial,json.get(initial,0,"reserved")) {
+                Ok(held) => {
+                    println(count-held)
+                    println(delta)
+                    println(count-held+delta)
+                }
+                Err(bad) => { println(bad); exit(13) }
+            }
+        }
+        Err(reason) => { println(reason); exit(14) }
+    }
+}

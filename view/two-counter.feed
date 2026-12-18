@@ -1,0 +1,16 @@
+# Read two one-byte unsigned inputs and use the classic tape
+# loop to transfer every unit from counter A to counter B.
+READ
+TSTORE
+RIGHT
+READ
+TSTORE
+LEFT
+BEGIN
+DEC
+RIGHT
+INC
+LEFT
+END
+RIGHT
+COUNT

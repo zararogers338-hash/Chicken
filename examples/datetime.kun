@@ -1,0 +1,18 @@
+import std.datetime
+
+fn main() {
+    match datetime.parse("2024-03-01T00:30:00.125+08:00") {
+        Err(reason) => println(reason)
+        Ok(ms) => {
+            println(ms)
+            match datetime.utc(ms) {
+                Ok(t) => println(t)
+                Err(why) => println(why)
+            }
+            match datetime.weekday(ms, 480) {
+                Ok(day) => println(day)
+                Err(why) => println(why)
+            }
+        }
+    }
+}

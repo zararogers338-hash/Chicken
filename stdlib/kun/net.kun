@@ -1,0 +1,148 @@
+// std.net. Typed TCP operations for the native Linux runtime.
+// Internal channel: a selector in the high bits, a port or socket in low 16.
+fn net_call(op: int, arg: int, data: bytes) -> int {
+    if op < 16 || op > 25 {
+        return -38
+    }
+    if arg < 0 || arg > 65535 {
+        return -22
+    }
+    if op > 17 && (arg < 3 || arg > 1023) {
+        return -9
+    }
+    if len(data) > 65536 {
+        return -90
+    }
+    let fd = 1263861760u + uint(op) * 65536u + uint(arg)
+    let raw = readn(fd, data)
+    if raw > 9223372036854775807u {
+        return -1 - int(18446744073709551615u - raw)
+    }
+    return int(raw)
+}
+
+fn net_listen(port: int) -> int {
+    return net_call(16, port, array(byte, 1))
+}
+
+// Only canonical dotted decimal IPv4 and localhost. No implicit DNS requests.
+fn net_connect(host: string, port: int) -> int {
+    if port < 1 || port > 65535 {
+        return -22
+    }
+    let ip = array(byte, 4)
+    if host == "localhost" {
+        ip[0] = byte(127)
+        ip[3] = byte(1)
+    } else {
+        if len(host) < 7 || len(host) > 15 {
+            return -22
+        }
+        let i = 0
+        let part = 0
+        while part < 4 {
+            let start = i
+            let value = 0
+            while i < len(host) && int(host[i]) != 46 {
+                let digit = int(host[i]) - 48
+                if digit < 0 || digit > 9 || i - start >= 3 {
+                    return -22
+                }
+                value = value * 10 + digit
+                i = i + 1
+            }
+            if i == start || value > 255 {
+                return -22
+            }
+            if i - start > 1 && int(host[start]) == 48 {
+                return -22
+            }
+            ip[part] = byte(value)
+            part = part + 1
+            if part < 4 {
+                if i >= len(host) {
+                    return -22
+                }
+                i = i + 1
+            }
+        }
+        if i != len(host) {
+            return -22
+        }
+    }
+    return net_call(17, port, ip)
+}
+
+fn net_port(fd: int) -> int {
+    return net_call(18, fd, array(byte, 1))
+}
+
+fn net_accept(fd: int) -> int {
+    return net_call(19, fd, array(byte, 1))
+}
+
+fn net_send(fd: int, data: string) -> int {
+    if len(data) > 65536 {
+        return -90
+    }
+    let buf = array(byte, len(data))
+    let i = 0
+    while i < len(data) {
+        buf[i] = data[i]
+        i = i + 1
+    }
+    return net_call(20, fd, buf)
+}
+
+fn net_read_frame(fd: int, limit: int, op: int) -> Result<string, string> {
+    if op != 21 && op != 22 {
+        return Err("invalid receive mode")
+    }
+    if limit < 1 || limit > 65536 {
+        return Err("invalid receive size")
+    }
+    let buf = array(byte, limit)
+    let n = net_call(op, fd, buf)
+    if n == -11 || n == -110 {
+        return Err("receive timeout")
+    }
+    if n == -61 {
+        return Err("unexpected end of stream")
+    }
+    if n == -9 || n == -88 || n == -95 {
+        return Err("invalid TCP socket")
+    }
+    if n == -104 {
+        return Err("connection reset")
+    }
+    if n < 0 {
+        return Err("receive failed")
+    }
+    return Ok(freeze(buf, n))
+}
+
+fn net_recv(fd: int, limit: int) -> Result<string, string> {
+    return net_read_frame(fd, limit, 21)
+}
+
+fn net_recv_exact(fd: int, n: int) -> Result<string, string> {
+    return net_read_frame(fd, n, 22)
+}
+
+fn net_close(fd: int) -> int {
+    return net_call(23, fd, array(byte, 1))
+}
+
+fn net_timeout(fd: int, ms: int) -> int {
+    if ms < 1 || ms > 60000 {
+        return -22
+    }
+    let buf = array(byte, 2)
+    buf[0] = byte(ms % 256)
+    buf[1] = byte(ms / 256)
+    return net_call(24, fd, buf)
+}
+
+fn net_shutdown_write(fd: int) -> int {
+    return net_call(25, fd, array(byte, 1))
+}

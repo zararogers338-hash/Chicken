@@ -1,0 +1,12 @@
+# The 22-glyph program from §5 of the PDF. Output: 3 (no newline).
+INC
+INC
+INC
+BEGIN
+DEC
+RIGHT
+INC
+LEFT
+END
+RIGHT
+COUNT

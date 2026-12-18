@@ -1,0 +1,108 @@
+// PCRE2 UTF-8. Inputs and outputs are byte-counted, including embedded NUL.
+fn regex_write(b: bytes, at: int, value: string) -> int {
+    let i = 0
+    while i < len(value) {
+        b[at + i] = value[i]
+        i = i + 1
+    }
+    return at + i
+}
+
+fn regex_len(b: bytes, at: int, n: int) {
+    b[at] = byte(n % 256)
+    b[at + 1] = byte(n / 256)
+}
+
+fn regex_error() -> string {
+    let b = array(byte, 384)
+    let n = readn(1263861760u + 47u * 65536u, b)
+    if n > 384u {
+        return "regex service unavailable"
+    }
+    return freeze(b, int(n))
+}
+
+fn regex_request(op: int, group: int, pattern: string, text_value: string, replacement: string, b: bytes) -> int {
+    if op < 40 || op > 46 || group < 0 || group > 65535 {
+        return -2
+    }
+    if len(pattern) > 4096 || len(pattern) + len(text_value) + len(replacement) + 12 > len(b) {
+        return -2
+    }
+    regex_len(b, 0, len(pattern))
+    regex_len(b, 4, len(text_value))
+    regex_len(b, 8, len(replacement))
+    let pos = regex_write(b, 12, pattern)
+    pos = regex_write(b, pos, text_value)
+    regex_write(b, pos, replacement)
+    let raw = readn(1263861760u + uint(op) * 65536u + uint(group), b)
+    if raw > 9223372036854775807u {
+        return -1
+    }
+    return int(raw)
+}
+
+fn regex_number(op: int, pattern: string, value: string) -> Result<int, string> {
+    let size = 12 + len(pattern) + len(value)
+    if len(pattern) > 4096 || size > 65536 {
+        return Err("regex size limit")
+    }
+    let n = regex_request(op, 0, pattern, value, "", array(byte, size))
+    if n < 0 {
+        return Err(regex_error())
+    }
+    if op == 41 {
+        return Ok(n - 1)
+    }
+    return Ok(n)
+}
+
+fn regex_check(pattern: string) -> Result<int, string> {
+    return regex_number(40, pattern, "")
+}
+
+fn regex_find(pattern: string, value: string) -> Result<int, string> {
+    return regex_number(41, pattern, value)
+}
+
+fn regex_is_match(pattern: string, value: string) -> bool {
+    match regex_find(pattern, value) {
+        Ok(pos) => return pos >= 0
+        Err(_) => return false
+    }
+}
+
+fn regex_fullmatch(pattern: string, value: string) -> bool {
+    match regex_number(42, pattern, value) {
+        Ok(n) => return n == 1
+        Err(_) => return false
+    }
+}
+
+fn regex_count(pattern: string, value: string) -> Result<int, string> {
+    return regex_number(46, pattern, value)
+}
+
+fn regex_string(op: int, group: int, pattern: string, value: string, replacement: string) -> Result<string, string> {
+    let b = array(byte, 65536)
+    let n = regex_request(op, group, pattern, value, replacement, b)
+    if n == -2 {
+        return Err("regex size or capture limit")
+    }
+    if n < 0 {
+        return Err(regex_error())
+    }
+    return Ok(freeze(b, n))
+}
+
+fn regex_capture(pattern: string, value: string, group: int) -> Result<string, string> {
+    return regex_string(43, group, pattern, value, "")
+}
+
+fn regex_replace(pattern: string, value: string, replacement: string) -> Result<string, string> {
+    return regex_string(44, 0, pattern, value, replacement)
+}
+
+fn regex_replace_all(pattern: string, value: string, replacement: string) -> Result<string, string> {
+    return regex_string(45, 0, pattern, value, replacement)
+}

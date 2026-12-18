@@ -1,0 +1,129 @@
+{
+  "compiler": "0.31.0",
+  "toolchain_freeze": "2026-12-18 18:17:28 CST (UTC+08:00)",
+  "cpu": {
+    "sudoku": 10,
+    "others": 22
+  },
+  "checks": [
+    {
+      "name": "nqueen",
+      "verified": 9,
+      "cpu": 22,
+      "rss_cpu": 22,
+      "kun_030_ms": 3463.713764,
+      "kun_031_ms": 4360.058115,
+      "ratio": 0.7944191734701225
+    },
+    {
+      "name": "matmul",
+      "verified": 9,
+      "cpu": 22,
+      "rss_cpu": 22,
+      "kun_030_ms": 2940.924519,
+      "kun_031_ms": 3092.759283,
+      "ratio": 0.9509063751470762
+    },
+    {
+      "name": "sudoku",
+      "verified": 9,
+      "cpu": 10,
+      "rss_cpu": 22,
+      "kun_030_ms": 3521.15521,
+      "kun_031_ms": 5242.971798,
+      "ratio": 0.6715952985562865
+    },
+    {
+      "name": "bedcov",
+      "verified": 9,
+      "cpu": 22,
+      "rss_cpu": 22,
+      "kun_030_ms": 2009.630955,
+      "kun_031_ms": 1910.413862,
+      "ratio": 1.0519348686551773
+    }
+  ],
+  "inputs": [
+    {
+      "name": "NOTICE",
+      "sha256": "9627502460a33d611f07e26b4dfbf6facc5c9b1c974f8bbd8d8626e7a4acb7cb"
+    },
+    {
+      "name": "bedcov.c",
+      "sha256": "00499788a2b70f2ead3d7c56e2e19c94d01f1ccdb10c4a57d1fe67c0293ad90b"
+    },
+    {
+      "name": "bedcov.js",
+      "sha256": "9ebe37b00da8b928e7377759936cee54f71671e9c7ab40a815e5759a63871e28"
+    },
+    {
+      "name": "bedcov.kun",
+      "sha256": "3139eac00772fde1304f36bb82bc4f0598325914bf8c399131cb8d6fb571f529"
+    },
+    {
+      "name": "hard20.txt",
+      "sha256": "475479508b29b4562bcad92627dc35c5dcb3ed55cb86e78eab3db0d3385fec49"
+    },
+    {
+      "name": "matmul.c",
+      "sha256": "a9cb26b7aded02c69116155fc4d03ce31f61d3067b6fdab8dab285c4913c7cdb"
+    },
+    {
+      "name": "matmul.js",
+      "sha256": "93d425c45a7edc19b687bd95a2806b78508b1702aa936373f3a716fb62bfbac4"
+    },
+    {
+      "name": "matmul.kun",
+      "sha256": "4d056c68e0518ebb830c17427578a2a7b97301bc65c06cd88d70689a3da74e3d"
+    },
+    {
+      "name": "nqueen.c",
+      "sha256": "d047ecc954e4ca8fd6e3c43467fdfb3c814f4f870d40f22bfe29f4cb903d2f5e"
+    },
+    {
+      "name": "nqueen.js",
+      "sha256": "85d81c5a5852ef8a048627bba2dd5ba4d5140828a7e95380c131b37127d9a6ae"
+    },
+    {
+      "name": "nqueen.kun",
+      "sha256": "0706d29e1ec478e84b1325e232f2bb1ff8d1b5e6057248c34e7ace0e58fddbe5"
+    },
+    {
+      "name": "retest.py",
+      "sha256": "6ddb75b8d87405cc3a3d320102dc09f2b9ed5a99589d05f4c88882f6e262beaf"
+    },
+    {
+      "name": "rss.py",
+      "sha256": "d4f9557da6e960c2a06456f266b8eabd9d9744ed250b42bb90ed11848e289ab4"
+    },
+    {
+      "name": "run.py",
+      "sha256": "fdc3811192468ad5cac86d749a08ddd50a385168858b4aded3db6682668aa57b"
+    },
+    {
+      "name": "sudoku.c",
+      "sha256": "27ed88d2f491a6198f424ce1f86ff3daa39d08d0efb297bf2d3e78aca70666a9"
+    },
+    {
+      "name": "sudoku.js",
+      "sha256": "fc4aa628cdec707b1b17f2db6b7f4111f4fe4992c6c738bd471330af66f904ec"
+    },
+    {
+      "name": "sudoku.kun",
+      "sha256": "453409603593ae25a1483824d31214796a10c524b74031885e95fb68edd8cae8"
+    },
+    {
+      "name": "verify.py",
+      "sha256": "dda8430fa8e301575d134f85e132cff55ac86799fc2a13e4e8e6f62b7cfc34f8"
+    }
+  ],
+  "compiler_manifest_sha256": "65d88f68710c8746a892867d0f80f4ff713a013f0baf32f30912c530854bafa8",
+  "compiler_manifest_items": 360,
+  "final_runtime_sha256": "09606be532b0c85b33009585f4f4ecd52c319d207c21dd82cc4b7c6995d3ffcd",
+  "native_driver_sha256": "16f8834e27e81e3a1aa4565e67bf43085072db4d2c638b42f1699f33dc7456a8",
+  "kun_high_sha256": "ac4cd85e6b41fd0eff8dd307db717206a642011623375c0cd9c778741e326a58",
+  "node_sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "hardware": "AMD Ryzen 9 9955HX3D",
+  "instructions": "KUN_NATIVE_PASSES=required KUN_PASS_TRACE=1 kun build --b29 --opt-stats, gcc -O3 -march=native -ffp-contract=off, node v24.19.0"
+}

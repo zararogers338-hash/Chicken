@@ -1,0 +1,172 @@
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+// Fixed public test vector only. Variable-time arithmetic is unsuitable for private keys.
+// Field words are little endian base 65536, with 2^256 == 2^32+977 modulo p.
+fn reduce(a: ints) -> ints {
+    let carry=1
+    let i=0
+    while carry>0 {
+        carry=0
+        i=0
+        while i<16 {
+            let t=a[i]+carry
+            carry=t/65536
+            a[i]=t%65536
+            i=i+1
+        }
+        if carry>0 {
+            a[0]=a[0]+977*carry
+            a[2]=a[2]+carry
+        }
+    }
+    // Add the complement of p only for the representable residue interval [p,2^256).
+    if a[15]==65535 {
+        i=15
+        while i>2 && a[i]==65535 { i=i-1 }
+        if i==2 && (a[2]==65535 || (a[2]==65534 && a[1]==65535 && a[0]>=64559)) {
+            i=0
+            carry=977
+            a[2]=a[2]+1
+            while i<16 {
+                let z=a[i]+carry
+                a[i]=z%65536
+                carry=z/65536
+                i=i+1
+            }
+        }
+    }
+    return a
+}
+fn linear(a: ints, w: int, b: ints, v: int) -> ints {
+    let r=array(int,16)
+    let i=0
+    let offset=0
+    if v<0 { offset=12 }
+    while i<16 {
+        r[i]=a[i]*w+b[i]*v+offset*65535
+        i=i+1
+    }
+    r[0]=r[0]-offset*976
+    r[2]=r[2]-offset
+    return reduce(r)
+}
+fn mul(a: ints,b: ints) -> ints {
+    let r=array(int,31)
+    let i=0
+    let j=0
+    while i<16 {
+        let v=a[i]
+        j=0
+        while j<16 {
+            r[i+j]=r[i+j]+v*b[j]
+            j=j+1
+        }
+        i=i+1
+    }
+    i=30
+    while i>=16 {
+        r[i-16]=r[i-16]+r[i]*977
+        r[i-14]=r[i-14]+r[i]
+        i=i-1
+    }
+    return reduce(r)
+}
+fn sq(a: ints) -> ints { return mul(a,a) }
+fn diff(a: ints,b: ints) -> ints { return linear(a,1,b,-1) }
+fn parsehex(s: string) -> ints {
+    let r=array(int,16)
+    let i=0
+    while i<64 {
+        let v=int(s[i])-48
+        if v>9 { v=v-39 }
+        let j=15-i/4
+        r[j]=r[j]*16+v
+        i=i+1
+    }
+    return r
+}
+fn bits(s: string) -> ints {
+    let a=parsehex(s)
+    let r=array(int,256)
+    let i=0
+    while i<256 {
+        r[255-i]=a[i/16]%2
+        a[i/16]=a[i/16]/2
+        i=i+1
+    }
+    return r
+}
+fn inv(z: ints, exponent: ints) -> ints {
+    let a=z
+    let i=1
+    while i<256 {
+        a=sq(a)
+        if exponent[i]==1 { a=mul(a,z) }
+        i=i+1
+    }
+    return a
+}
+fn main() {
+    let n=num(0)
+    let k=bits("2dee927079283c3c4fca3ef970ff4d38b64592e3fe0ab0dad9132d70b5bc7693")
+    let power=bits("fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2d")
+    let x=parsehex("79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798")
+    let y=parsehex("483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8")
+    let one=array(int,16)
+    one[0]=1
+    let i=0
+    let t=0
+    while t<n {
+        let ax=x
+        let ay=y
+        let z=one
+        i=3
+        while i<256 {
+            // Double the nonzero Jacobian accumulator.
+            let yy=sq(y)
+            let xx=sq(x)
+            let s=mul(x,yy)
+            let m=linear(xx,2,xx,1)
+            let nx=linear(sq(m),1,s,-8)
+            let ny=linear(mul(m,linear(s,4,nx,-1)),1,sq(yy),-8)
+            let yz=mul(y,z)
+            z=linear(yz,1,yz,1)
+            x=nx
+            y=ny
+            // Mixed addition by the affine point at the start of this round.
+            if k[i]==1 {
+                let zz=sq(z)
+                let h=diff(mul(ax,zz),x)
+                let r=diff(mul(ay,mul(zz,z)),y)
+                let hh=sq(h)
+                let hhh=mul(hh,h)
+                let v=mul(x,hh)
+                x=linear(diff(sq(r),hhh),1,v,-2)
+                y=diff(mul(r,diff(v,x)),mul(y,hhh))
+                z=mul(z,h)
+            }
+            i=i+1
+        }
+        let iz=inv(z,power)
+        let iz2=sq(iz)
+        x=mul(x,iz2)
+        y=mul(y,mul(iz2,iz))
+        t=t+1
+    }
+    i=15
+    while i>=0 {
+        println(x[i])
+        println(y[i])
+        i=i-1
+    }
+}

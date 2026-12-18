@@ -1,0 +1,6 @@
+(fn main ()
+    (let a (array 2))
+    (store a 0 19)
+    (store a 1 23)
+    (print (call sum a 2))
+    (putc 10))

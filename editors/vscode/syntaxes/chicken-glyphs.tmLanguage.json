@@ -1,0 +1,21 @@
+{
+  "scopeName": "source.chicken-glyphs",
+  "patterns": [
+    {
+      "name": "keyword.control.chicken",
+      "match": "🐓"
+    },
+    {
+      "name": "constant.numeric.chicken",
+      "match": "🐔"
+    },
+    {
+      "name": "support.type.chicken",
+      "match": "🐤"
+    },
+    {
+      "name": "entity.name.function.chicken",
+      "match": "🏀"
+    }
+  ]
+}

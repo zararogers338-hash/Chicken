@@ -1,0 +1,23 @@
+// Keep the one-based flags and the exact sieve bounds from AWFY.
+fn bench(size: int) -> int {
+    let flags = array(bool, 5000)
+    let i = 0
+    while i < 5000 {
+        flags[i] = true
+        i = i + 1
+    }
+    let count = 0
+    i = 2
+    while i <= 5000 {
+        if flags[i - 1] {
+            count = count + 1
+            let k = i + i
+            while k <= 5000 {
+                flags[k - 1] = false
+                k = k + i
+            }
+        }
+        i = i + 1
+    }
+    return count
+}

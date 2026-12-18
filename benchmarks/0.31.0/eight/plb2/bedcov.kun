@@ -1,0 +1,168 @@
+// PLB2 bedcov. Range partitioning bounds the memory used by the implicit tree.
+// Every intersecting interval is considered in each touched coordinate range.
+fn q(a: int, b: int) -> int { return a/b }
+fn highxor(x: int, step: int, tab: ints) -> int {
+    let y = q(x,step)
+    let a = tab[x%256+256*(y%256)]
+    let b = tab[q(x,256)%256+256*(q(y,256)%256)]
+    let c = tab[q(x,65536)%256+256*q(y,65536)]
+    return q(x,16777216)*16777216 + c*65536 + b*256 + a
+}
+fn mix(x: int, tab: ints) -> int {
+    let z = (highxor(x,65536,tab)*569420461)%4294967296i
+    z = (highxor(z,32768,tab)*1935289751)%4294967296i
+    return highxor(z,32768,tab)
+}
+// A record packs start and length as start*16384+length.
+fn sortbypos(data: ints, lo: int, hi: int) {
+    let i = lo
+    let j = hi
+    let pivot = data[q(lo+hi,2)]
+    let swap = 0
+    while i <= j {
+        while data[i] < pivot {
+            i = i+1
+        }
+        while data[j] > pivot {
+            j = j-1
+        }
+        if i <= j {
+            swap = data[i]
+            data[i] = data[j]
+            data[j] = swap
+            i = i+1
+            j = j-1
+        }
+    }
+    if lo < j {
+        sortbypos(data,lo,j)
+    }
+    if i < hi {
+        sortbypos(data,i,hi)
+    }
+}
+fn buildtree(data: ints, mx: ints, lo: int, hi: int) -> int {
+    if lo >= hi {
+        return 0
+    }
+    let mid = q(lo+hi,2)
+    let e = q(data[mid],16384)+data[mid]%16384
+    let l = buildtree(data,mx,lo,mid)
+    let r = buildtree(data,mx,mid+1,hi)
+    if e < l {
+        e = l
+    }
+    if e < r {
+        e = r
+    }
+    mx[mid] = e
+    return e
+}
+// A sorted walk merges the returned hits without allocating a result vector.
+fn visit(data: ints, mx: ints, lo: int, hi: int, a: int, b: int, state: ints) {
+    let mid = q(lo+hi,2)
+    if lo >= hi || mx[mid] <= a {
+        return
+    }
+    let start = q(data[mid],16384)
+    let stop = start+data[mid]%16384
+    if lo < mid {
+        visit(data,mx,lo,mid,a,b,state)
+    }
+    if start < b {
+        if start < state[0] {
+            start = state[0]
+        }
+        if stop > b {
+            stop = b
+        }
+        if start < stop {
+            state[0] = stop
+            state[1] = state[1]+stop-start
+        }
+        if mid+1 < hi {
+            visit(data,mx,mid+1,hi,a,b,state)
+        }
+    }
+}
+fn main() {
+    let n = 0
+    let i = 0
+    while i < 4 {
+        n = n*256+int(read())
+        i = i+1
+    }
+    let tab = array(int,65536)
+    let data = array(int,200000)
+    let mx = array(int,200000)
+    let state = array(int,2)
+    let x = 0
+    let y = 0
+    let b = 0
+    let lo = 0
+    let hi = 0
+    let part = 0
+    let parts = 1
+    let side = 0
+    let s = 0
+    let e = 0
+    let size = 0
+    let largest = 0
+    if n > 195000 {
+        parts = 6
+    }
+    i = 0
+    while i < 65536 {
+        x = i%256
+        y = q(i,256)
+        b = 1
+        while b < 256 {
+            if q(x,b)%2 != q(y,b)%2 {
+                tab[i] = tab[i]+b
+            }
+            b = b*2
+        }
+        i = i+1
+    }
+    while part < parts {
+        lo = q(268451840*part,parts)
+        hi = q(268451840*(part+1),parts)
+        x = 11
+        size = 0
+        side = 0
+        while side < 2 {
+            i = 0
+            while i < n {
+                x = (x+2654435769)%4294967296i
+                s = mix(x,tab)%268435456
+                x = (x+2654435769)%4294967296i
+                if s < hi && s+16384 > lo {
+                    e = s+mix(x,tab)%16384
+                    if s < lo {
+                        s = lo
+                    }
+                    if e > hi {
+                        e = hi
+                    }
+                    if s < e {
+                        if side==0 {
+                            data[size] = s*16384+e-s
+                            size = size+1
+                        } else {
+                            state[0] = s
+                            visit(data,mx,0,size,s,e,state)
+                        }
+                    }
+                }
+                i = i+1
+            }
+            if side==0 && size > 0 {
+                sortbypos(data,0,size-1)
+                largest = buildtree(data,mx,0,size)
+            }
+            side = side+1
+        }
+        part = part+1
+    }
+    println(state[1])
+}

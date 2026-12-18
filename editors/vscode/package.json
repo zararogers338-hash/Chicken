@@ -1,0 +1,270 @@
+{
+  "name": "kun-chicken",
+  "displayName": "Kun · 坤语言与 Chicken",
+  "license": "MIT",
+  "publisher": "kun-local",
+  "version": "0.31.0",
+  "description": "坤语言补全、跳转、诊断、格式化、运行和断点调试。内含 Linux x86-64 工具链，Windows 通过 WSL2 使用。",
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Debuggers",
+    "Snippets"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "activationEvents": [
+    "onLanguage:kun",
+    "onDebugResolve:kun",
+    "onCommand:kun.run",
+    "onCommand:kun.check",
+    "onCommand:kun.debug",
+    "onCommand:kun.stop"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "kun",
+        "aliases": [
+          "Kun (坤语言)",
+          "kun"
+        ],
+        "extensions": [
+          ".kun"
+        ],
+        "configuration": "./kun-language.json"
+      },
+      {
+        "id": "chicken-hcl",
+        "aliases": [
+          "Chicken HCL",
+          "chicken-hcl"
+        ],
+        "extensions": [
+          ".chh"
+        ],
+        "configuration": "./hash-language.json"
+      },
+      {
+        "id": "chicken-glyphs",
+        "aliases": [
+          "Chicken 四图符",
+          "chicken-glyphs"
+        ],
+        "extensions": [
+          ".ch",
+          ".chh4"
+        ]
+      },
+      {
+        "id": "chicken-feed",
+        "aliases": [
+          "Chicken Feed",
+          "chicken-feed"
+        ],
+        "extensions": [
+          ".feed"
+        ],
+        "configuration": "./hash-language.json"
+      },
+      {
+        "id": "eggfile",
+        "aliases": [
+          "Eggfile",
+          "eggfile"
+        ],
+        "filenames": [
+          "Eggfile"
+        ],
+        "configuration": "./hash-language.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kun",
+        "scopeName": "source.kun",
+        "path": "./syntaxes/kun.tmLanguage.json"
+      },
+      {
+        "language": "chicken-hcl",
+        "scopeName": "source.chicken-hcl",
+        "path": "./syntaxes/chicken-hcl.tmLanguage.json"
+      },
+      {
+        "language": "chicken-glyphs",
+        "scopeName": "source.chicken-glyphs",
+        "path": "./syntaxes/chicken-glyphs.tmLanguage.json"
+      },
+      {
+        "language": "chicken-feed",
+        "scopeName": "source.chicken-feed",
+        "path": "./syntaxes/chicken-feed.tmLanguage.json"
+      },
+      {
+        "language": "eggfile",
+        "scopeName": "source.eggfile",
+        "path": "./syntaxes/eggfile.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "kun.run",
+        "title": "运行当前文件",
+        "category": "Kun",
+        "icon": "$(play)"
+      },
+      {
+        "command": "kun.check",
+        "title": "检查当前文件",
+        "category": "Kun",
+        "icon": "$(check)"
+      },
+      {
+        "command": "kun.debug",
+        "title": "调试当前文件",
+        "category": "Kun",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "kun.stop",
+        "title": "停止运行",
+        "category": "Kun",
+        "icon": "$(debug-stop)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "kun.run",
+          "when": "resourceLangId == kun",
+          "group": "navigation@1"
+        },
+        {
+          "command": "kun.debug",
+          "when": "resourceLangId == kun",
+          "group": "navigation@2"
+        },
+        {
+          "command": "kun.stop",
+          "when": "resourceLangId == kun && kun.running",
+          "group": "navigation@3"
+        },
+        {
+          "command": "kun.check",
+          "when": "resourceLangId == kun",
+          "group": "kun@4"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Kun",
+      "properties": {
+        "kun.executablePath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "可选的 bin/kun 绝对路径。默认使用扩展内置工具链。Windows 填 Windows 盘符路径。"
+        },
+        "kun.wslDistribution": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Windows 使用的 WSL2 发行版名称，留空使用默认发行版。"
+        },
+        "kun.liveDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "在临时目录检查编辑中的代码，修改设置后重新加载窗口。"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[kun]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.defaultFormatter": "kun-local.kun-chicken"
+      }
+    },
+    "breakpoints": [
+      {
+        "language": "kun"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "kun",
+        "label": "Kun",
+        "languages": [
+          "kun"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "坤语言 .kun 入口文件",
+                "default": "${file}"
+              },
+              "cwd": {
+                "type": "string",
+                "default": "${workspaceFolder}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": true
+              },
+              "checked": {
+                "type": "boolean",
+                "default": false
+              },
+              "stdin": {
+                "type": "string",
+                "description": "作为程序标准输入的数据文件"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": [],
+                "description": "传给 os.arg 的程序参数列表，每个元素是单独的参数。"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "name": "Kun · 调试当前文件",
+            "type": "kun",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${workspaceFolder}",
+            "stopOnEntry": true
+          }
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "kun",
+        "path": "./snippets/kun.json"
+      }
+    ]
+  }
+}

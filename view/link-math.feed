@@ -1,0 +1,8 @@
+# Public symbol 17 accepts top value n and returns 2*n.
+LABEL @17
+JMP inner
+LIT 99
+LABEL inner
+LIT 2
+MUL
+RET

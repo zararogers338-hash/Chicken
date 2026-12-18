@@ -1,0 +1,12 @@
+import std.json
+fn count(doc:json_doc, n:int) -> int {
+    if n == 0 { return json.size(doc,0) }
+    return count(doc,n-1)
+}
+fn main() {
+    let i=int(read())
+    match json.parse("{\"id\":1}") {
+        Ok(d) => println(count(d,3300 + i))
+        Err(_) => exit(1)
+    }
+}

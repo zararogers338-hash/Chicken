@@ -1,0 +1,32 @@
+// Two independent checksums exercise the B-29 loop passes.
+// Input length is intentionally odd to exercise the scalar tail.
+fn samples(n: int) -> int {
+    let readings = array(int, n)
+    let i = 0
+    while i < len(readings) {
+        readings[i] = 5 * i + 7
+        i = i + 1
+    }
+    let total = 0
+    i = 0
+    while i < len(readings) {
+        total = total + readings[i]
+        i = i + 1
+    }
+    return total
+}
+
+fn energy(step: int) -> int {
+    let total = 0
+    let i = 0
+    while i < 200000 {
+        total = total + ((i * step + 3) % 71) * ((i * step + 3) % 71)
+        i = i + 1
+    }
+    return total
+}
+
+fn main() {
+    println(samples(32771))
+    println(energy(41))
+}

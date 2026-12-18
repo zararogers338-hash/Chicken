@@ -1,0 +1,6 @@
+app "birdwatch" {
+    use "flock-stats" "^1.0.0"
+
+    task ci { check test build }
+    task start { run }
+}

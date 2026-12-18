@@ -1,0 +1,9 @@
+* -text
+*.ch text eol=lf
+*.chh text eol=lf
+*.chh4 text eol=lf
+*.kun text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.cvm binary
+seed/egg binary

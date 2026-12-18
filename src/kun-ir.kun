@@ -1,0 +1,474 @@
+// Kun IR pass. KIG1 describes optimizer blocks (including mutable guard
+// flags), KIF1 contains final relocated PC records. Plain Feed and CHV1
+// are also accepted for command-line inspection.
+struct cursor {
+    data: bytes
+    n: int
+    pos: int
+}
+
+struct output {
+    buf: bytes
+    pos: int
+}
+
+struct graph {
+    size: int
+    labels: ints
+    first: ints
+    targets: ints
+    root: bools
+    meta: bools
+    last: ints
+    edges: int
+    tape: bool
+}
+
+fn fail() { exit(65) }
+
+// A private pipe can split a header or body anywhere. Never overread
+// into the following request, even if multiple frames arrived together.
+fn fill(data: bytes) -> int {
+    let n=0
+    if len(data)<=65536 {
+        let first=readn(0u,data)
+        if first>uint(len(data)) {exit(74)}
+        n=int(first)
+        if n==0 {return 0}
+    }
+    while n<len(data) {
+        let need=len(data)-n
+        if need>16384 {need=16384}
+        let chunk=array(byte,need)
+        let got=readn(0u,chunk)
+        if got>uint(need) {exit(74)}
+        if got==0u {return n}
+        let i=0
+        while i<int(got) {
+            data[n+i]=chunk[i]
+            i=i+1
+        }
+        n=n+int(got)
+    }
+    return n
+}
+
+fn load_input(head: bytes, size: int) -> cursor {
+    let chunk = array(byte,16384)
+    let data = array(byte,16384)
+    let n = 0
+    while n<size { data[n]=head[n]; n=n+1 }
+    let count = readn(0u,chunk)
+    while count != 0u {
+        if count > 16384u { exit(74) }
+        let m = int(count)
+        if n+m > 8388608 { fail() }
+        if n+m > len(data) { data = resize(data, len(data)*2) }
+        let i = 0
+        while i < m {
+            data[n+i] = chunk[i]
+            i = i+1
+        }
+        n = n+m
+        count = readn(0u,chunk)
+    }
+    return new cursor(data,n,0)
+}
+
+fn octet(s: cursor) -> int {
+    let p = s.pos
+    if p >= s.n { fail() }
+    s.pos = p+1
+    return int(s.data[p])
+}
+
+fn word(s: cursor) -> int {
+    let p = s.pos
+    if p+4 > s.n { fail() }
+    s.pos = p+4
+    let a = s.data
+    return int(a[p])+256*(int(a[p+1])+256*(int(a[p+2])+256*int(a[p+3])))
+}
+
+fn flush(o: output) {
+    if o.pos > 0 {
+        let sent = writen(1u,o.buf,uint(o.pos))
+        if sent != uint(o.pos) { exit(74) }
+        o.pos=0
+    }
+}
+
+fn send_byte(o: output,b: int) {
+    if o.pos == len(o.buf) { flush(o) }
+    o.buf[o.pos]=byte(b)
+    o.pos=o.pos+1
+}
+
+fn send_word(o: output,n: int) {
+    send_byte(o,n%256)
+    send_byte(o,n/256%256)
+    send_byte(o,n/65536%256)
+    send_byte(o,n/16777216%256)
+}
+
+fn flow(s: cursor, binary: bool, framed: bool) {
+    if (s.n-s.pos)%5 != 0 { fail() }
+    let n=(s.n-s.pos)/5
+    if n>262144 { fail() }
+    // First-occurrence order matches Counter, even for repeated targets.
+    let cap=n*2+1
+    let keys=array(int,cap)
+    let counts=array(int,cap)
+    let order=array(int,n)
+    let tails=array(int,n)
+    let distinct=0
+    let loops=0
+    let tape=0
+    let data=s.data
+    let pc=0
+    while pc<n {
+        let p=4+pc*5
+        let op=int(data[p])
+        if op==28 || op==29 || op==30 {
+            s.pos=p+1
+            let to=word(s)
+            let ix=to%cap
+            while counts[ix]!=0 && keys[ix]!=to {
+                ix=(ix+1)%cap
+            }
+            if counts[ix]==0 {
+                order[distinct]=ix
+                keys[ix]=to
+                distinct=distinct+1
+            }
+            counts[ix]=counts[ix]+1
+            if op==28 && to<pc && pc-to<=640 {
+                tails[loops]=pc
+                loops=loops+1
+            }
+        } else if op==7 || op==8 { tape=1 }
+        pc=pc+1
+    }
+    let o=new output(array(byte,8192),0)
+    if framed {send_word(o,13+8*(distinct+loops))}
+    if binary {
+        send_byte(o,75)
+        send_byte(o,70)
+        send_byte(o,79)
+        send_byte(o,49)
+        send_byte(o,tape)
+        send_word(o,distinct)
+        send_word(o,loops)
+    } else {
+        print("{\"tape\":")
+        print(tape)
+        print(",\"incoming\":[")
+    }
+    let i=0
+    while i<distinct {
+        let slot=order[i]
+        if binary {
+            send_word(o,keys[slot])
+            send_word(o,counts[slot])
+        } else {
+            if i>0 { print(",") }
+            print("[");print(keys[slot]);print(",");print(counts[slot]);print("]")
+        }
+        i=i+1
+    }
+    if !binary { print("],\"loops\":[") }
+    i=0
+    while i<loops {
+        let tail=tails[i]
+        s.pos=5+tail*5
+        let head=word(s)
+        if binary {
+            send_word(o,head)
+            send_word(o,tail)
+        } else {
+            if i>0 { print(",") }
+            print("[");print(head);print(",");print(tail);print("]")
+        }
+        i=i+1
+    }
+    if binary { flush(o) } else { println("]}") }
+}
+
+fn make_graph(n: int, symbols: int, jumps: int) -> graph {
+    if n>524288 || symbols>1048576 || jumps>524288 { fail() }
+    return new graph(n,array(int,symbols+1),array(int,n+1),array(int,jumps),
+                     array(bool,n),array(bool,n),array(int,n),0,false)
+}
+
+fn define(g: graph,b: int,token: int) {
+    let id=token%2147483648
+    if id==0 || id>=len(g.labels) { fail() }
+    if token>=2147483648 { g.root[b]=true }
+    g.labels[id]=b+1
+}
+
+fn add_edge(g: graph,token: int) {
+    if token==0 || token>=len(g.labels) || g.edges>=len(g.targets) { fail() }
+    g.targets[g.edges]=token
+    g.edges=g.edges+1
+}
+
+fn block_input(s: cursor) -> graph {
+    let n=word(s)
+    let m=word(s)
+    let edges=word(s)
+    let g=make_graph(n,m,edges)
+    let b=0
+    while b<n {
+        g.first[b]=g.edges
+        let flags=octet(s)
+        if flags>3 { fail() }
+        g.meta[b]=flags%2==1
+        g.root[b]=flags!=0
+        let labels=word(s)
+        while labels>0 {
+            define(g,b,word(s))
+            labels=labels-1
+        }
+        let ops=word(s)
+        let last=0
+        while ops>0 {
+            last=octet(s)
+            if last>=28 && last<=30 { add_edge(g,word(s)) }
+            ops=ops-1
+        }
+        g.last[b]=last
+        if last==7 || last==8 { g.tape=true }
+        b=b+1
+    }
+    g.first[n]=g.edges
+    if s.pos!=s.n || g.edges!=edges { fail() }
+    return g
+}
+
+fn enqueue(seen: bools,queue: ints,size: int,b: int) -> int {
+    if seen[b] { return size }
+    seen[b]=true
+    queue[size]=b
+    return size+1
+}
+
+fn mark_live(g: graph,binary: bool,framed: bool) {
+    let n=g.size
+    let seen=array(bool,n)
+    let q=array(int,n)
+    let end=0
+    let b=0
+    // Symbol binding must follow all definitions: forward edges are legal.
+    while b<n {
+        let i=g.first[b]
+        while i<g.first[b+1] {
+            let target=g.labels[g.targets[i]]
+            if target==0 { g.root[b]=true }
+            g.targets[i]=target-1
+            i=i+1
+        }
+        if b==0 || g.root[b] || g.tape { end=enqueue(seen,q,end,b) }
+        b=b+1
+    }
+    let at=0
+    while at<end {
+        b=q[at]
+        at=at+1
+        if !g.meta[b] {
+            let j=g.first[b]
+            while j<g.first[b+1] {
+                let dst=g.targets[j]
+                if dst>=0 { end=enqueue(seen,q,end,dst) }
+                j=j+1
+            }
+            let op=g.last[b]
+            if b+1<n && op!=28 && op!=31 && op!=37 && op!=44 {
+                end=enqueue(seen,q,end,b+1)
+            }
+        }
+    }
+    let o=new output(array(byte,8192),0)
+    if framed {send_word(o,8+n)}
+    if binary {
+        send_byte(o,75);send_byte(o,71);send_byte(o,79);send_byte(o,49)
+        send_word(o,n)
+    } else {
+        print("{\"blocks\":");print(n);print(",\"live\":[")
+    }
+    b=0
+    let shown=0
+    while b<n {
+        if seen[b] {
+            if binary {send_byte(o,1)}
+            else {
+                if shown>0 { print(",") }
+                print(b)
+            }
+            shown=shown+1
+        } else if binary {send_byte(o,0)}
+        b=b+1
+    }
+    if binary {flush(o)} else {println("]}")}
+}
+
+// Direct command-line mode. This reads canonical Feed from the compiler.
+// It is a control-flow inspector. Full syntax/type checks stay in the front end.
+fn space(c: int) -> bool { return c==32 || c==9 || c==13 }
+
+fn token(s: cursor, temp: bytes) -> string {
+    let a=s.data
+    let p=s.pos
+    while p<s.n && space(int(a[p])) { p=p+1 }
+    let start=p
+    while p<s.n {
+        let ch=int(a[p])
+        if ch==10 || ch==35 || space(ch) {
+            s.pos=p
+            return freeze(temp,p-start)
+        }
+        if ch<33 || ch>126 || p-start==32 { fail() }
+        temp[p-start]=a[p]
+        p=p+1
+    }
+    s.pos=p
+    return freeze(temp,p-start)
+}
+
+// Return the same id for all uses of a spelling, even before its label.
+fn intern(names: strs, name: string) -> int {
+    if len(name)==0 {fail()}
+    let hash=0
+    let i=0
+    let n=len(names)
+    while i<len(name) {
+        hash=(hash*131+int(name[i]))%n
+        i=i+1
+    }
+    while len(names[hash])!=0 && names[hash]!=name {
+        hash=(hash+1)%n
+    }
+    names[hash]=name
+    return hash+1
+}
+
+fn op_code(name: string) -> int {
+    if name=="JMP" {return 28}
+    if name=="JZ" {return 29}
+    if name=="CALL" {return 30}
+    if name=="RET" {return 31}
+    if name=="HALT" {return 37}
+    if name=="HALTV" {return 44}
+    if name=="BEGIN" {return 7}
+    if name=="END" {return 8}
+    if name=="LIT" {return 16}
+    return 0
+}
+
+fn finish(g: graph,labelled: bool,metadata: bool) {
+    let ix=g.size
+    if ix>0 && !labelled && metadata && g.last[ix-1]==28 {
+        g.meta[ix]=true
+        g.root[ix]=true
+        g.root[ix-1]=true
+    }
+    if g.last[ix]==7 || g.last[ix]==8 { g.tape=true }
+    g.size=ix+1
+    g.first[g.size]=g.edges
+}
+
+fn feed(s: cursor) -> graph {
+    s.pos=0
+    let a=s.data
+    let i=0
+    let rows=1
+    while i<s.n {
+        if int(a[i])==10 {rows=rows+1}
+        i=i+1
+    }
+    if rows>524287 {fail()}
+    let g=make_graph(rows,rows*2+1,rows)
+    g.size=0
+    let names=array(string,rows*2+1)
+    let scratch=array(byte,32)
+    let depth=0
+    let labelled=false
+    let metadata=false
+    let ops=0
+    while s.pos<s.n {
+        let op=token(s,scratch)
+        if op=="LABEL" {
+            if ops!=0 {
+                finish(g,labelled,metadata)
+                metadata=false
+                ops=0
+            }
+            let name=token(s,scratch)
+            let id=intern(names,name)
+            if g.labels[id]!=0 {fail()}
+            if int(name[0])==64 {g.root[g.size]=true}
+            define(g,g.size,id)
+            labelled=true
+        } else if len(op)!=0 {
+            let kind=op_code(op)
+            if kind>=28 && kind<=30 {
+                let target=token(s,scratch)
+                add_edge(g,intern(names,target))
+            }
+            if kind==16 && ops==0 {
+                let v=token(s,scratch)
+                metadata=v=="1262895922" || v=="1262895923" || v=="1262895924" || v=="1262895925" || v=="1128813652"
+            } else if kind!=16 {metadata=false}
+            if kind==7 {depth=depth+1}
+            if kind==8 {depth=depth-1}
+            if depth<0 {fail()}
+            ops=ops+1
+            g.last[g.size]=kind
+            if kind==28 || kind==29 || kind==31 || kind==37 || kind==44 || kind==7 || kind==8 {
+                finish(g,labelled,metadata)
+                labelled=false
+                metadata=false
+                ops=0
+            }
+        }
+        while s.pos<s.n && int(a[s.pos])!=10 {s.pos=s.pos+1}
+        if s.pos<s.n {s.pos=s.pos+1}
+    }
+    if depth!=0 {fail()}
+    if labelled || ops!=0 {finish(g,labelled,metadata)}
+    return g
+}
+
+fn analyze(s: cursor,framed: bool) {
+    let tag=0
+    if s.n>=4 {tag=word(s)}
+    if tag==826755403 {mark_live(block_input(s),true,framed)}
+    else if tag==826689867 {flow(s,true,framed)}
+    else if framed {fail()}
+    else if tag==827738179 {flow(s,false,false)}
+    else {mark_live(feed(s),false,false)}
+}
+
+fn packet(n: int) {
+    let raw=array(byte,n)
+    if fill(raw)!=n {fail()}
+    analyze(new cursor(raw,n,0),true)
+}
+
+fn main() {
+    let head=array(byte,4)
+    let count=fill(head)
+    if count==4 && int(head[0])==0 && int(head[1])==75 && int(head[2])==51 && int(head[3])==49 {
+        print("IR31")
+        while true {
+            count=fill(head)
+            if count==0 {return}
+            if count!=4 {fail()}
+            let n=word(new cursor(head,4,0))
+            if n==0 {return}
+            if n<4 || n>8388608 {fail()}
+            packet(n)
+        }
+    }
+    analyze(load_input(head,count),false)
+}

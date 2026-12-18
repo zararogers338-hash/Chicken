@@ -1,0 +1,16 @@
+// Each input supplies the recursion depth to a fresh evaluation.
+fn fib(n: int) -> int {
+    if n < 2 {
+        return n
+    }
+    return fib(n-1) + fib(n-2)
+}
+fn main() {
+    let i = 0
+    let total = 0
+    while i < 1000 {
+        total = total+fib(int(read()))
+        i = i+1
+    }
+    println(total)
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if [ "$#" -ne 1 ]; then printf '%s\n' 'Usage: chicken-coop-run PROTECTED_FILE' >&2; exit 64; fi
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT HUP INT TERM
+"$root/bin/chicken-coop-open" <"$1" >"$tmp/app.cvm"
+"$root/seed/egg" "$tmp/app.cvm"

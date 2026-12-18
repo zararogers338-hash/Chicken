@@ -1,0 +1,53 @@
+// The reader can wait for a TCP event while the writer sleeps.
+import std.async
+import std.net
+
+async fn send_one(fd: int) -> int {
+    let connected = await async.writable(fd, 1500)
+    if connected != 1 {
+        return -1
+    }
+    await async.sleep_ms(20)
+    return net.send(fd, "🐔")
+}
+
+async fn receive_one(fd: int) -> int {
+    let ready = await async.readable(fd, 1500)
+    if ready != 1 {
+        return -1
+    }
+    match net.recv_exact(fd, 4) {
+        Ok(msg) => println(msg)
+        Err(reason) => println(reason)
+    }
+    return 0
+}
+
+async fn main() {
+    let listener = net.listen(0)
+    if listener < 0 {
+        exit(1)
+    }
+    let client = net.connect("localhost", net.port(listener))
+    if client < 0 {
+        net.close(listener);
+        exit(2)
+    }
+    let server = net.accept(listener)
+    net.close(listener)
+    if server < 0 {
+        net.close(client);
+        exit(3)
+    }
+    let reader = spawn receive_one(server)
+    let writer = spawn send_one(client)
+    let received = await reader
+    let sent = await writer
+    net.close(server)
+    net.close(client)
+    if sent != 4 || received != 0 {
+        exit(4)
+    }
+    print("已发送字节数 ")
+    println(sent)
+}

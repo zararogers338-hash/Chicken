@@ -1,0 +1,32 @@
+fn swap(a: ints, i: int, j: int) {
+    let t = a[i]
+    a[i] = a[j]
+    a[j] = t
+}
+
+fn permute(a: ints, state: ints, n: int) {
+    state[0] = state[0] + 1
+    if n == 1 {
+        state[1] = (state[1]*31 + a[0]) % 65536
+    } else {
+        let m = n-1
+        permute(a, state, m)
+        let k = n-2
+        while k >= 0 {
+            swap(a, m, k)
+            permute(a, state, m)
+            swap(a, m, k)
+            k = k-1
+        }
+    }
+}
+
+fn bench(size: int) -> int {
+    let a = array(int, 7)
+    let state = array(int, 2)
+    let i = 0
+    while i < 7 { a[i] = i; i = i+1 }
+    permute(a, state, 7)
+    if state[0] != 8660 { exit(71) }
+    return state[1]
+}

@@ -1,0 +1,33 @@
+import std.math
+import std.string
+import std.collections
+import std.random
+import std.csv
+
+fn main() {
+    let table = csv.parse("name,value\n母鸡,3\n公鸡,4\n母鸡,5")
+    let totals = collections.map()
+    let row = 1
+    while row < table.rows {
+        let key = string.trim(csv.get(table, row, 0))
+        let n = string.int(csv.get(table, row, 1))
+        collections.put(totals, key, collections.get(totals, key, 0) + n)
+        row = row + 1
+    }
+
+    let names = collections.keys(totals)
+    let order = array(int, len(names))
+    let i = 0
+    while i < len(names) {
+        order[i] = i
+        i = i + 1
+    }
+    random.shuffle(random.new(42), order)
+    i = 0
+    while i < len(names) {
+        let who = names[order[i]]
+        println(string.concat(who, string.from_int(collections.get(totals, who, 0))))
+        i = i + 1
+    }
+    println(math.hypot(3.0, 4.0))
+}

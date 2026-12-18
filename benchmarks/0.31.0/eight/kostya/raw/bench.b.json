@@ -1,0 +1,111 @@
+{
+  "row": {
+    "name": "brainfuck",
+    "scale": "bench.b",
+    "kind": "full",
+    "verified": true,
+    "note": "直接解释两个上游程序，保留输出长度与 Fletcher-16。",
+    "rounds": 3,
+    "kun_ms": 492.687104,
+    "kun_kib": 2224,
+    "v8_ms": 528.699772,
+    "v8_kib": 53688,
+    "c_ms": 214.679977,
+    "c_kib": 1892
+  },
+  "cpu": 16,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 485880783,
+        "peak_kib": 2224,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      },
+      {
+        "elapsed_ns": 496548436,
+        "peak_kib": 2224,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      },
+      {
+        "elapsed_ns": 492687104,
+        "peak_kib": 2220,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 551998103,
+        "peak_kib": 53712,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      },
+      {
+        "elapsed_ns": 499248797,
+        "peak_kib": 53596,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      },
+      {
+        "elapsed_ns": 528699772,
+        "peak_kib": 53688,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 214679977,
+        "peak_kib": 1892,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      },
+      {
+        "elapsed_ns": 192994172,
+        "peak_kib": 1892,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      },
+      {
+        "elapsed_ns": 215533324,
+        "peak_kib": 1888,
+        "length": 9,
+        "sha256": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+        "head": "27\n23280\n"
+      }
+    ]
+  },
+  "params": null,
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=15624 out=640 transport=start\nKun opt: 5439 -> 3598 instructions | folded=10 identity=0 branches=4 dead_blocks=224 jumps=6 direct_loads=5 duplicate_resets=28 inlined=0 scalar_slots=0 clean_resets=90 forwarded=0 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=17999 out=1925 transport=reuse\nKun native: CHN3 3599 records, 103756 bytes; groups=941 register_ops=2576 typed=28 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=93 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2576 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=20 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=5 adaptive=1 small_json_sites=0 barrier_sites=86 fast_barrier_sites=86 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=5 print_groups=2 print_fragments=4 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=1 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=1 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=25 nest_defs=47 range_hoists=0 checked_indices=11 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=7564 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=6 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/bt/tmpfilrvnt6/brainfuck-\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "brainfuck-.cjs": "5d821949aef80f862444682cfab55416b4c192714727f2d68f085e688349acf8",
+    "brainfuck-.c": "ee31a17e64bbb5092fc33e793bfc4c4ada838474c465e04242b033382ae048c1",
+    "brainfuck-.kun": "328ea9a12c64330cb603ae4d0c16fb00e4afea27a4e3d5a370109f13dc54486b"
+  },
+  "native": {
+    "kun": "3f235e5c687be79385bece8f8da3d67229dc6454b42ec3bcb3b3ade61e01428b",
+    "c": "c2dcdc63c1d2a7b047faf408353e5ee6929db1d3efc9d5c2dbc53e20d6d7983c"
+  }
+}

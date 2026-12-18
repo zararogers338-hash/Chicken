@@ -1,0 +1,5 @@
+{
+  "n": 250000,
+  "sha256": "c79f4de8054a37bd3f114db149fdd548d25dbeeebe91bdf26049b08b68dbcafe",
+  "stdout": "agggtaaa|tttaccct 18\n[cgt]gggtaaa|tttaccc[acg] 63\na[act]ggtaaa|tttacc[agt]t 211\nag[act]gtaaa|tttac[agt]ct 145\nagg[act]taaa|ttta[agt]cct 273\naggg[acg]aaa|ttt[cgt]ccct 77\nagggt[cgt]aa|tt[acg]accct 72\nagggta[cgt]a|t[acg]taccct 79\nagggtaa[cgt]|[acg]ttaccct 110\n\n2541745\n2500000\n1369394\n"
+}

@@ -1,0 +1,139 @@
+// Typed, bounded windows on large JSON Lines, JSON array and CSV files.
+fn dataset_call(op: int, h: int, b: bytes) -> int {
+    if op < 75 || op > 89 || len(b) > 65536 {
+        return -1
+    }
+    let id = h
+    if id < 0 || id > 65535 {
+        id = 0
+    }
+    let n = readn(1263861760u + uint(op) * 65536u + uint(id), b)
+    if n > 9223372036854775807u {
+        return -1
+    }
+    return int(n)
+}
+
+fn dataset_error() -> string {
+    let b = array(byte, 256)
+    let n = dataset_call(81, 0, b)
+    if n < 0 {
+        return "dataset operation failed"
+    }
+    return freeze(b, n)
+}
+
+fn dataset_start(op: int, path: string) -> int {
+    if len(path) < 1 || len(path) > 4095 {
+        return dataset_call(op, 0, array(byte, 0))
+    }
+    let b = array(byte, len(path))
+    let i = 0
+    while i < len(path) {
+        b[i] = path[i]
+        i = i + 1
+    }
+    return dataset_call(op, 0, b)
+}
+
+fn dataset_open(path: string) -> int {
+    return dataset_start(75, path)
+}
+
+fn dataset_open_array(path: string) -> int {
+    return dataset_start(76, path)
+}
+
+fn dataset_open_csv(path: string) -> int {
+    return dataset_start(77, path)
+}
+
+fn dataset_next(h: int) -> int {
+    return dataset_call(78, h, array(byte, 1))
+}
+
+fn dataset_count(h: int) -> int {
+    return dataset_call(79, h, array(byte, 1))
+}
+
+fn dataset_close(h: int) -> int {
+    return dataset_call(80, h, array(byte, 1))
+}
+
+fn dataset_columns(h: int) -> int {
+    return dataset_call(89, h, array(byte, 1))
+}
+
+fn dataset_request(path: string, col: int) -> bytes {
+    let b = array(byte, 8 + len(path))
+    b[0] = byte(col % 256)
+    b[1] = byte(col / 256)
+    let i = 0
+    while i < len(path) {
+        b[i + 8] = path[i]
+        i = i + 1
+    }
+    return b
+}
+
+fn dataset_number(op: int, h: int, path: string, col: int) -> Result<int, string> {
+    if len(path) > 65528 || col < 0 || col >= 4096 {
+        return Err("bad path length or column")
+    }
+    let b = dataset_request(path, col)
+    if dataset_call(op, h, b) < 0 {
+        return Err(dataset_error())
+    }
+    let value = int(b[7]) % 128
+    let i = 7
+    while i > 0 {
+        i = i - 1
+        value = value * 256 + int(b[i])
+    }
+    if int(b[7]) >= 128 {
+        return Ok(-1 - value)
+    }
+    return Ok(value)
+}
+
+fn dataset_int(h: int, path: string) -> Result<int, string> {
+    return dataset_number(83, h, path, 0)
+}
+
+fn dataset_sum_int(h: int, path: string) -> Result<int, string> {
+    return dataset_number(82, h, path, 0)
+}
+
+fn dataset_sum_column(h: int, col: int) -> Result<int, string> {
+    return dataset_number(88, h, "", col)
+}
+
+fn dataset_read(op: int, h: int, path: string, col: int) -> Result<string, string> {
+    if len(path) > 65528 || col < 0 || col >= 4096 {
+        return Err("bad path length or column")
+    }
+    let n = dataset_call(op, h, dataset_request(path, col))
+    if n < 0 {
+        return Err(dataset_error())
+    }
+    if n == 0 {
+        return Ok("")
+    }
+    let b = array(byte, n)
+    if dataset_call(86, h, b) != n {
+        return Err(dataset_error())
+    }
+    return Ok(freeze(b, n))
+}
+
+fn dataset_raw(h: int, path: string) -> Result<string, string> {
+    return dataset_read(84, h, path, 0)
+}
+
+fn dataset_text(h: int, path: string) -> Result<string, string> {
+    return dataset_read(85, h, path, 0)
+}
+
+fn dataset_cell(h: int, col: int) -> Result<string, string> {
+    return dataset_read(87, h, "", col)
+}

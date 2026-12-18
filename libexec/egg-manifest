@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Egg.toml intentionally uses a small subset with no escapes or interpolation.
+set -eu
+export LC_ALL=C
+[[ $# == 1 ]] || { echo 'usage: egg-manifest PATH_TO_Egg.toml' >&2; exit 64; }
+if [[ $1 == Egg.toml || $1 == */Egg.toml ]]; then
+    dir=$(dirname -- "$1")
+    if [[ -e $dir/Eggfile || -L $dir/Eggfile ]]; then
+        [[ ! -e $1 && ! -L $1 ]] || { echo 'Egg: choose either Eggfile or Egg.toml' >&2; exit 65; }
+        base=$(cd -P -- "$(dirname -- "$0")" && pwd)
+        exec "$base/eggfile" meta "$dir/Eggfile"
+    fi
+fi
+[[ -f $1 && ! -L $1 ]] || { printf 'egg-manifest: missing or unsafe %s\n' "$1" >&2; exit 66; }
+iconv -f UTF-8 -t UTF-8 <"$1" >/dev/null || exit 65
+EGG_FILE=$1 awk '
+function fail(msg) {
+    printf "%s:%d: %s\n", ENVIRON["EGG_FILE"], NR, msg > "/dev/stderr"
+    failed = 1
+    exit 65
+}
+function valid_name(n) { return n ~ /^[a-z][a-z0-9_-]*$/ && length(n) <= 24 }
+function valid_version(v,   a, i) {
+    if (split(v,a,/[.]/) != 3) return 0
+    for (i=1; i<=3; i++) if (a[i] !~ /^(0|[1-9][0-9]*)$/) return 0
+    return 1
+}
+function alias(n,   a) {
+    a=n
+    gsub(/-/,"_",a)
+    if (a in used) fail("duplicate or colliding package names: " used[a] " and " n)
+    used[a]=n
+}
+{
+    sub(/\r$/, "")
+    if (index($0,sprintf("%c",0))) fail("NUL in manifest")
+    sub(/^[ \t]*/, "")
+    if (/^(#|$)/) next
+    if (/^\[(package|dependencies)\][ \t]*(#.*)?$/) {
+        section=substr($0,2,index($0,"]")-2)
+        if (sections[section]++) fail("duplicate [" section "]")
+        next
+    }
+    if (!section || !/^[a-z][a-z0-9_-]*[ \t]*=[ \t]*"[^"\\[:cntrl:]]+"[ \t]*(#.*)?$/)
+        fail("expected [package], [dependencies] or key = \"value\"")
+    key=$0
+    sub(/[ \t]*=.*/, "", key)
+    sub(/^[^"]*"/, "")
+    val=substr($0,1,index($0,"\"")-1)
+    if (section == "package") {
+        if (key !~ /^(name|version|kind)$/) fail("unknown package key " key)
+        if (key in props) fail("duplicate package key " key)
+        if (key == "name") {
+            if (!valid_name(val)) fail("invalid package name")
+            alias(val)
+        }
+        if (key == "version" && !valid_version(val)) fail("expected stable MAJOR.MINOR.PATCH")
+        if (key == "kind" && val !~ /^(bin|lib)$/) fail("kind must be bin or lib")
+        props[key]=val
+    } else {
+        if (!valid_name(key)) fail("invalid dependency name")
+        if (key ~ /^(local|std|chicken)$/) fail("reserved dependency name " key)
+        alias(key)
+        if (val != "*" && val !~ /^path:.+$/) {
+            v=val
+            sub(/^[=^~]/,"",v)
+            if (!valid_version(v)) fail("invalid requirement for " key)
+        }
+        deps[key]=val
+        order[++num]=key
+    }
+}
+END {
+    if (failed) exit 65
+    if (!("name" in props && "version" in props && "kind" in props))
+        fail("[package] requires name, version and kind")
+    printf "name\t%s\nversion\t%s\nkind\t%s\n",props["name"],props["version"],props["kind"]
+    for(i=1;i<=num;i++) printf "dep\t%s\t%s\n",order[i],deps[order[i]]
+}' <"$1"

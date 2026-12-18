@@ -1,0 +1,48 @@
+plb 18 37 {'c': 4, 'v8': 25, 'adapted': 14}
+game 10 10 {'c': 1, 'v8': 6, 'adapted': 5}
+awfy 14 14 {'c': 1, 'v8': 7, 'adapted': 10}
+kostya 6 6 {'c': 0, 'v8': 2, 'adapted': 4}
+plb2 4 4 {'c': 0, 'v8': 3, 'adapted': 3}
+julia 8 8 {'c': 0, 'v8': 8, 'adapted': 4}
+primes 1 1 {'c': 0, 'v8': 0, 'adapted': 0}
+speed 1 1 {'c': 0, 'v8': 0, 'adapted': 0}
+plb 37 timing groups verified
+game 10 timing groups verified
+awfy 14 timing groups verified
+kostya 6 timing groups verified
+plb2 4 timing groups verified
+julia 8 timing groups verified
+primes 1 timing groups verified
+speed 1 timing groups verified
+PASS: 8 suites, 62 entries, 81 inputs, 243 timings, CSV and offline HTML match.
+PASS: previous regressions, 18 alternated workloads and 19 follow-up comparisons.
+PASS: earlier eight cases, all 31 controlled comparisons and six feature runs verified.
+PASS: all matched ELF pairs, archived image hashes, 12 additional billion-term runs per language.
+PASS: 40 additional A/B pairs, byte digests, native compilation events and fallback.
+PASS: scoring sensitivity and fixed-tier comparisons
+PASS: native and extended self-hosting and build timings, equal old/new images 72
+PASS: 216 development builds, 64 bootstrap comparisons and 150 matched native runs
+PASS: offline report script, 8 views, all row links, filters, sorting and search
+Verified original file digests, 42 medians, 462 batch results and 46 differential test cases.
+Verified all 504 batches including 196 measured pairs across 14 tasks.
+helloworld QwQ OK 9 9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e Python oracle
+edigits 100000 OK 9 803015139082c2d3d17311b6c8e3aa540bb68610565546d279c154c4b43f5654 Python oracle
+edigits 250001 OK 9 1af52b08e462e8fe0d36587561a25e9f08512bfb74a79c75456d45f4a7a08ada Python oracle
+coro-prime-sieve 1000 OK 9 18ac898998c81cb9eb52d37be6cd452a3b19babedbdd5cc6e8ffff20e7c2b048 Python oracle
+coro-prime-sieve 4000 OK 9 d92f3c0e91e5c70e7e76bc984b2dd59d00e9c178b7cfa6f9e17624900e200e73 Python oracle
+lru 100 500000 OK 9 f4f6a6c42bb8407a3bb91454f9ca7624095067672b42993b11e17a8f5fc02693 Python oracle
+lru 1000 1000000 OK 9 65ee08345590ddebb8d8c2e3dae04897931d91e9d619d200b7877959d0bd17b5 Python oracle
+lru 1000 3000000 OK 9 a9d192a928cc2715116d496c2e1047b9a0fcf40b43b4bc134d77d5286631a325 Python oracle
+merkletrees 15 OK 9 1285d340917bbc706ef90d6fcec3626a4abf2526cc57ff59ebcf2c551e1b9e67 Python oracle
+merkletrees 17 OK 9 e5837d83930d485b40554933b2caea4062cc9e2edfefe55f359f8b4ef0e1e1e0 Python oracle
+nsieve 10 OK 9 01a9b8e09689dfd1adb0538bda6d57faf9f971a557b136f9ace19b322adb32e6 Python oracle
+nsieve 12 OK 9 bc66003d326d1985d513e9b7003352b6d3620bca5f9428bd18017a2f555bd53c Python oracle
+http-server 500 OK 9 38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582 Python oracle
+http-server 3000 OK 9 d236c1a977b212e1a7ad0a8e6060dd5e5be41b8621b54e1d16ac0ce1729d67ab Python oracle
+json-serde 5000 OK 9 6cbb0a8f4de6233debfcf1feeb013f6221ca2a43bb1e9936b3e4a9be30b2b9aa Python oracle
+secp256k1 500 OK 9 ddd7f081663648bf449e41f50e2ea64187417905c8569781932b8e40b7cd71a0 OpenSSL vs Kun and V8
+secp256k1 2000 OK 9 fe1aed23f6d191cc956ee3637f0eec60d9619a9068ff176a385a1bfba100e6a8 OpenSSL vs Kun and V8
+A and cg|a boundaries checked
+250000 9 trials checked c79f4de8054a37bd3f114db149fdd548d25dbeeebe91bdf26049b08b68dbcafe
+2500000 9 trials checked e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72
+5000000 9 trials checked 97197f5957a12f8a859ba7edff6d97994daa18afacd77db21fa68c6f2e447e38

@@ -1,0 +1,10 @@
+fn main() {
+    let counts = Map<string, int>()
+    let i = 0
+    let key = "游隼"
+    while i < 10000 {
+        counts.put(key, counts.get(key, 0) + 1)
+        i = i + 1
+    }
+    println(counts.get(key, 0))
+}

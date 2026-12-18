@@ -1,0 +1,76 @@
+// PolyBench/C 4.2.1 beta independent Kun port, MEDIUM. See LICENSE.txt.
+// Hash every output word outside the timed interval.
+fn digest(values: floats) {
+    let h = 1469598103934665603u
+    let g = 7809847782465536322u
+    let j = 0
+    while j < len(values) {
+        let v = float.bits(values[j])
+        h = h*1099511628211u + v
+        g = g*11400714819323198485u + v
+        j = j+1
+    }
+    println(h)
+    println(g)
+}
+
+fn main() {
+    let a = array(float,200*240)
+    let b = array(float,240*220)
+    let c = array(float,200*220)
+    let k = 0
+    let i = 0
+    let j = 0
+    while read() < 255u {
+        i = 0
+        while i < 200 {
+            j = 0
+            while j < 220 {
+                c[i*220+j] = float((i*j+1)%200)/200.0
+                j = j+1
+            }
+            i = i+1
+        }
+        i = 0
+        while i < 200 {
+            j = 0
+            while j < 240 {
+                a[i*240+j] = float(i*(j+1)%240)/240.0
+                j = j+1
+            }
+            i = i+1
+        }
+        i = 0
+        while i < 240 {
+            j = 0
+            while j < 220 {
+                b[i*220+j] = float(i*(j+2)%220)/220.0
+                j = j+1
+            }
+            i = i+1
+        }
+        println(1)
+        if read() != 2u { exit(62) }
+        i = 0
+        while i < 200 {
+            j = 0
+            while j < 220 {
+                c[i*220+j] = c[i*220+j]*1.2
+                j = j+1
+            }
+            k = 0
+            while k < 240 {
+                j = 0
+                while j < 220 {
+                    c[i*220+j] = c[i*220+j] + 1.5*a[i*240+k]*b[k*220+j]
+                    j = j+1
+                }
+                k = k+1
+            }
+            i = i+1
+        }
+        println(2)
+        if read() != 3u { exit(63) }
+        digest(c)
+    }
+}

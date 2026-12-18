@@ -1,0 +1,12 @@
+// Recoverable API. The scanner and diagnostic state are shared with csv.kun.
+fn csv_try_parse(value: string) -> Result<csv_table,string> {
+    let s = csv_scan_text(value)
+    if s.status != 0 { return Err(s.reason) }
+    return Ok(s.t)
+}
+
+fn csv_try_read(path: string) -> Result<csv_table,string> {
+    let s = csv_scan_file(path)
+    if s.status != 0 { return Err(s.reason) }
+    return Ok(s.t)
+}

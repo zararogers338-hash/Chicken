@@ -1,0 +1,80 @@
+// Allocate a complete depth-16 binary tree in ordinary traced records.
+// Reach a leaf through 16 links, then read the tree back after collection.
+struct twig0 { tag: int }
+struct twig1 { left: twig0
+    right: twig0 }
+struct twig2 { left: twig1
+    right: twig1 }
+struct twig3 { left: twig2
+    right: twig2 }
+struct twig4 { left: twig3
+    right: twig3 }
+struct twig5 { left: twig4
+    right: twig4 }
+struct twig6 { left: twig5
+    right: twig5 }
+struct twig7 { left: twig6
+    right: twig6 }
+struct twig8 { left: twig7
+    right: twig7 }
+struct twig9 { left: twig8
+    right: twig8 }
+struct twig10 { left: twig9
+    right: twig9 }
+struct twig11 { left: twig10
+    right: twig10 }
+struct twig12 { left: twig11
+    right: twig11 }
+struct twig13 { left: twig12
+    right: twig12 }
+struct twig14 { left: twig13
+    right: twig13 }
+struct twig15 { left: twig14
+    right: twig14 }
+struct twig16 { left: twig15
+    right: twig15 }
+
+fn leaf0()->twig0 { return new twig0(1) }
+fn tally0(x:twig0)->int { return x.tag }
+fn leaf1()->twig1 { return new twig1(leaf0(),leaf0()) }
+fn tally1(x:twig1)->int { return 1+tally0(x.left)+tally0(x.right) }
+fn leaf2()->twig2 { return new twig2(leaf1(),leaf1()) }
+fn tally2(x:twig2)->int { return 1+tally1(x.left)+tally1(x.right) }
+fn leaf3()->twig3 { return new twig3(leaf2(),leaf2()) }
+fn tally3(x:twig3)->int { return 1+tally2(x.left)+tally2(x.right) }
+fn leaf4()->twig4 { return new twig4(leaf3(),leaf3()) }
+fn tally4(x:twig4)->int { return 1+tally3(x.left)+tally3(x.right) }
+fn leaf5()->twig5 { return new twig5(leaf4(),leaf4()) }
+fn tally5(x:twig5)->int { return 1+tally4(x.left)+tally4(x.right) }
+fn leaf6()->twig6 { return new twig6(leaf5(),leaf5()) }
+fn tally6(x:twig6)->int { return 1+tally5(x.left)+tally5(x.right) }
+fn leaf7()->twig7 { return new twig7(leaf6(),leaf6()) }
+fn tally7(x:twig7)->int { return 1+tally6(x.left)+tally6(x.right) }
+fn leaf8()->twig8 { return new twig8(leaf7(),leaf7()) }
+fn tally8(x:twig8)->int { return 1+tally7(x.left)+tally7(x.right) }
+fn leaf9()->twig9 { return new twig9(leaf8(),leaf8()) }
+fn tally9(x:twig9)->int { return 1+tally8(x.left)+tally8(x.right) }
+fn leaf10()->twig10 { return new twig10(leaf9(),leaf9()) }
+fn tally10(x:twig10)->int { return 1+tally9(x.left)+tally9(x.right) }
+fn leaf11()->twig11 { return new twig11(leaf10(),leaf10()) }
+fn tally11(x:twig11)->int { return 1+tally10(x.left)+tally10(x.right) }
+fn leaf12()->twig12 { return new twig12(leaf11(),leaf11()) }
+fn tally12(x:twig12)->int { return 1+tally11(x.left)+tally11(x.right) }
+fn leaf13()->twig13 { return new twig13(leaf12(),leaf12()) }
+fn tally13(x:twig13)->int { return 1+tally12(x.left)+tally12(x.right) }
+fn leaf14()->twig14 { return new twig14(leaf13(),leaf13()) }
+fn tally14(x:twig14)->int { return 1+tally13(x.left)+tally13(x.right) }
+fn leaf15()->twig15 { return new twig15(leaf14(),leaf14()) }
+fn tally15(x:twig15)->int { return 1+tally14(x.left)+tally14(x.right) }
+fn leaf16()->twig16 { return new twig16(leaf15(),leaf15()) }
+fn tally16(x:twig16)->int { return 1+tally15(x.left)+tally15(x.right) }
+
+fn main(){
+    let trunk=leaf16()
+    kfc()
+    println(tally16(trunk))
+    let selected=trunk.left.left.left.left.left.left.left.left
+    selected.right.right.right.right.right.right.right.right.tag=9
+    kfc()
+    println(tally16(trunk))
+}

@@ -1,0 +1,7 @@
+import local.arithmetic as calc
+import greeting
+
+fn main() {
+    print(greeting.hello())
+    println(calc.double(21))
+}

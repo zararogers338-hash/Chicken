@@ -1,0 +1,58 @@
+# u64 arithmetic without a potentially overflowing product.
+# Success: floor(x*y/d). Exit 65 if d=0 or quotient overflows.
+(fn add_checked (a b)
+    (if (< (- (- 0 1) a) b) (exit 65) (do))
+    (return (+ a b)))
+
+(fn muldiv (x y d)
+    (if (= d 0) (exit 65) (do))
+    (if (= y 0) (return 0) (do))
+    (let bit 1)
+    (while (= (< (/ y 2) bit) 0)
+        (set bit (* bit 2)))
+    (let whole (/ x d))
+    (let carrypart (% x d))
+    (let q 0)
+    (let r 0)
+    (while (< 0 bit)
+        (do
+            (set q (call add_checked q q))
+            (if (< r (- d r))
+                (set r (+ r r))
+                (do (set r (- r (- d r)))
+                    (set q (call add_checked q 1))))
+            (if (= (% (/ y bit) 2) 1)
+                (do
+                    (set q (call add_checked q whole))
+                    (if (< r (- d carrypart))
+                        (set r (+ r carrypart))
+                        (do (set r (- r (- d carrypart)))
+                            (set q (call add_checked q 1)))))
+                (do))
+            (set bit (/ bit 2))))
+    (return q))
+
+# floor(sqrt(a*b)) on u64 without forming a*b.
+(fn sqrt_product (a b)
+    (if (< b a) (return (call sqrt_product b a)) (do))
+    (if (= a 0) (return 0) (do))
+    (let lo a)
+    (let hi b)
+    (while (< lo hi)
+        (do
+            (let span (- hi lo))
+            (let mid (+ lo (+ (/ span 2) (% span 2))))
+            (if (< (call muldiv a b mid) mid)
+                (set hi (- mid 1))
+                (set lo mid))))
+    (return lo))
+
+(fn scale () (return (* 1000000000 1000000000)))
+
+(fn fixed_print (value)
+    (let s (call scale))
+    (print (/ value s))
+    (putc 46)
+    (let d (/ s 10))
+    (while (< 0 d)
+        (do (putc (+ 48 (% (/ value d) 10))) (set d (/ d 10)))))

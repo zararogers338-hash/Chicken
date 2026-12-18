@@ -1,0 +1,28 @@
+// The two large holes are each too small for the requested allocation.
+// Keep two arrays, an alias and an array of string references across it.
+struct Shelf {
+    nums: ints
+    labels: strs
+}
+fn main() {
+    let first = array(int, 150000)
+    let keep = array(int, 100000)
+    keep[99999] = 701
+    let middle = array(int, 140000)
+    let other = array(int, 100000)
+    other[77777] = 93
+    let labels = array(string, 5)
+    labels[4] = "old→young"
+    let shelf = new Shelf(keep, labels)
+    let alias = keep
+    first = array(int, 1)
+    middle = array(int, 2)
+    kfc()
+    let big = array(int, 260000)
+    if big[259999] != 0 { exit(42) }
+    big[259999] = 2026
+    alias[99999] = alias[99999] + 1
+    kfc()
+    println(shelf.nums[99999] + other[77777] + big[259999] + first[0] + middle[1])
+    println(shelf.labels[4])
+}

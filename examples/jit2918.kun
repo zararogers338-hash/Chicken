@@ -1,0 +1,36 @@
+interface Price { fn total(self, quantity:int, divisor:int)->int }
+struct Pack { fee:int }
+struct Unit { fee:int }
+impl Price for Pack {
+    fn total(self, quantity:int, divisor:int)->int {
+        let base=quantity+self.fee
+        return base*base/divisor+base%divisor
+    }
+}
+impl Price for Unit {
+    fn total(self, quantity:int, divisor:int)->int {
+        return (self.fee+quantity)/divisor
+    }
+}
+fn mix(a:int,b:int,c:int)->int {
+    let z=a+b
+    let square=z*z
+    let share=square/c
+    let rest=square%c
+    return share+rest+z+a-b
+}
+fn main(){
+    let p=new Pack(5)
+    let q=new Unit(9)
+    let active:Price=p
+    let i=0
+    let result=0
+    while i<5000 {
+        if i%2==0 {active=p} else {active=q}
+        if i==900 {p.fee=3;kfc();}
+        let amount=active.total(i-50,7)
+        result=result+mix(i,3,5)+amount
+        i=i+1
+    }
+    println(result)
+}

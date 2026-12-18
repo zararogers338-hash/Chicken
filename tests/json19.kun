@@ -1,0 +1,194 @@
+import std.json
+
+fn expect(ok: bool, n: int) {
+    if !ok {
+        println(n);
+        exit(1)
+    }
+}
+
+fn parse_ok(s: string) -> json_doc {
+    match json.parse(s) {
+        Ok(doc) => return doc
+        Err(why) => {
+            println(why);
+            exit(2)
+        }
+    }
+}
+
+fn text_at(d: json_doc, id: int) -> string {
+    match json.text(d, id) {
+        Ok(s) => return s
+        Err(reason) => {
+            println(reason);
+            exit(3)
+        }
+    }
+    return ""
+}
+
+fn rejected() {
+    expect(!json.valid(""), 1)
+    expect(!json.valid("   \t\n"), 2)
+    expect(!json.valid("tru") && !json.valid("TRUE"), 3)
+    expect(!json.valid("{unquoted:2}") && !json.valid("{\"x\" 2}"), 4)
+    expect(!json.valid("[1 2]") && !json.valid("[1,]"), 5)
+    expect(!json.valid("{\"x\":1,}") && !json.valid("[]{}"), 6)
+    expect(!json.valid("01") && !json.valid("-01"), 7)
+    expect(!json.valid("+1") && !json.valid(".2") && !json.valid("1."), 8)
+    expect(!json.valid("1e+") && !json.valid("1e"), 9)
+    expect(!json.valid("NaN") && !json.valid("Infinity"), 10)
+    expect(!json.valid("{\"key\":true,\"k\\u0065y\":1}"), 11)
+    expect(!json.valid("\"\n\"") && !json.valid("\"\0\""), 12)
+    expect(!json.valid("\"\\ud800\"") && !json.valid("\"\\ud800\\u0000\""), 13)
+    expect(!json.valid("\"\\udfff\"") && !json.valid("\"\\uffff\\udf\""), 14)
+    expect(!json.valid("\"bad\\x00\"") && !json.valid("\"\\u000G\""), 15)
+    expect(!json.valid("false // comment") && !json.valid("/* */ 2"), 16)
+    let b = array(byte, 4)
+    b[0] = byte(34)
+    b[1] = byte(192)
+    b[2] = byte(128)
+    b[3] = byte(34)
+    let invalid = freeze(b, 4)
+    expect(!json.valid(invalid) && json.quote(invalid) == "", 17)
+    b[1] = byte(12)
+    expect(!json.valid(freeze(b, 2)), 18)
+}
+
+fn fields() {
+    let src = " \n{ \"a\" : [ {\"a\":1}, null, \"鸟\\ud83d\\udc14\", false ], \"b\" : -0.25e+2, \"x\":\" \\\\ \\\" \\n \" } "
+    let d = parse_ok(src)
+    expect(json.size(d, 0) == 3 && json.kind(d, 0) == "object", 21)
+    expect(json.key(d, 0, 1) == "b", 22)
+    let a = json.get(d, 0, "a")
+    expect(a == json.at(d, 0, 0) && json.size(d, a) == 4, 23)
+    expect(json.kind(d, a) == "array" && json.raw(d, json.at(d, a, 0)) == "{\"a\":1}", 24)
+    expect(json.kind(d, json.at(d, a, 1)) == "null", 25)
+    expect(json.get(d, 0, "missing") == -1 && json.kind(d, -1) == "", 26)
+    expect(json.at(d, a, 4) == -1 && json.at(d, a, -1) == -1, 27)
+    expect(text_at(d, json.at(d, a, 2)) == "鸟🐔", 28)
+    expect(json.raw(d, json.at(d, a, 3)) == "false", 29)
+    let bid = json.get(d, 0, "b")
+    match json.float(d, bid) {
+        Ok(f) => expect(f == -25.0, 30)
+        Err(_) => exit(31)
+    }
+    match json.int(d, bid) {
+        Ok(_) => exit(32)
+        Err(_) => {}
+    }
+    match json.text(d, bid) {
+        Ok(_) => exit(33)
+        Err(_) => {}
+    }
+    let inner = json.get(d, json.at(d, a, 0), "a")
+    match json.int(d, inner) {
+        Ok(n) => expect(n == 1, 34)
+        Err(_) => exit(35)
+    }
+    let encoded = json.stringify(d)
+    expect(encoded == "{\"a\":[{\"a\":1},null,\"鸟\\ud83d\\udc14\",false],\"b\":-0.25e+2,\"x\":\" \\\\ \\\" \\n \"}", 36)
+    expect(json.stringify(parse_ok(encoded)) == encoded, 37)
+    let empty = parse_ok("{\"\":[],\"a\":{},\"b\":true}")
+    expect(json.size(empty, json.get(empty, 0, "")) == 0, 38)
+    expect(json.get(empty, 0, "b") > 0 && json.at(empty, 3, 0) == -1, 39)
+}
+
+fn scalars() {
+    let encoded = "\"\\u0000\\u007f\\u00e9\\u6e38\\u96bc\\uD83D\\uDC14\\/\\\\\\\"\\b\\f\\r\\n\\t\""
+    let plain = text_at(parse_ok(encoded), 0)
+    expect(int(plain[0]) == 0 && int(plain[1]) == 127, 41)
+    expect(text_at(parse_ok(json.quote(plain)), 0) == plain, 42)
+    expect(json.quote("") == "\"\"" && json.quote("鸡\0") == "\"鸡\\u0000\"", 43)
+    expect(text_at(parse_ok("\"\\u00e9\\u6e38\\u96bc\\ud83d\\udc14\""), 0) == "é游隼🐔", 44)
+    let exact = parse_ok("9223372036854775808")
+    expect(json.raw(exact, 0) == "9223372036854775808", 45)
+    match json.int(exact, 0) {
+        Ok(_) => exit(46)
+        Err(_) => {}
+    }
+    expect(json.valid("-0") && json.valid("1E-10") && json.valid("12345678901234567890e9999"), 47)
+    let d = parse_ok("{\"x\\u0000y\":12}")
+    expect(json.get(d, 0, "x\0y") == 1, 48)
+}
+
+fn limits() {
+    let deep = array(byte, 130)
+    let i = 0
+    while i < 65 {
+        deep[i] = byte(91)
+        deep[129 - i] = byte(93)
+        i = i + 1
+    }
+    expect(!json.valid(freeze(deep, 130)), 51)
+    deep[64] = byte(32)
+    deep[65] = byte(32)
+    expect(json.valid(freeze(deep, 130)), 52)
+    let big = array(byte, 65537)
+    expect(!json.valid(freeze(big, 65537)), 53)
+    expect(json.quote(freeze(big, 11000)) == "", 54)
+    big[0] = byte(91)
+    i = 0
+    while i < 4095 {
+        big[2 * i + 1] = byte(48)
+        big[2 * i + 2] = byte(44)
+        i = i + 1
+    }
+    big[8190] = byte(93)
+    expect(json.valid(freeze(big, 8191)), 55)
+    big[8190] = byte(44)
+    big[8191] = byte(48)
+    big[8192] = byte(93)
+    expect(!json.valid(freeze(big, 8193)), 56)
+}
+
+fn builders() {
+    let keys = array(string, 2)
+    let values = array(string, 2)
+    keys[0] = "bird"
+    keys[1] = "counts"
+    values[0] = json.quote("游隼\"\\\n")
+    values[1] = "[3, 2]"
+    match json.array(values) {
+        Ok(a) => expect(a == "[\"游隼\\\"\\\\\\u000a\",[3, 2]]", 61)
+        Err(_) => exit(62)
+    }
+    match json.object(keys, values) {
+        Ok(v) => {
+            let d = parse_ok(v)
+            expect(text_at(d, json.get(d, 0, "bird")) == "游隼\"\\\n", 63)
+            expect(json.size(d, json.get(d, 0, "counts")) == 2, 64)
+        }
+        Err(_) => exit(65)
+    }
+    match json.object(array(string, 0), values) {
+        Ok(_) => exit(66)
+        Err(_) => {}
+    }
+    keys[1] = "bird"
+    match json.object(keys, values) {
+        Ok(_) => exit(67)
+        Err(_) => {}
+    }
+    values[1] = "1,2"
+    match json.array(values) {
+        Ok(_) => exit(68)
+        Err(_) => {}
+    }
+    match json.array(array(string, 0)) {
+        Ok(x) => expect(x == "[]", 69)
+        Err(_) => exit(70)
+    }
+}
+
+fn main() {
+    rejected()
+    gcstep(1)
+    fields()
+    builders()
+    scalars()
+    gcstep(0)
+    limits()
+    println("json-ok")
+}

@@ -1,0 +1,765 @@
+# CHO1 linker. 1024+symbol = destination PC + 1, 9216+symbol = typed signature.
+# 65536+PC = opcode, 327680+PC = relocated argument, 589824+PC = module end.
+# Slots 12..20 are signature scratch, 21 remembers a malformed local JMP.
+LABEL nextmod
+LIT 1
+STORE 11
+READ
+DUP
+LIT 1
+ADD
+JZ done_input
+LIT 67
+EQ
+JZ error
+READ
+LIT 72
+EQ
+JZ error
+READ
+LIT 79
+EQ
+JZ error
+READ
+LIT 49
+EQ
+JZ error
+CALL uread
+DUP
+STORE 1
+JZ error
+LOAD 1
+LOAD 4
+ADD
+DUP
+STORE 4
+LIT 262145
+LT
+JZ error
+CALL uread
+DUP
+STORE 2
+LIT 8193
+LT
+JZ error
+LIT 0
+STORE 3
+LABEL export_loop
+LOAD 3
+LOAD 2
+LT
+JZ records_init
+CALL uread
+DUP
+STORE 5
+LIT 8192
+LT
+JZ error
+CALL uread
+DUP
+STORE 6
+LOAD 1
+LT
+JZ error
+LOAD 5
+LIT 1024
+ADD
+DUP
+GET
+JZ newexp
+LIT 2
+STORE 11
+JMP error
+LABEL newexp
+LOAD 0
+LOAD 6
+ADD
+LIT 1
+ADD
+PUT
+LOAD 3
+LIT 1
+ADD
+STORE 3
+JMP export_loop
+LABEL records_init
+LIT 0
+STORE 3
+LABEL record_loop
+LOAD 3
+LOAD 1
+LT
+JZ advance_module
+READ
+DUP
+STORE 7
+LIT 80
+LT
+JZ error
+LOAD 7
+LIT 1
+LT
+JZ opcode_max
+JMP error
+LABEL opcode_max
+LOAD 7
+LIT 12
+LT
+JZ ext_opcode
+JMP opcode_ok
+LABEL ext_opcode
+LOAD 7
+LIT 16
+LT
+JZ ext_excluded
+JMP error
+LABEL ext_excluded
+LOAD 7
+LIT 38
+EQ
+JZ exclude45
+JMP error
+LABEL exclude45
+LOAD 7
+LIT 45
+EQ
+JZ exclude46
+JMP error
+LABEL exclude46
+LOAD 7
+LIT 46
+EQ
+JZ opcode_ok
+JMP error
+LABEL opcode_ok
+CALL uread
+STORE 8
+LOAD 7
+LIT 62
+LT
+JZ zero_imm
+LOAD 7
+LIT 28
+LT
+JZ maybe_branch
+JMP store_rec
+LABEL maybe_branch
+LOAD 7
+LIT 31
+LT
+JZ store_rec
+LOAD 8
+LIT 2147483648
+LT
+JZ global_sym
+LOAD 8
+LOAD 1
+LT
+JZ bad_local_jump
+LOAD 8
+LOAD 0
+ADD
+STORE 8
+JMP store_rec
+# A malformed signature skip belongs to LINK 4. Keep a sentinel until
+# signature validation. A bad local JMP anywhere else remains LINK 1.
+LABEL bad_local_jump
+LOAD 7
+LIT 28
+EQ
+JZ error
+LIT 1
+STORE 21
+LIT 0
+STORE 8
+JMP store_rec
+LABEL global_sym
+LOAD 8
+LIT 2147491840
+LT
+JZ error
+JMP store_rec
+LABEL zero_imm
+LOAD 8
+JZ store_rec
+JMP error
+LABEL store_rec
+LOAD 0
+LOAD 3
+ADD
+DUP
+LIT 589824
+ADD
+LOAD 4
+PUT
+LIT 65536
+ADD
+LOAD 7
+PUT
+LOAD 0
+LOAD 3
+ADD
+LIT 327680
+ADD
+LOAD 8
+PUT
+LOAD 3
+LIT 1
+ADD
+STORE 3
+JMP record_loop
+LABEL advance_module
+CALL heap_abi
+LOAD 4
+STORE 0
+JMP nextmod
+
+# CHO1 has no language-level version field. Slot 22 records the first
+# recognized HCL heap ABI (1 legacy, 2 KFC2, 3 large, 4 elastic, 5 wide); core modules do not set it.
+# Only inspect this module, before fixups and before writing any output.
+LABEL heap_abi
+LOAD 1
+LIT 5
+LT
+JZ heap_prefix
+RET
+LABEL heap_prefix
+# LIT 100000 / STORE 0 / LIT heap_start / STORE 2 / JMP entry
+LOAD 0
+LIT 65536
+ADD
+GET
+LIT 16
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 327680
+ADD
+GET
+LIT 100000
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 65537
+ADD
+GET
+LIT 18
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 327681
+ADD
+GET
+JZ heap_start
+RET
+LABEL heap_start
+LOAD 0
+LIT 65538
+ADD
+GET
+LIT 16
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 65539
+ADD
+GET
+LIT 18
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 327683
+ADD
+GET
+LIT 2
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 65540
+ADD
+GET
+LIT 28
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 327682
+ADD
+GET
+LIT 524288
+EQ
+JZ heap_new
+LIT 1
+JMP heap_note
+LABEL heap_new
+# KFC2 reserves the first cell and emits a skipped LIT 0x4B464332 at PC 5.
+LOAD 1
+LIT 6
+LT
+JZ heap_marker
+RET
+LABEL heap_marker
+LOAD 0
+LIT 327682
+ADD
+GET
+LIT 524289
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 65541
+ADD
+GET
+LIT 16
+EQ
+JZ heap_neutral
+LOAD 0
+LIT 327685
+ADD
+GET
+LIT 1262895922
+EQ
+JZ heap_large
+LIT 2
+JMP heap_note
+LABEL heap_large
+# The 24 MiB layout moves the object bitmap and expands the free lists.
+LOAD 0
+LIT 327685
+ADD
+GET
+LIT 1262895923
+EQ
+JZ heap_elastic
+LIT 3
+JMP heap_note
+LABEL heap_elastic
+LOAD 0
+LIT 327685
+ADD
+GET
+LIT 1262895924
+EQ
+JZ heap_256
+LIT 4
+JMP heap_note
+LABEL heap_256
+LOAD 0
+LIT 327685
+ADD
+GET
+LIT 1262895925
+EQ
+JZ heap_neutral
+LIT 5
+LABEL heap_note
+LOAD 22
+JZ heap_first
+LOAD 22
+EQ
+JZ heap_mismatch
+LABEL heap_neutral
+RET
+LABEL heap_first
+STORE 22
+RET
+LABEL heap_mismatch
+LIT 5
+STORE 11
+JMP error
+LABEL done_input
+DROP
+LOAD 4
+JZ error
+# Check every exported signature before relocating any global branch.
+LIT 0
+STORE 12
+LABEL check_exports
+LOAD 12
+LIT 8192
+LT
+JZ start_fix
+LOAD 12
+LIT 1024
+ADD
+GET
+DUP
+JZ not_exported
+LIT 1
+SUB
+STORE 6
+LOAD 6
+CALL module_end
+LOAD 12
+LIT 64
+MOD
+STORE 13
+LOAD 12
+LIT 9216
+ADD
+LOAD 6
+CALL signature
+PUT
+JMP export_next
+LABEL not_exported
+DROP
+LABEL export_next
+LOAD 12
+LIT 1
+ADD
+STORE 12
+JMP check_exports
+LABEL start_fix
+LIT 0
+STORE 3
+LABEL fixloop
+LOAD 3
+LOAD 4
+LT
+JZ check_format
+LOAD 3
+LIT 65536
+ADD
+GET
+STORE 7
+LOAD 7
+LIT 28
+LT
+JZ fixmay
+JMP fixnext
+LABEL fixmay
+LOAD 7
+LIT 31
+LT
+JZ fixnext
+LOAD 3
+LIT 327680
+ADD
+GET
+DUP
+LIT 2147483648
+LT
+JZ patch
+DROP
+JMP fixnext
+LABEL patch
+LIT 2147483648
+SUB
+DUP
+STORE 12
+LIT 1024
+ADD
+GET
+DUP
+JZ unknown
+LIT 1
+SUB
+STORE 6
+LOAD 7
+LIT 30
+EQ
+JZ patch_target
+# A return from this CALL first lands on the signature's skip instruction.
+# Use the call's own module boundary, even when it is the last instruction.
+LOAD 3
+CALL module_end
+LOAD 12
+LIT 64
+MOD
+STORE 13
+LOAD 3
+LIT 1
+ADD
+CALL signature
+STORE 15
+LOAD 12
+LIT 9216
+ADD
+GET
+STORE 14
+LOAD 15
+JZ legacy_call
+LOAD 14
+JZ bad_signature
+LIT 0
+STORE 19
+LABEL match_signature
+LOAD 14
+LOAD 19
+ADD
+GET
+LOAD 15
+LOAD 19
+ADD
+GET
+EQ
+JZ bad_signature
+LOAD 19
+LOAD 13
+EQ
+JZ match_more
+JMP patch_target
+LABEL match_more
+LOAD 19
+LIT 1
+ADD
+STORE 19
+JMP match_signature
+LABEL legacy_call
+LOAD 14
+JZ patch_target
+JMP bad_signature
+LABEL patch_target
+LOAD 3
+LIT 327680
+ADD
+LOAD 6
+PUT
+LABEL fixnext
+LOAD 3
+LIT 1
+ADD
+STORE 3
+JMP fixloop
+LABEL unknown
+LIT 3
+STORE 11
+JMP error
+# Signature grammar at an export PC or the instruction after a public CALL:
+# JMP after / LIT 1128813652 / LIT result / LIT parameter ... / LABEL after.
+# A marker never spans two CHO1 objects. The local skip must land exactly
+# after arity+1 type literals and before the exclusive module end.
+LABEL module_end
+LIT 589824
+ADD
+GET
+STORE 17
+RET
+LABEL signature
+STORE 16
+LOAD 16
+LIT 1
+ADD
+LOAD 17
+LT
+JZ no_signature
+LOAD 16
+LIT 65536
+ADD
+GET
+LIT 28
+EQ
+JZ no_signature
+LOAD 16
+LIT 65537
+ADD
+GET
+LIT 16
+EQ
+JZ no_signature
+LOAD 16
+LIT 327681
+ADD
+GET
+LIT 1128813652
+EQ
+JZ no_signature
+LOAD 16
+LIT 3
+ADD
+LOAD 13
+ADD
+DUP
+STORE 18
+LOAD 17
+LT
+JZ bad_signature
+LOAD 16
+LIT 327680
+ADD
+GET
+LOAD 18
+EQ
+JZ bad_signature
+LOAD 16
+LIT 2
+ADD
+STORE 19
+LABEL check_type
+LOAD 19
+LIT 65536
+ADD
+GET
+LIT 16
+EQ
+JZ bad_signature
+LOAD 19
+LIT 327680
+ADD
+GET
+DUP
+STORE 20
+JZ check_unit
+# Only scalar/string IDs 1..6 and array IDs 11..16 are shared between
+# modules. Interned struct identifiers are private to their translation unit.
+LOAD 20
+LIT 7
+LT
+JZ check_array_type
+JMP type_valid
+LABEL check_array_type
+LOAD 20
+LIT 11
+LT
+JZ check_type_limit
+JMP bad_signature
+LABEL check_type_limit
+LOAD 20
+LIT 17
+LT
+JZ bad_signature
+JMP type_valid
+LABEL check_unit
+LOAD 16
+LIT 2
+ADD
+LOAD 19
+EQ
+JZ bad_signature
+LABEL type_valid
+LOAD 19
+LIT 1
+ADD
+DUP
+STORE 19
+LOAD 18
+LT
+JZ signature_found
+JMP check_type
+LABEL signature_found
+LOAD 16
+LIT 327682
+ADD
+RET
+LABEL no_signature
+LIT 0
+RET
+LABEL bad_signature
+LIT 4
+STORE 11
+JMP error
+LABEL check_format
+LOAD 21
+JZ output
+JMP error
+LABEL output
+LIT 67
+WRITE
+LIT 72
+WRITE
+LIT 86
+WRITE
+LIT 49
+WRITE
+LIT 0
+STORE 3
+LABEL outloop
+LOAD 3
+LOAD 4
+LT
+JZ ok
+LOAD 3
+LIT 65536
+ADD
+GET
+WRITE
+LOAD 3
+LIT 327680
+ADD
+GET
+CALL uwrite
+LOAD 3
+LIT 1
+ADD
+STORE 3
+JMP outloop
+LABEL ok
+HALT 0
+LABEL uread
+LIT 0
+STORE 9
+READ
+DUP
+LIT 256
+LT
+JZ error
+STORE 9
+READ
+DUP
+LIT 256
+LT
+JZ error
+LIT 256
+MUL
+LOAD 9
+ADD
+STORE 9
+READ
+DUP
+LIT 256
+LT
+JZ error
+LIT 65536
+MUL
+LOAD 9
+ADD
+STORE 9
+READ
+DUP
+LIT 256
+LT
+JZ error
+LIT 16777216
+MUL
+LOAD 9
+ADD
+RET
+LABEL uwrite
+STORE 9
+LIT 4
+STORE 10
+LABEL word_write
+LOAD 9
+LIT 256
+MOD
+WRITE
+LOAD 9
+LIT 256
+DIV
+STORE 9
+LOAD 10
+LIT 1
+SUB
+DUP
+STORE 10
+JZ doneword
+JMP word_write
+LABEL doneword
+RET
+LABEL error
+LIT 76
+ERR
+LIT 73
+ERR
+LIT 78
+ERR
+LIT 75
+ERR
+LIT 32
+ERR
+LOAD 11
+LIT 48
+ADD
+ERR
+LIT 10
+ERR
+HALT 65

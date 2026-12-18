@@ -1,0 +1,22 @@
+# Recursive factorial. Each call retains n below the child parameter.
+LIT 12
+CALL factorial
+PRINT
+LIT 10
+WRITE
+HALT 0
+LABEL factorial
+DUP
+LIT 2
+LT
+JZ recurse
+DROP
+LIT 1
+RET
+LABEL recurse
+DUP
+LIT 1
+SUB
+CALL factorial
+MUL
+RET

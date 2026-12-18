@@ -1,0 +1,113 @@
+{
+  "row": {
+    "name": "fasta",
+    "scale": "25000000",
+    "kind": "full",
+    "verified": true,
+    "note": "",
+    "rounds": 3,
+    "kun_ms": 1432.582505,
+    "kun_kib": 5296,
+    "v8_ms": 1585.103391,
+    "v8_kib": 54248,
+    "c_ms": 834.04544,
+    "c_kib": 1636
+  },
+  "cpu": 30,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 1366407350,
+        "peak_kib": 5296,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      },
+      {
+        "elapsed_ns": 1432582505,
+        "peak_kib": 5272,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      },
+      {
+        "elapsed_ns": 1438338387,
+        "peak_kib": 5296,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 1611513222,
+        "peak_kib": 54348,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      },
+      {
+        "elapsed_ns": 1545488823,
+        "peak_kib": 54248,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      },
+      {
+        "elapsed_ns": 1585103391,
+        "peak_kib": 53712,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 834045440,
+        "peak_kib": 1636,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      },
+      {
+        "elapsed_ns": 810393412,
+        "peak_kib": 1636,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      },
+      {
+        "elapsed_ns": 836350025,
+        "peak_kib": 1636,
+        "length": 254166745,
+        "sha256": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+        "head": ">ONE Homo sapiens alu\nGGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGA\nTCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACT\nAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCC"
+      }
+    ]
+  },
+  "params": {
+    "N": 25000000
+  },
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=60717 out=1859 transport=start\nKun opt: 16925 -> 11088 instructions | folded=630 identity=0 branches=313 dead_blocks=520 jumps=315 direct_loads=5 duplicate_resets=41 inlined=0 scalar_slots=0 clean_resets=114 forwarded=2 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=55449 out=4549 transport=reuse\nKun native: CHN3 11089 records, 440785 bytes; groups=2491 register_ops=6776 typed=52 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=973 collection_sites=0 map_updates=0 json_sites=0 array_loops=19 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=19 register_ops=6776 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=41 ir_plans=19 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=7 adaptive=1 small_json_sites=0 barrier_sites=393 fast_barrier_sites=393 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=7 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=1 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=3 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=1 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=5 nest_defs=17 range_hoists=0 checked_indices=7 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=5777 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=8 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/fa/tmpedwk10t1/fasta-25000000\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "fasta-25000000.c": "77a5e4e915c2f328c764c874628b079e36477770f2439f33a3570a6984a36575",
+    "fasta-25000000.cjs": "108b47e87d0be4253e749a28c328a24ab38f3538254bcda68c1673d41b5b3a09",
+    "fasta-25000000.kun": "1f779a70c17f59ee8c843ee1c978b0381321cf552b5bda32afcbe6f9ff3fbf9d"
+  },
+  "native": {
+    "kun": "f507be9a2933e89974d41424aea4c2b9e60c348eadd40b29960ad1daf96a39a7",
+    "c": "eca4b7b691bc1a0e760f0d524ed6b45c2ceb1c22aa2a3ab768416be52bf87d02"
+  }
+}

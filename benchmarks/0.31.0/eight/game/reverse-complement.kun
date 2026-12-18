@@ -1,0 +1,70 @@
+import std.ffi
+fn emit(b:bytes,n:int){if writen(1u,b,uint(n))!=uint(n){exit(77)}}
+
+fn intake(b:bytes) -> int {return int(readn(0u,b))}
+
+fn reposition(f:int,p:int){
+ if ffi.arg_int(f,1,0)!=0 || ffi.arg_int(f,2,p)!=0 || ffi.arg_int(f,3,0)!=0 {exit(73)}
+ match ffi.call_int(f) {Ok(q)=>{if q!=p {exit(74)}} Err(err)=>{exit(75)}}
+}
+
+fn main() {
+let lib=ffi.open("./offset.so");let fd=ffi.bind(lib,"seekinput","(i32,i64,i32)->i64");
+let buf=array(byte,60000);let out=array(byte,60000);let codes=array(byte,256);let headers=array(byte,5000);
+codes[65]=byte(84);codes[97]=byte(84);
+codes[67]=byte(71);codes[99]=byte(71);
+codes[71]=byte(67);codes[103]=byte(67);
+codes[84]=byte(65);codes[116]=byte(65);
+codes[85]=byte(65);codes[117]=byte(65);
+codes[77]=byte(75);codes[109]=byte(75);
+codes[82]=byte(89);codes[114]=byte(89);
+codes[87]=byte(87);codes[119]=byte(87);
+codes[83]=byte(83);codes[115]=byte(83);
+codes[89]=byte(82);codes[121]=byte(82);
+codes[75]=byte(77);codes[107]=byte(77);
+codes[86]=byte(66);codes[118]=byte(66);
+codes[72]=byte(68);codes[104]=byte(68);
+codes[68]=byte(72);codes[100]=byte(72);
+codes[66]=byte(86);codes[98]=byte(86);
+codes[78]=byte(78);codes[110]=byte(78);
+let begin=array(int,10); let end=array(int,10); let hl=array(int,10);
+let size=intake(buf);let i=0;let line=0;let rec=0;let last=0;let head=0;let c=0;
+while(size>0){
+ i=0;
+ while(i<size){
+  c=int(buf[i]);
+  if(c==62){end[rec]=last+i; rec=rec+1;head=1;}
+  if(head==1){
+   headers[rec*256+hl[rec]]=buf[i];hl[rec]=hl[rec]+1;
+   if(c==10){begin[rec]=last+i+1;head=0;}
+  }
+  i=i+1;
+ }
+ last=last+size;size=intake(buf);
+}
+end[rec]=last;
+let k=1;let idx=0;let stop=0;let start=0;
+while(k<=rec){
+ i=0;while(i<hl[k]){out[idx]=headers[k*256+i];idx=idx+1;i=i+1;}
+ stop=end[k];line=0;
+ while(stop>begin[k]){
+  start=stop-60000;if(start<begin[k]){start=begin[k];}
+  reposition(fd,start);
+  size=intake(buf);
+  i=stop-start;
+  while(i>0){
+   i=i-1;c=int(buf[i]);
+   if(c>32){
+    out[idx]=codes[c];idx=idx+1;line=line+1;
+    if(idx==60000){emit(out,idx);idx=0;}
+    if(line==60){out[idx]=byte(10);idx=idx+1;line=0;}
+    if(idx==60000){emit(out,idx);idx=0;}
+   }
+  }
+  stop=start;
+ }
+ if(line!=0){out[idx]=byte(10);idx=idx+1;}
+ if(idx>0){emit(out,idx);idx=0;}
+ k=k+1;
+}
+}

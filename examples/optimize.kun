@@ -1,0 +1,18 @@
+// A fixed grid of 6 by 7 counts, plus birds seen outside that grid.
+fn count(extra: int) -> int {
+    let grid = 6 * 7
+    if false {
+        println("Diagnostics enabled")
+    }
+    return grid + (extra + 0) * 1
+}
+
+fn main() {
+    let i = 0
+    let total = 0
+    while i < 32 {
+        total = total + count(i)
+        i = i + 1
+    }
+    println(total)
+}

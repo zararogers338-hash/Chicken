@@ -1,0 +1,48 @@
+import std.json
+
+fn prepare() -> strs {
+    let data = array(string, 8)
+    data[0] = "{\"site\":\"甲站\",\"rows\":[{\"count\":1},{\"species\":\"信天翁\",\"count\":3}],\"meta\":{\"tag\":null,\"active\":true}}"
+    data[1] = "{\"site\":\"乙站\",\"rows\":[null,{\"total\":5,\"species\":\"游隼\",\"tags\":[\"a\",\"\\ud83d\\udc14\"]}],\"note\":\"旷野\\n山风\"}"
+    data[2] = "{\"rows\":[{\"a\":true},{\"\\u603b\\u6570\":13,\"地点\":\"A\\\"B\"}],\"site\":\"丙站\",\"weather\":{\"temp\":21.5}}"
+    data[3] = "{\"site\":\"丁站\",\"rows\":[0,{\"species\":\"白鹭\",\"n\":21,\"extra\":{\"choice\":false,\"flags\":[1,null]}}]}"
+    data[4] = "count"
+    data[5] = "total"
+    data[6] = "总数"
+    data[7] = "n"
+    return data
+}
+
+fn workload(data: strs) -> int {
+    let total = 0
+    let i = 0
+    while i < 1000 {
+        let idx = i % 4
+        match json.parse(data[idx]) {
+            Ok(doc) => {
+                let rows = json.get(doc, 0, "rows")
+                let row = json.at(doc, rows, 1)
+                match json.int(doc, json.get(doc, row, data[4 + idx])) {
+                    Ok(n) => {
+                        total = total + n
+                    }
+                    Err(problem) => {
+                        println(problem);
+                        exit(1)
+                    }
+                }
+            }
+            Err(reason) => {
+                println(reason);
+                exit(1)
+            }
+        }
+        i = i + 1
+    }
+    return total
+}
+
+fn main() {
+    let data = prepare()
+    println(workload(data))
+}

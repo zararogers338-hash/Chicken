@@ -1,0 +1,86 @@
+[
+  {
+    "name": "nqueen",
+    "language": "kun",
+    "peak_kib": 2224,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "nqueen",
+    "language": "v8",
+    "peak_kib": 53604,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "nqueen",
+    "language": "c",
+    "peak_kib": 1628,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "matmul",
+    "language": "kun",
+    "peak_kib": 3504,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "matmul",
+    "language": "v8",
+    "peak_kib": 58304,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "matmul",
+    "language": "c",
+    "peak_kib": 3232,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "sudoku",
+    "language": "kun",
+    "peak_kib": 1712,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "sudoku",
+    "language": "v8",
+    "peak_kib": 55300,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "sudoku",
+    "language": "c",
+    "peak_kib": 1696,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "bedcov",
+    "language": "kun",
+    "peak_kib": 7856,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "bedcov",
+    "language": "v8",
+    "peak_kib": 61984,
+    "cpu": 22,
+    "rc": 0
+  },
+  {
+    "name": "bedcov",
+    "language": "c",
+    "peak_kib": 4776,
+    "cpu": 22,
+    "rc": 0
+  }
+]

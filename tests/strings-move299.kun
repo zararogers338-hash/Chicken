@@ -1,0 +1,33 @@
+// The two large holes cannot individually hold either part of the request.
+// Keep two arrays, an alias and an array of string references across it.
+struct Shelf {
+    nums: ints
+    labels: strs
+}
+fn main() {
+    let first = array(int, 150000)
+    let keep = array(int, 100000)
+    let label = "鸡🐣!测试"
+    let b=array(byte, 10)
+    b[2]=byte(88)
+    let snap = freeze(b,10)
+    keep[99999] = 701
+    let middle = array(int, 140000)
+    let other = array(int, 100000)
+    other[77777] = 93
+    let labels = array(string, 5)
+    labels[4] = "old→young"
+    let shelf = new Shelf(keep, labels)
+    let alias = keep
+    first = array(int, 1)
+    middle = array(int, 2)
+    let big = array(int, 260000)
+    if big[259999] != 0 { exit(42) }
+    big[259999] = 2026
+    alias[99999] = alias[99999] + 1
+    println(shelf.nums[99999] + other[77777] + big[259999] + first[0] + middle[1])
+    println(shelf.labels[4])
+    println(label)
+    println(len(snap))
+    println(int(snap[2]))
+}

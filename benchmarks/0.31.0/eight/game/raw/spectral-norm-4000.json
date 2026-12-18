@@ -1,0 +1,113 @@
+{
+  "row": {
+    "name": "spectral-norm",
+    "scale": "4000",
+    "kind": "full",
+    "verified": true,
+    "note": "",
+    "rounds": 3,
+    "kun_ms": 492.313618,
+    "kun_kib": 1712,
+    "v8_ms": 705.19065,
+    "v8_kib": 56460,
+    "c_ms": 82.928662,
+    "c_kib": 1696
+  },
+  "cpu": 20,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 468546892,
+        "peak_kib": 1700,
+        "length": 17,
+        "sha256": "0a4cef47eba8e44251baf485849b51a26bb4eece75f8a79e03327685fdd654b9",
+        "head": "1.27422415274671\n"
+      },
+      {
+        "elapsed_ns": 497875153,
+        "peak_kib": 1712,
+        "length": 17,
+        "sha256": "0a4cef47eba8e44251baf485849b51a26bb4eece75f8a79e03327685fdd654b9",
+        "head": "1.27422415274671\n"
+      },
+      {
+        "elapsed_ns": 492313618,
+        "peak_kib": 1712,
+        "length": 17,
+        "sha256": "0a4cef47eba8e44251baf485849b51a26bb4eece75f8a79e03327685fdd654b9",
+        "head": "1.27422415274671\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 684413622,
+        "peak_kib": 56460,
+        "length": 19,
+        "sha256": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622",
+        "head": "1.2742241527467109\n"
+      },
+      {
+        "elapsed_ns": 705190650,
+        "peak_kib": 56096,
+        "length": 19,
+        "sha256": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622",
+        "head": "1.2742241527467109\n"
+      },
+      {
+        "elapsed_ns": 743695557,
+        "peak_kib": 56528,
+        "length": 19,
+        "sha256": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622",
+        "head": "1.2742241527467109\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 78252354,
+        "peak_kib": 1696,
+        "length": 19,
+        "sha256": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622",
+        "head": "1.2742241527467109\n"
+      },
+      {
+        "elapsed_ns": 84539019,
+        "peak_kib": 1696,
+        "length": 19,
+        "sha256": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622",
+        "head": "1.2742241527467109\n"
+      },
+      {
+        "elapsed_ns": 82928662,
+        "peak_kib": 1696,
+        "length": 19,
+        "sha256": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622",
+        "head": "1.2742241527467109\n"
+      }
+    ]
+  },
+  "params": {
+    "N": 4000
+  },
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=13899 out=571 transport=start\nKun opt: 5141 -> 3274 instructions | folded=28 identity=0 branches=5 dead_blocks=223 jumps=7 direct_loads=5 duplicate_resets=14 inlined=0 scalar_slots=0 clean_resets=61 forwarded=0 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=16379 out=1821 transport=reuse\nKun native: CHN3 3275 records, 95296 bytes; groups=853 register_ops=2436 typed=78 fp=26 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=51 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2436 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=30 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=82 fast_barrier_sites=82 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=3 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=3 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=2 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=4 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=1 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=4 num_regions=3 pinned_fp=0 fission=0 nest_loops=11 nest_depth=3 nest_phi=29 nest_defs=99 range_hoists=12 checked_indices=0 tiled=0 interchanged=0 fp_ops=24 fp_locals=6 num_bytes=11456 num_versions=3 ymm_fp=8 zmm_fp=16 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=4 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/sn/tmpas2yve98/spectral-norm-4000\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "spectral-norm-4000.kun": "89fe4ea9f06aa389f9871262f2f563cea2f05552ccecbddfd7ca2ac1dd1f3a88",
+    "spectral-norm-4000.c": "bd104a4ecf4ff02445c1273c20f1e3af1cacca6e41e44d6f1238530b2536d3e4",
+    "spectral-norm-4000.cjs": "737d7992858f9be3e758fe45ec5c35902f254c21e1f0dd2582f3e36881a612a7"
+  },
+  "native": {
+    "kun": "4df5927239097e68b90a3f34af2382fe3234b9814247c21df6219fb0bdcebf6f",
+    "c": "def9349ab64e4e75d50815f99931e68691ca761a82d50b582b372647cb09566a"
+  }
+}

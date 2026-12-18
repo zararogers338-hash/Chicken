@@ -1,0 +1,20 @@
+{
+  "inputs": 81,
+  "titles": 62,
+  "multi_sample": 77,
+  "threshold": 49,
+  "v8": {
+    "wins": 51,
+    "wins_5pct": 49,
+    "close": 5,
+    "title_wins": 38,
+    "multi_sample_wins": 50
+  },
+  "c": {
+    "wins": 6,
+    "wins_5pct": 5,
+    "close": 1,
+    "title_wins": 4,
+    "multi_sample_wins": 5
+  }
+}

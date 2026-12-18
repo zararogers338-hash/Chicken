@@ -1,0 +1,70 @@
+import std.task
+import std.string
+
+// Only the child counts Unicode code points. It sends the result to the
+// parent instead of modifying a private copy of a variable.
+fn count_text(endpoint: int) -> int {
+    match task.recv(endpoint) {
+        Ok(text_value) => {
+            if text_value == "" {
+                return 1
+            }
+            let n = string.len(text_value)
+            if task.send(endpoint, string.from_int(n)) < 0 {
+                return 2
+            }
+            return 0
+        }
+        Err(reason) => return 3
+    }
+}
+
+fn main() {
+    let channel = task.pair()
+    if channel.a < 0 {
+        println("无法创建通道");
+        exit(1)
+    }
+    let pid = task.fork()
+    if pid == 0 {
+        task.close(channel.a)
+        let result = count_text(channel.b)
+        task.close(channel.b)
+        exit(result)
+    }
+    task.close(channel.b)
+    if pid < 0 {
+        task.close(channel.a)
+        println("无法启动子进程")
+        exit(1)
+    }
+
+    let sample = "鸡语言🐔"
+    let status = 0
+    if task.send(channel.a, sample) < 0 {
+        status = 1
+    } else {
+        println(sample)
+        print("父进程统计 UTF-8 字节数 ")
+        println(len(sample))
+        match task.recv(channel.a) {
+            Ok(answer) => {
+                if answer == "" {
+                    status = 1
+                } else {
+                    print("子进程统计 Unicode 码点数 ")
+                    println(answer)
+                }
+            }
+            Err(why) => {
+                println(why);
+                status = 1
+            }
+        }
+    }
+    task.close(channel.a)
+    if task.join(pid) != 0 {
+        status = 1
+    }
+    exit(status)
+}

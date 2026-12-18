@@ -1,0 +1,55 @@
+// A reproducible stream for sampling and simulation. Not cryptographic.
+struct random_rng {
+    state: int
+}
+
+// Normalize any int seed to 1..2147483646.
+fn random_new(seed: int) -> random_rng {
+    let s = seed % 2147483646
+    if s <= 0 { s = s + 2147483646 }
+    return new random_rng(s)
+}
+
+fn random_next(r: random_rng) -> int {
+    if r.state < 1 || r.state >= 2147483647 { exit(65) }
+    r.state = r.state * 48271 % 2147483647
+    return r.state
+}
+
+fn random_float(r: random_rng) -> float {
+    return float(random_next(r) - 1) / 2147483646.0
+}
+
+// Reject the incomplete interval at the top of the generator range.
+// Check the width without overflowing when lo and hi have opposite signs.
+fn random_int(r: random_rng, lo: int, hi: int) -> int {
+    if hi <= lo { exit(65) }
+    if lo < 0 && hi > lo + 2147483646 { exit(65) }
+    let span = hi - lo
+    if span > 2147483646 { exit(65) }
+    let limit = 2147483646 - 2147483646 % span
+    let v = random_next(r) - 1
+    while v >= limit {
+        v = random_next(r) - 1
+    }
+    return lo + v % span
+}
+
+// In-place Fisher-Yates.
+fn random_shuffle(r: random_rng, a: ints) {
+    let i = len(a)
+    while i > 1 {
+        let j = random_int(r, 0, i)
+        i = i - 1
+        let old = a[i]
+        a[i] = a[j]
+        a[j] = old
+    }
+}
+
+// Box-Muller. The first variate must be positive for the logarithm.
+fn random_normal(r: random_rng) -> float {
+    let u = 1.0 - random_float(r)
+    let v = random_float(r)
+    return math_sqrt(-2.0 * math_log(u)) * math_cos(2.0 * math_pi() * v)
+}

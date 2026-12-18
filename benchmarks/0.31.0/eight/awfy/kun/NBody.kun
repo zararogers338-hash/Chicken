@@ -1,0 +1,115 @@
+import std.math
+
+// Input words preserve the exact binary64 initial conditions of AWFY.
+fn initial() -> floats {
+    let a = array(float, 35)
+    a[0] = float.from_bits(0u)
+    a[1] = float.from_bits(0u)
+    a[2] = float.from_bits(0u)
+    a[3] = float.from_bits(0u)
+    a[4] = float.from_bits(0u)
+    a[5] = float.from_bits(0u)
+    a[6] = float.from_bits(4607182418800017408u)
+    a[7] = float.from_bits(4617136985637443884u)
+    a[8] = float.from_bits(13831276472945335164u)
+    a[9] = float.from_bits(13815503212731821040u)
+    a[10] = float.from_bits(4565298575141802505u)
+    a[11] = float.from_bits(4575526377712152758u)
+    a[12] = float.from_bits(13768095156934720896u)
+    a[13] = float.from_bits(4561945624537448757u)
+    a[14] = float.from_bits(4620886515960171111u)
+    a[15] = float.from_bits(4616330128746480048u)
+    a[16] = float.from_bits(13824312888416487036u)
+    a[17] = float.from_bits(13791899707218206070u)
+    a[18] = float.from_bits(4572412932590500024u)
+    a[19] = float.from_bits(4537421943404317376u)
+    a[20] = float.from_bits(4553909289163810552u)
+    a[21] = float.from_bits(4623448502799161807u)
+    a[22] = float.from_bits(13848068476887262846u)
+    a[23] = float.from_bits(13820585560578031008u)
+    a[24] = float.from_bits(4568982327883454804u)
+    a[25] = float.from_bits(4567630804959669473u)
+    a[26] = float.from_bits(13762747040974764704u)
+    a[27] = float.from_bits(4541568263676574678u)
+    a[28] = float.from_bits(4624847617829197610u)
+    a[29] = float.from_bits(13851360893013107232u)
+    a[30] = float.from_bits(4595626498235032896u)
+    a[31] = float.from_bits(4568327644518236960u)
+    a[32] = float.from_bits(4565151762383216008u)
+    a[33] = float.from_bits(13770021972756895568u)
+    a[34] = float.from_bits(4542726933152861932u)
+    let solar = 4.0 * 3.141592653589793 * 3.141592653589793
+    let i = 0
+    let px = 0.0
+    let py = 0.0
+    let pz = 0.0
+    while i < 35 {
+        a[i+3] = a[i+3] * 365.24
+        a[i+4] = a[i+4] * 365.24
+        a[i+5] = a[i+5] * 365.24
+        a[i+6] = a[i+6] * solar
+        px = px + a[i+3]*a[i+6]
+        py = py + a[i+4]*a[i+6]
+        pz = pz + a[i+5]*a[i+6]
+        i = i+7
+    }
+    a[3] = 0.0-px/solar
+    a[4] = 0.0-py/solar
+    a[5] = 0.0-pz/solar
+    return a
+}
+
+fn bench(n: int) -> int {
+    let a = initial()
+    let step = 0
+    let dt = 0.01
+    let i = 0
+    let j = 0
+    while step < n {
+        i = 0
+        while i < 35 {
+            j = i+7
+            while j < 35 {
+                let dx = a[i]-a[j]
+                let dy = a[i+1]-a[j+1]
+                let dz = a[i+2]-a[j+2]
+                let d2 = dx*dx + dy*dy + dz*dz
+                let scale = dt / (d2 * math.sqrt(d2))
+                a[i+3] = a[i+3] - dx*a[j+6]*scale
+                a[i+4] = a[i+4] - dy*a[j+6]*scale
+                a[i+5] = a[i+5] - dz*a[j+6]*scale
+                a[j+3] = a[j+3] + dx*a[i+6]*scale
+                a[j+4] = a[j+4] + dy*a[i+6]*scale
+                a[j+5] = a[j+5] + dz*a[i+6]*scale
+                j = j+7
+            }
+            i = i+7
+        }
+        i = 0
+        while i < 35 {
+            a[i] = a[i] + dt*a[i+3]
+            a[i+1] = a[i+1] + dt*a[i+4]
+            a[i+2] = a[i+2] + dt*a[i+5]
+            i = i+7
+        }
+        step = step+1
+    }
+    let e = 0.0
+    i = 0
+    while i < 35 {
+        let vx = a[i+3]
+        let vy = a[i+4]
+        let vz = a[i+5]
+        e = e + 0.5 * a[i+6] * (vx*vx + vy*vy + vz*vz)
+        j = i+7
+        while j < 35 {
+            let xx = a[i]-a[j]
+            let yy = a[i+1]-a[j+1]
+            let zz = a[i+2]-a[j+2]
+            e = e - a[i+6]*a[j+6]/math.sqrt(xx*xx + yy*yy + zz*zz)
+            j = j+7
+        }
+        i = i+7
+    }
+    return int(e * 1000000000.0)
+}

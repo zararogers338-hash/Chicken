@@ -1,0 +1,309 @@
+#!/usr/bin/env bash
+# Resolve a single version of each package. No package code is executed.
+set -euo pipefail
+export LC_ALL=C
+unset CDPATH
+umask 077
+die() { printf 'egg-resolve: %s\n' "$2" >&2; exit "$1"; }
+bad() { die 65 "$1"; }
+io() { die 74 'could not stage dependency files'; }
+digest() { sha256sum <"$1" | cut -d' ' -f1; }
+[[ $# == 2 && $2 =~ ^(normal|locked|update)$ ]] ||
+    die 64 'usage: egg-resolve PROJECT_DIR normal|locked|update'
+[[ ${EGG_REGISTRY:-} == /* && ! $EGG_REGISTRY =~ [[:cntrl:]] ]] || die 64 'EGG_REGISTRY must be absolute'
+mode=$2
+base=$(cd -P -- "$(dirname -- "$0")" && pwd)
+root=$(cd -P -- "$1" && pwd) || die 66 'missing project directory'
+lock=$root/Egg.lock
+deps=$root/.egg/deps
+archive=$base/egg-archive
+manifest=$base/egg-manifest
+[[ ! -L $lock && ( ! -e $lock || -f $lock ) ]] || bad 'invalid Egg.lock file'
+[[ ! -L $root/.egg && ! -L $deps && ( ! -e $deps || -d $deps ) ]] || bad 'invalid .egg/deps directory'
+mkdir -p -- "$root/.egg"
+work=$(mktemp -d -- "$root/.egg/resolve.XXXXXXXX")
+committing=0
+cleanup() {
+    if (( committing )) && [[ -d $work/previous ]]; then
+        if [[ -e $deps || -L $deps ]] || ! mv -T -- "$work/previous" "$deps"; then
+            printf 'egg-resolve: retained previous snapshot in %s/previous\n' "$work" >&2
+            return
+        fi
+    fi
+    rm -rf -- "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+mkdir -- "$work/install"
+version_re='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+name_re='^[a-z][a-z0-9_-]{0,23}$'
+sha_re='^[0-9a-f]{64}$'
+
+# Compare canonical decimal strings without signed machine integer overflow.
+ge() {
+    (( ${#1} > ${#2} )) ||
+        { (( ${#1} == ${#2} )) && [[ $1 == "$2" || $1 > "$2" ]]; }
+}
+matches() {
+    local v=$1 spec=$2 ma mi pa a b c
+    case $spec in
+        '*'|path:*) return 0 ;;
+        '^'*|'~'*) ;;
+        *) [[ $v == "${spec#=}" ]]; return ;;
+    esac
+    IFS=. read -r ma mi pa <<<"$v"
+    IFS=. read -r a b c <<<"${spec:1}"
+    [[ $ma == "$a" ]] || return 1
+    if [[ $mi != "$b" ]]; then
+        [[ $spec == '^'* && $a != 0 ]] && ge "$mi" "$b"
+    elif [[ $spec == '^'* && $a == 0 && $b == 0 ]]; then
+        [[ $pa == "$c" ]]
+    else
+        ge "$pa" "$c"
+    fi
+}
+
+# File records are never evaluated as code. Keep all untrusted fields out of
+# array subscripts until the package name is validated by the parser.
+declare -a names vers origins hashes selected
+declare -A pins sums locked_sources chosen
+read_node() {
+    local id=$1 dir=$2 tag value
+    "$manifest" "$dir/Egg.toml" >"$work/meta.$id" || bad "invalid manifest in $dir"
+    {
+        IFS=$'\t' read -r tag value
+        names[id]=$value
+        IFS=$'\t' read -r tag value
+        vers[id]=$value
+        IFS=$'\t' read -r tag value
+        [[ $id == 0 || $value == lib ]] || bad "${names[id]} must be a library"
+        sort
+    } <"$work/meta.$id" >"$work/edges.$id" || io
+}
+read_node 0 "$root"
+origins[0]=$root
+selected=(0)
+chosen[${names[0]}]=0
+fingerprint=$(digest "$work/edges.0")
+pinned=0
+if [[ -f $lock ]]; then
+    tr -d '\000' <"$lock" | cmp -s - "$lock" || bad 'invalid Egg.lock bytes'
+    {
+        IFS=$'\t' read -r tag previous extra || bad 'empty Egg.lock'
+        [[ $tag == egg-lock-v1 && $previous =~ $sha_re && -z $extra ]] || bad 'invalid Egg.lock header'
+        if [[ $mode != update && $previous == "$fingerprint" ]]; then pinned=1; fi
+        while IFS=$'\t' read -r tag key v sha origin more; do
+            [[ $tag == pkg && $key =~ $name_re && $v =~ $version_re && $sha =~ $sha_re &&
+               ( $origin == registry || $origin == path:?* ) && -z $more ]] || bad 'invalid Egg.lock entry'
+            [[ ! ${pins[$key]+x} ]] || bad "duplicate lock entry: $key"
+            pins[$key]=$v
+            sums[$key]=$sha
+            locked_sources[$key]=$origin
+        done
+    } <"$lock"
+fi
+if [[ $mode == locked && $pinned == 0 ]]; then
+    bad 'Egg.lock missing or dependencies changed in locked mode'
+fi
+
+# A lock alone is portable; an existing install must belong to that lock.
+# The archive only includes recognized top-level files, so reject extras here.
+# Repacking also validates nested source files and protects local edits, even
+# when update would otherwise remove or replace a package.
+installed_count=0
+check_install() (
+    local dir key item cache
+    shopt -s dotglob nullglob
+    for dir in "$deps"/*; do
+        key=${dir##*/}
+        [[ $key =~ $name_re && -d $dir && ! -L $dir ]] ||
+            bad "unmanaged entry under .egg/deps: $key"
+        [[ ${pins[$key]+x} ]] || bad "no matching Egg.lock entry for .egg/deps/$key; move it aside first"
+        for item in "$dir"/*; do
+            case ${item##*/} in
+                Egg.toml|src|tests|README.md|LICENSE) ;;
+                *) bad "unmanaged file under .egg/deps/$key: ${item##*/}" ;;
+            esac
+        done
+        cache="$work/cache.$key.egg"
+        "$archive" pack "$dir" "$cache" || bad "invalid installed snapshot: $key"
+        [[ $(digest "$cache") == "${sums[$key]}" ]] ||
+            bad "installed checksum mismatch: $key; move .egg/deps/$key aside to restore it"
+        installed_count=$((installed_count+1))
+    done
+    printf '%s\n' "$installed_count" >"$work/count"
+)
+check_install
+read -r installed_count <"$work/count"
+
+# Cache immutable staging directories. Candidate metadata can be reused during
+# backtracking, but its dependencies participate only while that node is active.
+nodes=0
+fetch() {
+    local pkg=$1 origin=$2 v=$3 id candidate data cached original="" sha
+    for ((id=1;id<=nodes;id++)); do
+        if [[ ${names[id]} == "$pkg" && ${origins[id]} == "$origin" &&
+              ( $origin != registry || ${vers[id]} == "$v" ) ]]; then
+            result=$id
+            return 0
+        fi
+    done
+    nodes=$((nodes+1))
+    id=$nodes
+    candidate=$work/node.$id
+    cached=$work/cache.$pkg.egg
+    # An update cannot replace immutable registry bytes at the same version.
+    if [[ ${pins[$pkg]-} == "$v" &&
+          ( ( $origin == registry && ${locked_sources[$pkg]-} == registry ) ||
+            ( $origin != registry && $mode != update ) ) ]]; then
+        original=${sums[$pkg]}
+    fi
+    if [[ $origin == registry ]]; then
+        data=$EGG_REGISTRY/$pkg/$v.egg
+        [[ ! -L $EGG_REGISTRY/$pkg && ! -L $data ]] || bad "unsafe registry path: $pkg"
+        if [[ $mode != update && ! -e $data && -n $original && -f $cached ]]; then data=$cached; fi
+        [[ -f $data ]] || bad "missing $pkg@$v in registry and verified cache"
+    else
+        data=$work/local.$id.egg
+        "$archive" pack "$origin" "$data" || bad "cannot snapshot local package: $pkg"
+    fi
+    sha=$(digest "$data") || io
+    [[ -z $original || $sha == "$original" ]] || bad "source checksum mismatch: $pkg@$v"
+    "$archive" unpack "$data" "$candidate" || bad "cannot unpack package: $pkg"
+    # Bind the selected digest to the exact installed representation.
+    "$archive" pack "$candidate" "$work/check.$id.egg" || bad "cannot verify package: $pkg"
+    [[ $(digest "$work/check.$id.egg") == "$sha" ]] || bad "noncanonical or changed archive: $pkg"
+    [[ -f $candidate/src/lib.kun ]] || bad "library $pkg is missing src/lib.kun"
+    read_node "$id" "$candidate"
+    [[ ${names[id]} == "$pkg" ]] || bad "package name mismatch: expected $pkg"
+    if [[ $origin == registry ]]; then
+        [[ ${vers[id]} == "$v" ]] || bad "registry version mismatch: expected $pkg@$v"
+        if grep -q $'\tpath:' "$work/edges.$id"; then bad "registry package $pkg declares a path dependency"; fi
+    fi
+    hashes[id]=$sha
+    origins[id]=$origin
+    result=$id
+}
+
+# A depth-first search tries versions newest first. Rebuilding the constraints
+# from active nodes keeps failed branches (including transitive edges) isolated.
+solve() {
+    local -A sources=() requests=() aliases=()
+    local i tag dep spec src alias pending="" file v requirement id ok found=0
+    local -a candidates=() requirements=()
+    aliases[${names[0]//-/_}]=${names[0]}
+    : >"$work/graph" || io
+    for i in "${selected[@]}"; do
+        while IFS=$'\t' read -r tag dep spec; do
+            alias=${dep//-/_}
+            if [[ $dep == "${names[0]}" || $dep == "${names[i]}" ]]; then
+                why="dependency cycle involving $dep"; return 1
+            fi
+            if [[ ${aliases[$alias]-$dep} != "$dep" ]]; then
+                why="import name collision: ${aliases[$alias]} and $dep"; return 1
+            fi
+            aliases[$alias]=$dep
+            printf '%s %s\n' "${names[i]}" "$dep" >>"$work/graph" || io
+            src=registry
+            if [[ $spec == path:* ]]; then
+                src=${spec#path:}
+                [[ $src == /* ]] || src=${origins[i]}/$src
+                src=$(realpath -e -- "$src") || { why="missing path for $dep"; return 1; }
+                [[ -d $src && ! $src =~ [[:cntrl:]] ]] || bad "invalid path for $dep"
+                spec='*'
+            fi
+            if [[ ${sources[$dep]-$src} != "$src" ]]; then
+                why="conflicting sources for $dep"; return 1
+            fi
+            sources[$dep]=$src
+            requests[$dep]+=" $spec"
+            if [[ ${chosen[$dep]+x} ]]; then
+                id=${chosen[$dep]}
+                if [[ ${origins[id]} != "$src" ]] || ! matches "${vers[id]}" "$spec"; then
+                    why="version conflict: ${names[i]} needs $dep $spec, selected ${vers[id]}"
+                    return 1
+                fi
+            elif [[ -z $pending ]]; then pending=$dep
+            fi
+        done <"$work/edges.$i"
+    done
+    if [[ -z $pending ]]; then
+        if ! tsort "$work/graph" >/dev/null 2>"$work/cycle"; then
+            why="dependency cycle: $(tail -n +2 "$work/cycle" | paste -sd ' ' -)"
+            return 1
+        fi
+        return 0
+    fi
+    src=${sources[$pending]}
+    if (( pinned )); then
+        [[ ${pins[$pending]+x} ]] || bad "missing lock entry: $pending"
+        candidates=("${pins[$pending]}")
+    elif [[ $src != registry ]]; then
+        candidates=(local)
+    else
+        : >"$work/versions" || io
+        for file in "$EGG_REGISTRY/$pending/"*.egg; do
+            v=${file##*/}
+            v=${v%.egg}
+            if [[ $v =~ $version_re ]]; then printf '%s\n' "$v" >>"$work/versions" || io; fi
+        done
+        if [[ $mode != update && ${locked_sources[$pending]-} == registry && -d $deps/$pending ]]; then
+            printf '%s\n' "${pins[$pending]}" >>"$work/versions" || io
+        fi
+        sort -rVu "$work/versions" >"$work/sorted" || io
+        mapfile -t candidates <"$work/sorted"
+    fi
+    read -r -a requirements <<<"${requests[$pending]}"
+    for v in "${candidates[@]}"; do
+        ok=1
+        for requirement in "${requirements[@]}"; do
+            if ! matches "$v" "$requirement"; then ok=0; break; fi
+        done
+        (( ok )) || continue
+        found=1
+        fetch "$pending" "$src" "$v"
+        chosen[$pending]=$result
+        selected+=("$result")
+        if solve; then return 0; fi
+        unset 'chosen[$pending]' 'selected[-1]'
+    done
+    if (( !found )); then why="no compatible version for $pending:${requests[$pending]}"; fi
+    return 1
+}
+
+why='unsatisfiable dependencies'
+solve || bad "$why"
+: >"$work/rows"
+for id in "${selected[@]:1}"; do
+    origin=${origins[id]}
+    if [[ $origin != registry ]]; then origin=path:$(realpath --relative-to="$root" -- "$origin"); fi
+    printf 'pkg\t%s\t%s\t%s\t%s\n' "${names[id]}" "${vers[id]}" "${hashes[id]}" "$origin" >>"$work/rows"
+    mv -T -- "$work/node.$id" "$work/install/${names[id]}"
+done
+{
+    printf 'egg-lock-v1\t%s\n' "$fingerprint"
+    sort "$work/rows"
+} >"$work/next.lock"
+if (( pinned )); then
+    cmp -s -- "$lock" "$work/next.lock" || bad 'dependency graph diverged from Egg.lock'
+fi
+cut -f2-4 "$work/rows" | sort >"$work/report"
+
+if (( pinned && installed_count + 1 == ${#selected[@]} )) && [[ -d $deps ]]; then
+    cat "$work/report"
+    exit 0
+fi
+
+# The CLI holds the project lock. Publish only after the entire graph passes.
+# Keep the old snapshot for rollback until the last rename succeeds.
+trap '' INT HUP TERM
+committing=1
+if [[ -e $deps ]]; then mv -T -- "$deps" "$work/previous"; fi
+if ! mv -T -- "$work/install" "$deps" ||
+   { (( !pinned )) && ! mv -fT -- "$work/next.lock" "$lock"; }; then
+    if [[ -e $deps ]]; then mv -T -- "$deps" "$work/failed"; fi
+    io
+fi
+committing=0
+cat "$work/report"

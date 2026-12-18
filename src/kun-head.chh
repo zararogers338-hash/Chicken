@@ -1,0 +1,34 @@
+# Kun, the human-readable frontend for Chicken. Compile the source
+# modules as one typed HCL program. Strings and all offsets refer to UTF-8 bytes.
+(typed)
+(struct scan (bytes src) (ints starts) (ints ends) (ints lines) (ints cols)
+             (ints kind) (int pos) (int n))
+# Registry of concrete types, declarations, variant metadata, locals and
+# lexical payload bindings. A zero handle means no specialization.
+(struct generics
+    (int count) (ints kind) (strs first) (strs second) (ints def) (ints opt)
+    (int defs) (ints dtype) (ints begin) (ints end) (ints arity) (ints enumid)
+    (int cases) (ints owner) (ints cname) (ints carg) (ints cindex)
+    (int active) (int expected) (int result) (int nlocals) (ints names) (ints localid)
+    (int level) (ints bound) (ints boundtype) (int serial) (bools emitted)
+    (bool enabled))
+(struct parser (generics g) (scan s) (ints mate) (ints punct) (bools imports) (ints aliases))
+
+(fn errtext ((string msg))
+    (let i 0)
+    (while (< i (len msg))
+        (do (drop (send 2u (at msg i))) (set i (+ i 1)))))
+
+(fn errnumber ((int n))
+    (if (< 9 n) (drop (call errnumber (/ n 10))) (do))
+    (drop (send 2u (as byte (+ 48 (% n 10))))))
+
+(fn failat ((int line) (int col) (string msg))
+    (drop (call errtext "Chicken E0601 at "))
+    (drop (call errnumber line))
+    (drop (call errtext ":"))
+    (drop (call errnumber col))
+    (drop (call errtext ": "))
+    (drop (call errtext msg))
+    (drop (call errtext "\n"))
+    (exit 65))

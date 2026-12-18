@@ -1,0 +1,54 @@
+// Fit counts = intercept + slope * day using five synthetic observations.
+// Only the observations are supplied. Solve for the two coefficients.
+import std.table
+import std.num
+
+fn owned(h: int) -> int {
+    if h < 1 {
+        println(num.error())
+        exit(1)
+    }
+    return h
+}
+
+fn coefficient(pair: int, i: int) -> float {
+    match num.get(pair, i, 0) {
+        Ok(x) => return x
+        Err(message) => { println(message); exit(1) }
+    }
+    return 0.0
+}
+
+fn main() {
+    let rows = table.parse_csv("相对天数,数量\n-2,1\n-1,3\n0,5\n1,7\n2,9")
+    if rows < 1 { println(table.error()); exit(1) }
+    let day = table.column(rows, "相对天数")
+    if day < 1 { println(table.error()); exit(1) }
+    let count = table.column(rows, "数量")
+    if count < 1 { println(table.error()); exit(1) }
+    table.close(rows)
+
+    let bias = owned(num.ones(num.rows(day), 1))
+    let design = owned(num.hstack(bias, day))
+    let transposed = owned(num.transpose(design))
+    let lhs = owned(num.matmul(transposed, design))
+    let rhs = owned(num.matmul(transposed, count))
+    let pair = owned(num.solve(lhs, rhs))
+    let intercept = coefficient(pair, 0)
+    let slope = coefficient(pair, 1)
+    print("第 0 天的拟合数量 ")
+    println(intercept)
+    print("每天增加 ")
+    println(slope)
+    print("第 3 天的预测数量 ")
+    println(intercept + slope * 3.0)
+
+    num.close(pair)
+    num.close(rhs)
+    num.close(lhs)
+    num.close(transposed)
+    num.close(design)
+    num.close(bias)
+    num.close(count)
+    num.close(day)
+}

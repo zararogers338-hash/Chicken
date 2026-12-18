@@ -1,0 +1,628 @@
+// One HTTP exchange per IPv4 TCP connection. The caller owns server sockets.
+struct http_message {
+    method: string
+    path: string
+    status: int
+    content_type: string
+    body: string
+    headers: string
+}
+
+// One buffer also holds body bytes read together with the start line.
+struct http_stream {
+    fd: int
+    data: bytes
+    pos: int
+    end: int
+    budget: int
+    fault: string
+}
+
+fn http_octet(r: http_stream) -> int {
+    if r.pos == r.end {
+        let n = net_call(21, r.fd, r.data)
+        if n < 0 {
+            r.fault = "HTTP receive failed"
+            if n == -11 || n == -110 {
+                r.fault = "HTTP receive timeout"
+            }
+            return -2
+        }
+        if n == 0 {
+            return -1
+        }
+        r.pos = 0
+        r.end = n
+    }
+    let octet = int(r.data[r.pos])
+    r.pos = r.pos + 1
+    return octet
+}
+
+// Accept exactly CRLF and bound the aggregate size of all framing lines.
+fn http_line(r: http_stream) -> string {
+    let b = array(byte, 64)
+    let n = 0
+    while r.budget >= 2 {
+        let c = http_octet(r)
+        if c == 13 {
+            r.budget = r.budget - 2
+            if http_octet(r) == 10 {
+                return freeze(b, n)
+            }
+            if r.fault == "" {
+                r.fault = "HTTP expected CRLF"
+            }
+            return ""
+        }
+        if c < 0 {
+            if r.fault == "" {
+                r.fault = "HTTP incomplete line"
+            }
+            return ""
+        }
+        if (c < 32 && c != 9) || c > 126 {
+            r.fault = "HTTP invalid header byte"
+            return ""
+        }
+        if n == len(b) {
+            b = resize(b, n * 2)
+        }
+        b[n] = byte(c)
+        n = n + 1
+        r.budget = r.budget - 1
+    }
+    r.fault = "HTTP framing limit exceeded"
+    return ""
+}
+
+fn http_copy(dst: bytes, pos: int, s: string) -> int {
+    let i = 0
+    while i < len(s) {
+        dst[pos + i] = s[i]
+        i = i + 1
+    }
+    return pos + i
+}
+
+fn http_part(s: string, lo: int, hi: int, lower: bool) -> string {
+    let b = array(byte, hi - lo)
+    let i = lo
+    while i < hi {
+        let c = int(s[i])
+        if lower && c >= 65 && c <= 90 {
+            c = c + 32
+        }
+        b[i - lo] = byte(c)
+        i = i + 1
+    }
+    return freeze(b, hi - lo)
+}
+
+fn http_token(s: string, start: int, end: int) -> bool {
+    let i = start
+    let symbols = "!#$%&'*+-.^_`|~"
+    while i < end {
+        let c = int(s[i])
+        if !((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) {
+            let j = 0
+            while j < len(symbols) && symbols[j] != s[i] {
+                j = j + 1
+            }
+            if j == len(symbols) {
+                return false
+            }
+        }
+        i = i + 1
+    }
+    return start < end
+}
+
+fn http_digit(c: int) -> int {
+    if c >= 48 && c <= 57 {
+        return c - 48
+    }
+    if c >= 65 && c <= 70 {
+        return c - 55
+    }
+    if c >= 97 && c <= 102 {
+        return c - 87
+    }
+    return -1
+}
+
+fn http_target(path: string) -> bool {
+    if len(path) < 1 || len(path) > 4096 || int(path[0]) != 47 {
+        return false
+    }
+    let i = 0
+    while i < len(path) {
+        let c = int(path[i])
+        if c < 33 || c > 126 || c == 35 {
+            return false
+        }
+        if c == 37 {
+            if i + 2 >= len(path) || http_digit(int(path[i + 1])) < 0 || http_digit(int(path[i + 2])) < 0 {
+                return false
+            }
+            i = i + 2
+        }
+        i = i + 1
+    }
+    return true
+}
+
+fn http_find(s: string, i: int, code: int) -> int {
+    let p = i
+    while p < len(s) && int(s[p]) != code {
+        p = p + 1
+    }
+    return p
+}
+
+fn http_value(s: string, start: int, end: int) -> string {
+    let a = start
+    let b = end
+    while a < b && (int(s[a]) == 32 || int(s[a]) == 9) {
+        a = a + 1
+    }
+    while b > a && (int(s[b - 1]) == 32 || int(s[b - 1]) == 9) {
+        b = b - 1
+    }
+    return http_part(s, a, b, false)
+}
+
+fn http_header(m: http_message, name: string) -> string {
+    let key = http_part(name, 0, len(name), true)
+    let s = m.headers
+    let i = 0
+    while i < len(s) {
+        let end = http_find(s, i, 13)
+        let colon = http_find(s, i, 58)
+        if colon < end && http_part(s, i, colon, true) == key {
+            return http_value(s, colon + 1, end)
+        }
+        i = end + 2
+    }
+    return ""
+}
+
+// Parse a bounded unsigned decimal or hex count, rejecting partial numbers.
+fn http_count(s: string, start: int, end: int, base: int) -> int {
+    if start >= end {
+        return -1
+    }
+    let n = 0
+    let i = start
+    while i < end {
+        let d = http_digit(int(s[i]))
+        if d < 0 || d >= base {
+            return -1
+        }
+        n = n * base + d
+        if n > 65536 {
+            return -1
+        }
+        i = i + 1
+    }
+    return n
+}
+
+fn http_start(m: http_message, line: string, request: bool) -> string {
+    let space = http_find(line, 0, 32)
+    if space >= len(line) {
+        return ""
+    }
+    if request {
+        let end = http_find(line, space + 1, 32)
+        if end >= len(line) || !http_token(line, 0, space) {
+            return ""
+        }
+        m.method = http_part(line, 0, space, false)
+        m.path = http_part(line, space + 1, end, false)
+        if !http_target(m.path) {
+            return ""
+        }
+        return http_part(line, end + 1, len(line), false)
+    }
+    if space != 8 || len(line) < 12 || (len(line) > 12 && int(line[12]) != 32) {
+        return ""
+    }
+    m.status = http_count(line, 9, 12, 10)
+    if m.status < 100 || m.status > 599 {
+        return ""
+    }
+    return http_part(line, 0, 8, false)
+}
+
+fn http_trailers(r: http_stream) -> string {
+    let line = http_line(r)
+    while line != "" {
+        let colon = http_find(line, 0, 58)
+        if colon >= len(line) || !http_token(line, 0, colon) {
+            return "HTTP invalid trailer"
+        }
+        let key = http_part(line, 0, colon, true)
+        if key == "content-length" || key == "transfer-encoding" || key == "host" {
+            return "HTTP forbidden trailer"
+        }
+        line = http_line(r)
+    }
+    return r.fault
+}
+
+// Skip optional chunk metadata only after validating its syntax.
+fn http_space(s: string, i: int) -> bool {
+    return i < len(s) && (int(s[i]) == 32 || int(s[i]) == 9)
+}
+
+fn http_ext_word(s: string, start: int) -> int {
+    let i = start
+    while i < len(s) && http_token(s, i, i + 1) {
+        i = i + 1
+    }
+    return i
+}
+
+fn http_chunk_size(line: string) -> int {
+    let i = 0
+    while i < len(line) && http_digit(int(line[i])) >= 0 {
+        i = i + 1
+    }
+    let n = http_count(line, 0, i, 16)
+    while i < len(line) {
+        while http_space(line, i) {
+            i = i + 1
+        }
+        if i >= len(line) || int(line[i]) != 59 {
+            return -1
+        }
+        i = i + 1
+        while http_space(line, i) {
+            i = i + 1
+        }
+        let key_end = http_ext_word(line, i)
+        if key_end == i {
+            return -1
+        }
+        i = key_end
+        while http_space(line, i) {
+            i = i + 1
+        }
+        if i < len(line) && int(line[i]) == 61 {
+            i = i + 1
+            while http_space(line, i) {
+                i = i + 1
+            }
+            if i < len(line) && int(line[i]) == 34 {
+                i = i + 1
+                while i < len(line) && int(line[i]) != 34 {
+                    if int(line[i]) == 92 {
+                        i = i + 1
+                    }
+                    i = i + 1
+                }
+                if i >= len(line) {
+                    return -1
+                }
+                i = i + 1
+            } else {
+                let value_end = http_ext_word(line, i)
+                if value_end == i {
+                    return -1
+                }
+                i = value_end
+            }
+        }
+    }
+    return n
+}
+
+// size = -1 means response delimited by connection close.
+fn http_body(r: http_stream, m: http_message, size: int, chunked: bool) -> string {
+    let data = array(byte, 256)
+    let n = 0
+    let remaining = size
+    let done = false
+    r.budget = 8192
+    while !done {
+        if chunked {
+            let line = http_line(r)
+            if r.fault != "" {
+                return r.fault
+            }
+            remaining = http_chunk_size(line)
+            if remaining < 0 || remaining + n > 65536 {
+                return "HTTP invalid chunk size"
+            }
+            if remaining == 0 {
+                let trailer = http_trailers(r)
+                if trailer != "" {
+                    return trailer
+                }
+                done = true
+            }
+        }
+        while remaining != 0 && !done {
+            let c = http_octet(r)
+            if c < 0 {
+                if r.fault != "" {
+                    return r.fault
+                }
+                if remaining > 0 {
+                    return "HTTP truncated body"
+                }
+                done = true
+            } else {
+                if n == 65536 {
+                    return "HTTP body exceeds 65536 bytes"
+                }
+                if n == len(data) {
+                    data = resize(data, n * 2)
+                }
+                data[n] = byte(c)
+                n = n + 1
+                if remaining > 0 {
+                    remaining = remaining - 1
+                }
+            }
+        }
+        if !chunked {
+            done = true
+        }
+        if !done && (http_octet(r) != 13 || http_octet(r) != 10) {
+            if r.fault != "" {
+                return r.fault
+            }
+            return "HTTP expected chunk CRLF"
+        }
+    }
+    m.body = freeze(data, n)
+    return ""
+}
+
+fn http_parse(r: http_stream, m: http_message, request: bool) -> string {
+    let first = http_line(r)
+    if r.fault != "" {
+        return r.fault
+    }
+    let version = http_start(m, first, request)
+    if version != "HTTP/1.1" && version != "HTTP/1.0" {
+        return "HTTP invalid start line"
+    }
+    let size = -1
+    let chunked = false
+    let host = false
+    let headers = array(byte, 8192)
+    let pos = 0
+    let line = http_line(r)
+    while line != "" {
+        let colon = http_find(line, 0, 58)
+        if colon >= len(line) || !http_token(line, 0, colon) {
+            return "HTTP invalid field name"
+        }
+        let key = http_part(line, 0, colon, true)
+        let value = http_value(line, colon + 1, len(line))
+        if key == "content-length" {
+            if size >= 0 || chunked {
+                return "HTTP ambiguous length"
+            }
+            size = http_count(value, 0, len(value), 10)
+            if size < 0 {
+                return "HTTP invalid length"
+            }
+        }
+        if key == "transfer-encoding" {
+            if chunked || size >= 0 {
+                return "HTTP ambiguous length"
+            }
+            if version != "HTTP/1.1" || http_part(value, 0, len(value), true) != "chunked" {
+                return "HTTP unsupported transfer encoding"
+            }
+            chunked = true
+        }
+        if key == "host" && request {
+            if host || value == "" || http_find(value, 0, 32) != len(value) || http_find(value, 0, 9) != len(value) || http_find(value, 0, 44) != len(value) {
+                return "HTTP invalid Host"
+            }
+            host = true
+        }
+        if key == "expect" && request {
+            return "HTTP Expect not supported"
+        }
+        if key == "content-type" {
+            if m.content_type != "" || value == "" {
+                return "HTTP invalid Content-Type"
+            }
+            m.content_type = value
+        }
+        pos = http_copy(headers, pos, line)
+        pos = http_copy(headers, pos, "\r\n")
+        line = http_line(r)
+    }
+    if r.fault != "" {
+        return r.fault
+    }
+    if request && version == "HTTP/1.1" && !host {
+        return "HTTP missing Host"
+    }
+    m.headers = freeze(headers, pos)
+    if !request && m.status == 101 {
+        return "HTTP upgrade not supported"
+    }
+    if !request && (m.status < 200 || m.status == 204) {
+        if chunked || size > 0 {
+            return "HTTP unexpected body framing"
+        }
+        return ""
+    }
+    if !request && m.status == 304 {
+        return ""
+    }
+    if request && size < 0 {
+        size = 0
+    }
+    return http_body(r, m, size, chunked)
+}
+
+fn http_read(fd: int, request: bool) -> Result<http_message, string> {
+    let r = new http_stream(fd, array(byte, 2048), 0, 0, 8192, "")
+    let i = 0
+    while i < 9 {
+        let m = new http_message("", "", 0, "", "", "")
+        let problem = http_parse(r, m, request)
+        if problem != "" {
+            return Err(problem)
+        }
+        if request || m.status >= 200 {
+            return Ok(m)
+        }
+        i = i + 1
+    }
+    return Err("HTTP too many informational responses")
+}
+
+fn http_read_request(fd: int) -> Result<http_message, string> {
+    return http_read(fd, true)
+}
+
+// Only nonnegative lengths, ports and status codes reach the wire formatter.
+fn http_decimal(b: bytes, pos: int, n: int) -> int {
+    let p = pos
+    if n >= 10 {
+        p = http_decimal(b, p, n / 10)
+    }
+    b[p] = byte(48 + n % 10)
+    return p + 1
+}
+
+fn http_type(s: string) -> bool {
+    if len(s) == 0 || len(s) > 256 {
+        return false
+    }
+    let i = 0
+    while i < len(s) {
+        if int(s[i]) < 32 || int(s[i]) > 126 {
+            return false
+        }
+        i = i + 1
+    }
+    return true
+}
+
+fn http_write(fd: int, b: bytes, pos: int, media: string, body: string, omit: bool) -> int {
+    let p = pos
+    if media != "" {
+        p = http_copy(b, p, "Content-Type: ")
+        p = http_copy(b, p, media)
+        p = http_copy(b, p, "\r\n")
+    }
+    if !omit {
+        p = http_copy(b, p, "Content-Length: ")
+        p = http_decimal(b, p, len(body))
+        p = http_copy(b, p, "\r\n")
+    }
+    p = http_copy(b, p, "Connection: close\r\n\r\n")
+    let sent = net_send(fd, freeze(b, p))
+    if sent < 0 {
+        return sent
+    }
+    if len(body) > 0 {
+        sent = net_send(fd, body)
+        if sent < 0 {
+            return sent
+        }
+    }
+    return 0
+}
+
+fn http_reason(status: int) -> string {
+    if status == 200 {
+        return " OK\r\n"
+    }
+    if status == 201 {
+        return " Created\r\n"
+    }
+    if status == 204 {
+        return " No Content\r\n"
+    }
+    if status == 400 {
+        return " Bad Request\r\n"
+    }
+    if status == 404 {
+        return " Not Found\r\n"
+    }
+    if status == 405 {
+        return " Method Not Allowed\r\n"
+    }
+    if status == 500 {
+        return " Internal Server Error\r\n"
+    }
+    return " Status\r\n"
+}
+
+fn http_reply(fd: int, status: int, content_type: string, body: string) -> int {
+    if status < 200 || status > 599 || !http_type(content_type) {
+        return -22
+    }
+    if len(body) > 65536 {
+        return -90
+    }
+    let omit = status == 204 || status == 304
+    if (omit || status == 205) && len(body) > 0 {
+        return -22
+    }
+    let b = array(byte, 512)
+    let p = http_copy(b, 0, "HTTP/1.1 ")
+    p = http_decimal(b, p, status)
+    p = http_copy(b, p, http_reason(status))
+    return http_write(fd, b, p, content_type, body, omit)
+}
+
+fn http_exchange(host: string, port: int, path: string, media: string, body: string) -> Result<http_message, string> {
+    if !http_target(path) {
+        return Err("HTTP invalid target")
+    }
+    if media != "" && !http_type(media) {
+        return Err("HTTP invalid Content-Type")
+    }
+    if len(body) > 65536 {
+        return Err("HTTP body exceeds 65536 bytes")
+    }
+    let fd = net_connect(host, port)
+    if fd < 0 {
+        return Err("HTTP connection failed")
+    }
+    let b = array(byte, 4608)
+    let p = 0
+    if media == "" {
+        p = http_copy(b, 0, "GET ")
+    }
+    else {
+        p = http_copy(b, 0, "POST ")
+    }
+    p = http_copy(b, p, path)
+    p = http_copy(b, p, " HTTP/1.1\r\nHost: ")
+    p = http_copy(b, p, host)
+    p = http_copy(b, p, ":")
+    p = http_decimal(b, p, port)
+    p = http_copy(b, p, "\r\n")
+    if http_write(fd, b, p, media, body, false) != 0 {
+        net_close(fd)
+        return Err("HTTP send failed")
+    }
+    let response = http_read(fd, false)
+    net_close(fd)
+    return response
+}
+
+fn http_get(host: string, port: int, path: string) -> Result<http_message, string> {
+    return http_exchange(host, port, path, "", "")
+}
+
+fn http_post(host: string, port: int, path: string, content_type: string, body: string) -> Result<http_message, string> {
+    if content_type == "" {
+        return Err("HTTP invalid Content-Type")
+    }
+    return http_exchange(host, port, path, content_type, body)
+}

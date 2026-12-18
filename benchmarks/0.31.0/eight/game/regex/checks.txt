@@ -1,0 +1,4 @@
+A and cg|a boundaries checked
+250000 9 trials checked c79f4de8054a37bd3f114db149fdd548d25dbeeebe91bdf26049b08b68dbcafe
+2500000 9 trials checked e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72
+5000000 9 trials checked 97197f5957a12f8a859ba7edff6d97994daa18afacd77db21fa68c6f2e447e38

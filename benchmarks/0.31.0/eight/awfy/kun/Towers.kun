@@ -1,0 +1,37 @@
+// Top disk indices, and the link of each disk. Disk d has size d-1.
+fn push(top: ints, links: ints, disk: int, pile: int) {
+    let old = top[pile]
+    if old > 0 && disk >= old { exit(71) }
+    links[disk] = old
+    top[pile] = disk
+}
+
+fn move(top: ints, links: ints, src: int, dst: int) {
+    let disk = top[src]
+    if disk == 0 { exit(72) }
+    top[src] = links[disk]
+    links[disk] = 0
+    push(top, links, disk, dst)
+}
+
+fn transfer(top: ints, links: ints, n: int, src: int, dst: int) -> int {
+    if n == 1 {
+        move(top, links, src, dst)
+        return 1
+    }
+    let other = 3 - src - dst
+    let left = transfer(top, links, n-1, src, other)
+    move(top, links, src, dst)
+    return left + 1 + transfer(top, links, n-1, other, dst)
+}
+
+fn bench(size: int) -> int {
+    let top = array(int, 3)
+    let links = array(int, 15)
+    let disk = 14
+    while disk > 0 {
+        push(top, links, disk, 0)
+        disk = disk - 1
+    }
+    return transfer(top, links, 13, 0, 1)
+}

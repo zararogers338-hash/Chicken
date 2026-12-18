@@ -1,0 +1,78 @@
+// Dense matrices streamed in complete 250 by 250 panels.
+// Each output is computed, consumed in a checksum and released.
+fn q(a: int, b: int) -> int { return a/b }
+fn fill(a: floats, r: int, c: int, n: int, tile: int) {
+    let tmp = 1.0 / float(n) / float(n)
+    let i = 0
+    let j = 0
+    while i < tile {
+        j = 0
+        while j < tile {
+            a[i*tile+j] = tmp * float((r+i)-(c+j)) * float((r+i)+(c+j))
+            j = j+1
+        }
+        i = i+1
+    }
+}
+fn multiply(n: int, a: floats, b: floats, c: floats) {
+    let i = 0
+    let k = 0
+    let j = 0
+    while i < n {
+        k = 0
+        while k < n {
+            j = 0
+            while j < n {
+                c[i*n+j] = c[i*n+j] + a[i*n+k]*b[k*n+j]
+                j = j+1
+            }
+            k = k+1
+        }
+        i = i+1
+    }
+}
+
+fn main() {
+    let top = int(read())
+    let n = top*256 + int(read())
+    let tile = 250
+    let a = array(float,tile*tile)
+    let b = array(float,tile*tile)
+    let c = array(float,tile*tile)
+    let i = 0
+    let j = 0
+    let k = 0
+    let p = 0
+    let mid = q(n,2)
+    let value = 0.0
+    let total = 0.0
+    while i < n {
+        j = 0
+        while j < n {
+            p = 0
+            while p < tile*tile {
+                c[p] = 0.0
+                p = p+1
+            }
+            k = 0
+            while k < n {
+                fill(a,i,k,n,tile)
+                fill(b,k,j,n,tile)
+                multiply(tile,a,b,c)
+                k = k+tile
+            }
+            if i <= mid && mid < i+tile && j <= mid && mid < j+tile {
+                value = c[(mid-i)*tile+mid-j]
+            }
+            p = 0
+            while p < tile*tile {
+                total = total + c[p]
+                p = p+1
+            }
+            j = j+tile
+        }
+        i = i+tile
+    }
+    println(value)
+    println(total)
+}

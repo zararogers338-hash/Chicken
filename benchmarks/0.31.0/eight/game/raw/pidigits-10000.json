@@ -1,0 +1,113 @@
+{
+  "row": {
+    "name": "pidigits",
+    "scale": "10000",
+    "kind": "full",
+    "verified": true,
+    "note": "逐位流式大数算法，输出裸数字并逐位核对。",
+    "rounds": 3,
+    "kun_ms": 1932.755887,
+    "kun_kib": 1944,
+    "v8_ms": 2471.031297,
+    "v8_kib": 56324,
+    "c_ms": 1285.639068,
+    "c_kib": 1888
+  },
+  "cpu": 4,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 1966141975,
+        "peak_kib": 1944,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      },
+      {
+        "elapsed_ns": 1932755887,
+        "peak_kib": 1944,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      },
+      {
+        "elapsed_ns": 1917249807,
+        "peak_kib": 1944,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 2471031297,
+        "peak_kib": 56324,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      },
+      {
+        "elapsed_ns": 2522443280,
+        "peak_kib": 56740,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      },
+      {
+        "elapsed_ns": 2369892304,
+        "peak_kib": 56300,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 1287068090,
+        "peak_kib": 1888,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      },
+      {
+        "elapsed_ns": 1273777620,
+        "peak_kib": 1888,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      },
+      {
+        "elapsed_ns": 1285639068,
+        "peak_kib": 1888,
+        "length": 10000,
+        "sha256": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+        "head": "3141592653589793238462643383279502884197169399375105820974944592307816406286208998628034825342117067982148086513282306647093844609550582231725359408128481117450284102701938521105559644622948"
+      }
+    ]
+  },
+  "params": {
+    "N": 10000
+  },
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=16532 out=628 transport=start\nKun opt: 6093 -> 4505 instructions | folded=1 identity=0 branches=0 dead_blocks=198 jumps=2 direct_loads=5 duplicate_resets=15 inlined=0 scalar_slots=0 clean_resets=79 forwarded=0 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=22534 out=2141 transport=reuse\nKun native: CHN3 4506 records, 122042 bytes; groups=1085 register_ops=3295 typed=100 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=115 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=3295 exact_pairs=0 stream_loops=4 divrem_pairs=4 reciprocal_sites=4 linked_helpers=0 equiv_loops=4 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=3 ir_loops=26 ir_plans=4 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=4 memory_accesses=17 forwarded_loads=0 read_only_loops=2 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=5 adaptive=1 small_json_sites=0 barrier_sites=116 fast_barrier_sites=116 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=4 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=1 regex_copies=0 packed_buffers=0 kept_reciprocal=1 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=7 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/pi/tmpmwsdp5nw/pidigits-10000\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "pidigits-10000.c": "824ce43cfc8d18c8c1a766cbd12bd687a3942617c843e3529de71dcc0552dff9",
+    "pidigits-10000.kun": "0238b508f8a1b2b01a6014eb7cbb9575496f5c7d570fb16b75f52ee32af6d6c2",
+    "pidigits-10000.cjs": "9f1e32f64054da418192e6e25a1cf23f0e48628dd424ccde1e8b4190b7a4b2ff"
+  },
+  "native": {
+    "kun": "b1e6178b155304ac1156fe67ab2a8a9e68a3d3bfa4e9956a8363c4610b5ad09f",
+    "c": "bd0e42a33eaed032fe2a96d23888a2ed840d142a97f4123a8e6ea37fb8448fdc"
+  }
+}

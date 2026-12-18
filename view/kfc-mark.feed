@@ -1,0 +1,399 @@
+# KFC 2.0 HCL heap marker. gc_heap_collect () -> (); no Aviary calls.
+# Cells 65..78 are private scratch, gc_valid and gc_sweep live in the allocator.
+# During marking, [p-1] links the pending list. Keep links nonzero when popped
+# to break cycles. gc_sweep clears these marks after the last block is visited.
+LABEL gc_heap_collect
+LIT 1
+STORE 65
+
+# Clear only slots touched by the previous pass. The dense index is one based.
+# @kfc CH_MARKS
+LIT 54000
+GET
+STORE 77
+LABEL gc_clear_roots
+LOAD 77
+JZ gc_roots_begin
+LOAD 77
+# @kfc CH_ROOT_INDEX
+LIT 64000
+ADD
+GET
+# @kfc CH_MARKS
+LIT 54000
+ADD
+LIT 0
+PUT
+LOAD 77
+LIT 1
+SUB
+STORE 77
+JMP gc_clear_roots
+LABEL gc_roots_begin
+# @kfc CH_MARKS
+LIT 54000
+LIT 0
+PUT
+
+# Active HCL frames. +65 describes heap references in slots 1..63.
+# Stop before the sentinel; previous frame pointers must strictly decrease.
+LOAD 0
+STORE 71
+LABEL gc_scan_frame
+LOAD 71
+# @kfc FIRST_FRAME
+LIT 100128
+LT
+JZ gc_frame_upper
+JMP gc_shadow_begin
+LABEL gc_frame_upper
+LOAD 71
+# @kfc MARK_LIMIT
+LIT 524222
+LT
+JZ gc_shadow_begin
+LOAD 71
+# @kfc LOCAL_MASK
+LIT 65
+ADD
+GET
+STORE 69
+LOAD 71
+LIT 1
+ADD
+STORE 67
+LABEL gc_frame_loop
+LOAD 69
+JZ gc_parent
+LOAD 69
+LIT 2
+MOD
+JZ gc_frame_shift
+LOAD 67
+GET
+CALL gc_mark_block
+LABEL gc_frame_shift
+LOAD 69
+LIT 2
+DIV
+STORE 69
+LOAD 67
+LIT 1
+ADD
+STORE 67
+JMP gc_frame_loop
+LABEL gc_parent
+LOAD 71
+GET
+DUP
+LOAD 71
+LT
+JZ gc_parent_stop
+STORE 71
+JMP gc_scan_frame
+LABEL gc_parent_stop
+DROP
+
+# All live expression temporaries, including those in suspended callers.
+# A tagged handle is 2^48 + generation*2048 + slot. Leave depth unchanged.
+LABEL gc_shadow_begin
+# @kfc ROOTS
+LOAD 32
+STORE 72
+LOAD 72
+JZ gc_work
+LOAD 72
+# @kfc ROOT_OVERFLOW
+LIT 34001
+LT
+JZ gc_bad_depth
+LIT 65536
+LIT 65536
+MUL
+LIT 65536
+MUL
+STORE 73
+LABEL gc_shadow_loop
+LOAD 72
+LIT 1
+SUB
+DUP
+STORE 72
+# @kfc ROOT_BASE
+LIT 66000
+ADD
+GET
+DUP
+LOAD 73
+LT
+JZ gc_shadow_ch
+CALL gc_mark_block
+JMP gc_shadow_next
+LABEL gc_shadow_ch
+LOAD 73
+SUB
+CALL gc_mark_ch
+LABEL gc_shadow_next
+LOAD 72
+JZ gc_work
+JMP gc_shadow_loop
+LABEL gc_bad_depth
+HALT 70
+
+# Pop a block and use its recorded length, never spare capacity.
+LABEL gc_work
+LOAD 65
+LIT 1
+EQ
+JZ gc_pop
+CALL gc_sweep
+LIT 0
+# @kfc SINCE_GC
+STORE 29
+LOAD 34
+LIT 1
+ADD
+STORE 34
+RET
+LABEL gc_pop
+LOAD 65
+STORE 66
+LOAD 66
+LIT 1
+SUB
+GET
+STORE 65
+LOAD 66
+LIT 4
+SUB
+GET
+STORE 78
+LOAD 78
+LIT 1
+EQ
+JZ gc_classify
+JMP gc_work
+LABEL gc_classify
+LOAD 66
+LIT 1
+ADD
+DUP
+STORE 67
+LOAD 66
+GET
+ADD
+STORE 68
+LOAD 78
+LIT 3
+EQ
+JZ gc_array
+LOAD 66
+LIT 3
+SUB
+GET
+STORE 69
+LOAD 66
+LIT 2
+SUB
+GET
+STORE 70
+
+# Struct payload (+1 = first field). Never treat an unmarked scalar as a root.
+LABEL gc_fields
+LOAD 67
+LOAD 68
+LT
+JZ gc_work
+LOAD 69
+JZ gc_no_heap_fields
+LOAD 69
+LIT 2
+MOD
+JZ gc_field_shift
+LOAD 67
+GET
+CALL gc_mark_block
+LABEL gc_field_shift
+LOAD 69
+LIT 2
+DIV
+STORE 69
+JMP gc_field_ch
+LABEL gc_no_heap_fields
+LOAD 70
+JZ gc_work
+LABEL gc_field_ch
+LOAD 70
+LIT 2
+MOD
+JZ gc_field_next
+LOAD 67
+GET
+CALL gc_mark_ch
+LABEL gc_field_next
+LOAD 70
+LIT 2
+DIV
+STORE 70
+LOAD 67
+LIT 1
+ADD
+STORE 67
+JMP gc_fields
+
+# Kind 4 holds handles. Kind 2 holds heap references.
+LABEL gc_array
+LOAD 78
+LIT 4
+EQ
+JZ gc_heap_kind
+LABEL gc_ch_array
+LOAD 67
+LOAD 68
+LT
+JZ gc_work
+LOAD 67
+GET
+CALL gc_mark_ch
+LOAD 67
+LIT 1
+ADD
+STORE 67
+JMP gc_ch_array
+LABEL gc_heap_kind
+LOAD 78
+LIT 2
+EQ
+JZ gc_legacy_kind
+JMP gc_heap_array
+LABEL gc_legacy_kind
+LOAD 78
+LIT 5
+EQ
+JZ gc_work
+# Untyped arrays have no field metadata. A number that is both a live heap
+# address and a generation-valid handle intentionally preserves both. Skip
+# common small scalars: generation 1 in slot 1 starts at 2049.
+LABEL gc_legacy_array
+LOAD 67
+LOAD 68
+LT
+JZ gc_work
+LOAD 67
+GET
+DUP
+LIT 2049
+LT
+JZ gc_legacy_ref
+DROP
+JMP gc_legacy_next
+LABEL gc_legacy_ref
+DUP
+CALL gc_mark_block
+CALL gc_mark_ch
+LABEL gc_legacy_next
+LOAD 67
+LIT 1
+ADD
+STORE 67
+JMP gc_legacy_array
+LABEL gc_heap_array
+LOAD 67
+LOAD 68
+LT
+JZ gc_work
+LOAD 67
+GET
+CALL gc_mark_block
+LOAD 67
+LIT 1
+ADD
+STORE 67
+JMP gc_heap_array
+
+# gc_mark_block (candidate) -> (). Small scalars, null and the immortal
+# empty value are common. Consult the allocator before any pointer access.
+LABEL gc_mark_block
+DUP
+# @kfc FIRST_BLOCK
+LIT 524289
+LT
+JZ gc_check_block
+DROP
+RET
+LABEL gc_check_block
+DUP
+STORE 74
+CALL gc_valid
+JZ gc_mark_done
+LOAD 74
+LIT 1
+SUB
+DUP
+GET
+JZ gc_push
+DROP
+RET
+LABEL gc_push
+LOAD 65
+PUT
+LOAD 74
+STORE 65
+LABEL gc_mark_done
+RET
+
+# gc_mark_ch (handle) -> (). Check the same role and generation tables as
+# av_resolve, without importing Aviary into standalone heap-only programs.
+# Validate before insertion so an expired alias cannot hide the active one.
+LABEL gc_mark_ch
+DUP
+STORE 75
+LIT 2048
+MOD
+DUP
+STORE 76
+JZ gc_mark_done
+LOAD 76
+LIT 1025
+LT
+JZ gc_mark_done
+LOAD 76
+LIT 1024
+ADD
+GET
+JZ gc_mark_done
+LOAD 75
+LIT 2048
+DIV
+LOAD 76
+LIT 2112
+ADD
+GET
+EQ
+JZ gc_mark_done
+LOAD 76
+# @kfc CH_MARKS
+LIT 54000
+ADD
+DUP
+GET
+JZ gc_add_ch
+DROP
+RET
+LABEL gc_add_ch
+LOAD 75
+PUT
+# @kfc CH_MARKS
+LIT 54000
+GET
+LIT 1
+ADD
+DUP
+# @kfc CH_ROOT_INDEX
+LIT 64000
+ADD
+LOAD 76
+PUT
+# @kfc CH_MARKS
+STORE 54000
+RET

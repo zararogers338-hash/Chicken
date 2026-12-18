@@ -1,0 +1,98 @@
+// Portable CHV1 definitions. Shift and rotation counts are reduced modulo 64.
+fn bits_band(a: uint, b: uint) -> uint {
+    let x=a
+    let y=b
+    let z=0u
+    let m=1u
+    while m!=0u {
+        z=z+((x%2u)*(y%2u))*m
+        x=x/2u
+        y=y/2u
+        m=m*2u
+    }
+    return z
+}
+fn bits_bor(a: uint, b: uint) -> uint {
+    let x=a
+    let y=b
+    let z=0u
+    let m=1u
+    while m!=0u {
+        z=z+((x%2u+y%2u+1u)/2u)*m
+        x=x/2u
+        y=y/2u
+        m=m*2u
+    }
+    return z
+}
+fn bits_bxor(a: uint, b: uint) -> uint {
+    let x=a
+    let y=b
+    let z=0u
+    let m=1u
+    while m!=0u {
+        z=z+((x+y)%2u)*m
+        x=x/2u
+        y=y/2u
+        m=m*2u
+    }
+    return z
+}
+fn bits_bnot(a: uint) -> uint {
+    return 18446744073709551615u-a
+}
+fn bits_shl(a: uint, count: uint) -> uint {
+    let x=a
+    let i=count%64u
+    while i!=0u {
+        x=x*2u
+        i=i-1u
+    }
+    return x
+}
+fn bits_shr(a: uint, count: uint) -> uint {
+    let x=a
+    let i=count%64u
+    while i!=0u {
+        x=x/2u
+        i=i-1u
+    }
+    return x
+}
+fn bits_rol(a: uint, count: uint) -> uint {
+    let x=a
+    let i=count%64u
+    while i!=0u {
+        x=x*2u+x/9223372036854775808u
+        i=i-1u
+    }
+    return x
+}
+fn bits_ror(a: uint, count: uint) -> uint {
+    let x=a
+    let i=count%64u
+    while i!=0u {
+        x=x/2u+(x%2u)*9223372036854775808u
+        i=i-1u
+    }
+    return x
+}
+fn bits_popcount(a: uint) -> uint {
+    let x=a
+    let k=0u
+    while x!=0u { k=k+x%2u; x=x/2u; }
+    return k
+}
+fn bits_clz(a: uint) -> uint {
+    let x=a
+    let k=64u
+    while x!=0u { k=k-1u; x=x/2u; }
+    return k
+}
+fn bits_ctz(a: uint) -> uint {
+    if a==0u {return 64u}
+    let x=a
+    let k=0u
+    while x%2u==0u {k=k+1u; x=x/2u;}
+    return k
+}

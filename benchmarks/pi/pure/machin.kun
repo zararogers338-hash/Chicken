@@ -1,0 +1,80 @@
+// Pure Kun fixed-point Machin series. One whole limb and 1,253
+// fractional limbs in base 10^8. Keep the final three limbs as guards.
+fn arctan(acc: ints, q: int, multiplier: int, initial_sign: int) {
+    let base = 100000000
+    let p = array(int, 1254)
+    p[0] = multiplier
+    let rem0 = 0
+    let i = 0
+    while i < 1254 {
+        let t = rem0 * base + p[i]
+        p[i] = t / q
+        rem0 = t - p[i] * q
+        i = i + 1
+    }
+
+    let squared = q * q
+    let d = 1
+    let sign = initial_sign
+    let start = 0
+    while start < 1254 {
+        while start < 1254 && p[start] == 0 {
+            start = start + 1
+        }
+        if start == 1254 { return }
+        let r1 = 0
+        let r2 = 0
+        let j = start
+        while j < 1254 {
+            let v = p[j]
+            let a = r1 * base + v
+            let b = r2 * base + v
+            let u = a / d
+            let w = b / squared
+            r1 = a - u * d
+            r2 = b - w * squared
+            acc[j] = acc[j] + sign * u
+            p[j] = w
+            j = j + 1
+        }
+        d = d + 2
+        sign = 0 - sign
+    }
+}
+
+fn main() {
+    let acc = array(int, 1254)
+    arctan(acc, 5, 16, 1)
+    arctan(acc, 239, 4, -1)
+
+    let base = 100000000
+    let j = 1253
+    while j > 0 {
+        let carry = acc[j] / base
+        let rem = acc[j] - carry * base
+        if rem < 0 {
+            rem = rem + base
+            carry = carry - 1
+        }
+        acc[j] = rem
+        acc[j - 1] = acc[j - 1] + carry
+        j = j - 1
+    }
+
+    // Emit exactly 10,000 fractional digits with leading zeroes per limb.
+    let out = array(byte, 10002)
+    out[0] = byte(48 + acc[0])
+    out[1] = byte(46)
+    j = 1
+    while j <= 1250 {
+        let x = acc[j]
+        let k = 0
+        while k < 8 {
+            out[1 + 8 * j - k] = byte(48 + x % 10)
+            x = x / 10
+            k = k + 1
+        }
+        j = j + 1
+    }
+    print(freeze(out, 10002))
+}

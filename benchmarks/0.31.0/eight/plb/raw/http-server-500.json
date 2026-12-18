@@ -1,0 +1,101 @@
+[
+  {
+    "lang": "kun",
+    "round": 1,
+    "ms": 104.989745,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "v8",
+    "round": 1,
+    "ms": 387.250853,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "c",
+    "round": 1,
+    "ms": 42.899684,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "v8",
+    "round": 2,
+    "ms": 363.378959,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "c",
+    "round": 2,
+    "ms": 42.27306,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "kun",
+    "round": 2,
+    "ms": 91.116715,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "c",
+    "round": 3,
+    "ms": 41.010771999999996,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "kun",
+    "round": 3,
+    "ms": 121.981403,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  },
+  {
+    "lang": "v8",
+    "round": 3,
+    "ms": 369.023333,
+    "returncode": 0,
+    "bytes": 7,
+    "sha256": "38113fcc0830e58dd7e41c51462d5a99a6b23d15e68318699722c944a624b582",
+    "first": "125250\n",
+    "last": "125250\n",
+    "stderr": ""
+  }
+]

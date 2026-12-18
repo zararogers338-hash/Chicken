@@ -1,0 +1,72 @@
+import std.json
+
+fn memory() {
+    print(blocks()); print(" ")
+    print(cells()); print(" ")
+    print(arena()); print(" ")
+    print(peak()); print(" ")
+    print(swept()); print(" ")
+    print(cycles()); print(" ")
+    println(autos())
+}
+
+fn verify(d: json_doc, value: int) {
+    let rows = json.get(d, 0, "rows")
+    if json.kind(d, rows) != "array" { exit(11) }
+    if json.at(d, rows, -1) != -1 || json.at(d, rows, 2) != -1 { exit(12) }
+    if json.size(d, rows) != 2 { exit(13) }
+    let row = json.at(d, rows, 1)
+    if json.kind(d, row) != "object" || json.size(d, row) != 3 { exit(14) }
+    if json.key(d, row, 1) != "id" || json.key(d, row, 2) != "鸟名" { exit(15) }
+    if json.key(d, row, 99) != "" { exit(16) }
+    let id = json.at(d, row, 1)
+    match json.int(d, id) {
+        Ok(n) => { if n != value { exit(17) } }
+        Err(_) => exit(18)
+    }
+    match json.text(d, json.get(d, row, "鸟名")) {
+        Ok(name) => { if name != "雪鸮🐔\0" { exit(19) } }
+        Err(_) => exit(20)
+    }
+    if json.kind(d, -1) != "" || json.size(d, id) != -1 { exit(21) }
+}
+
+fn stress(keep: json_doc, n: int, pace: int) {
+    gcstep(pace)
+    let texts = array(string, 3)
+    texts[0] = "{\"rows\":[false,{\"nest\":[[42]],\"id\":0,\"鸟名\":\"雪鸮🐔\\u0000\"}]}"
+    texts[1] = "{\"rows\":[null,{\"nest\":{\"z\":[false,null,{\"q\":\"hi\"}]},\"id\":1,\"\\u9e1f名\":\"雪鸮\\ud83d\\udc14\\u0000\"}]}"
+    texts[2] = "{\"rows\":[{}, {\"nest\":2,\"id\":2,\"鸟名\":\"雪鸮🐔\\u0000\"}],\"end\":{}}"
+    let i = 0
+    while i < n {
+        match json.parse(texts[i % 3]) {
+            Ok(d) => {
+                verify(d, i % 3)
+                if i % 43 == 0 {
+                    memory()
+                    kfc()
+                    verify(keep, 3)
+                }
+            }
+            Err(why) => { println(why); exit(22) }
+        }
+        i = i + 1
+    }
+    memory()
+}
+
+fn main() {
+    match json.parse("{\"rows\":[1,{\"nest\":null,\"id\":3,\"鸟名\":\"雪鸮🐔\\u0000\"}]}") {
+        Ok(kept) => {
+            stress(kept, 1200, 0)
+            stress(kept, 80, 53)
+            stress(kept, 5, 1)
+            gcstep(0)
+            kfc()
+            verify(kept, 3)
+            memory()
+        }
+        Err(_) => exit(23)
+    }
+    println("OK")
+}

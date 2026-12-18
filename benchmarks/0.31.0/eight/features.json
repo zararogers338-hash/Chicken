@@ -1,0 +1,359 @@
+{
+  "JIT shared locals": {
+    "input": "jit2918.kun",
+    "scale": 0,
+    "feature": "KUN_B29_TIER",
+    "std_sha256": "2a842e62c8b164df71b704fc74d3a905176872e0f7b9b943649f5b60d2140cd7",
+    "cpu": 20,
+    "build": {
+      "V30": "Kun SROA: records=0 fields=0 reads=0\nKun opt: 4755 -> 3068 instructions | folded=4 identity=0 branches=2 dead_blocks=191 jumps=4 direct_loads=5 duplicate_resets=15 inlined=0 scalar_slots=0 clean_resets=29 forwarded=4 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3069 records, 77363 bytes; groups=808 register_ops=2309 typed=21 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=64 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2309 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=5 adaptive=1 small_json_sites=0 barrier_sites=79 fast_barrier_sites=79 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=1 elided_backups=0 tiny_bump_sites=0 print_groups=1 print_fragments=2 ic_sites=1 jit_candidates=3 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=2 jit_direct=1 dispatch_sites=1 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=1 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=243 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=2 compact_literals=0 kfc3_sites=6 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.30.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpk4gk77op/V30\n",
+      "off": "Kun SROA: records=0 fields=0 reads=0\nKun opt: 4755 -> 3068 instructions | folded=4 identity=0 branches=2 dead_blocks=191 jumps=4 direct_loads=5 duplicate_resets=15 inlined=0 scalar_slots=0 clean_resets=29 forwarded=4 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3069 records, 75187 bytes; groups=808 register_ops=2309 typed=21 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=64 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2309 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=5 adaptive=1 small_json_sites=0 barrier_sites=79 fast_barrier_sites=79 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=1 elided_backups=0 tiny_bump_sites=0 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=1 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=243 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=2 compact_literals=0 kfc3_sites=6 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpk4gk77op/off\n",
+      "V31": "Kun SROA: records=0 fields=0 reads=0\nKun opt: 4755 -> 3068 instructions | folded=4 identity=0 branches=2 dead_blocks=191 jumps=4 direct_loads=5 duplicate_resets=15 inlined=0 scalar_slots=0 clean_resets=29 forwarded=4 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3069 records, 77363 bytes; groups=808 register_ops=2309 typed=21 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=64 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2309 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=5 adaptive=1 small_json_sites=0 barrier_sites=79 fast_barrier_sites=79 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=1 elided_backups=0 tiny_bump_sites=0 print_groups=1 print_fragments=2 ic_sites=1 jit_candidates=3 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=2 jit_direct=1 dispatch_sites=1 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=1 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=243 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=2 compact_literals=0 kfc3_sites=6 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpk4gk77op/V31\n"
+    },
+    "ns": {
+      "V30": [
+        74463654,
+        70880197,
+        70716550,
+        65323648,
+        75159939,
+        72920039
+      ],
+      "off": [
+        104518850,
+        117453327,
+        109285374,
+        114981355,
+        111683022,
+        122778002
+      ],
+      "V31": [
+        72594741,
+        70341021,
+        66907298,
+        78684970,
+        69930768,
+        67668374
+      ]
+    },
+    "median_ms": {
+      "V30": 71.900118,
+      "off": 113.3321885,
+      "V31": 70.1358945
+    },
+    "order": [
+      "V30 off V31",
+      "V31 V30 off",
+      "off V31 V30",
+      "off V30 V31",
+      "V31 off V30",
+      "V30 V31 off"
+    ]
+  },
+  "interfaces": {
+    "input": "dispatch2916.kun",
+    "scale": 0,
+    "feature": "KUN_B29_TIER",
+    "std_sha256": "4aeb19ba1d1bddda7174c9e9058327f8b49110afd0bfcd3526c7a61cfbc9404e",
+    "cpu": 20,
+    "build": {
+      "V30": "Kun SROA: records=0 fields=0 reads=0\nKun opt: 4997 -> 3289 instructions | folded=5 identity=0 branches=3 dead_blocks=201 jumps=5 direct_loads=5 duplicate_resets=23 inlined=0 scalar_slots=0 clean_resets=31 forwarded=0 cfg_inline=4 access_inline=4 light_frames=0 tail_edges=0\nKun native: CHN3 3290 records, 90164 bytes; groups=828 register_ops=2501 typed=13 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=108 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2501 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=8 adaptive=1 small_json_sites=0 barrier_sites=96 fast_barrier_sites=96 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=0 print_groups=1 print_fragments=2 ic_sites=3 jit_candidates=4 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=2 dispatch_arms=4 dispatch_tables=1 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=1 record_read_sites=0 record_batch_max=2 list_alloc_sites=0 record_alloc_sites=4 compact_literals=0 kfc3_sites=9 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.30.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmp8l0dy32c/V30\n",
+      "off": "Kun SROA: records=0 fields=0 reads=0\nKun opt: 4997 -> 3289 instructions | folded=5 identity=0 branches=3 dead_blocks=201 jumps=5 direct_loads=5 duplicate_resets=23 inlined=0 scalar_slots=0 clean_resets=31 forwarded=0 cfg_inline=4 access_inline=4 light_frames=0 tail_edges=0\nKun native: CHN3 3290 records, 86111 bytes; groups=828 register_ops=2501 typed=13 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=108 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2501 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=8 adaptive=1 small_json_sites=0 barrier_sites=96 fast_barrier_sites=96 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=0 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=2 dispatch_arms=4 dispatch_tables=1 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=1 record_read_sites=0 record_batch_max=2 list_alloc_sites=0 record_alloc_sites=4 compact_literals=0 kfc3_sites=9 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmp8l0dy32c/off\n",
+      "V31": "Kun SROA: records=0 fields=0 reads=0\nKun opt: 4997 -> 3289 instructions | folded=5 identity=0 branches=3 dead_blocks=201 jumps=5 direct_loads=5 duplicate_resets=23 inlined=0 scalar_slots=0 clean_resets=31 forwarded=0 cfg_inline=4 access_inline=4 light_frames=0 tail_edges=0\nKun native: CHN3 3290 records, 90164 bytes; groups=828 register_ops=2501 typed=13 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=108 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2501 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=8 adaptive=1 small_json_sites=0 barrier_sites=96 fast_barrier_sites=96 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=0 print_groups=1 print_fragments=2 ic_sites=3 jit_candidates=4 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=2 dispatch_arms=4 dispatch_tables=1 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=1 record_read_sites=0 record_batch_max=2 list_alloc_sites=0 record_alloc_sites=4 compact_literals=0 kfc3_sites=9 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmp8l0dy32c/V31\n"
+    },
+    "ns": {
+      "V30": [
+        31810317,
+        33360271,
+        29648471,
+        23028747,
+        30928794,
+        32314714
+      ],
+      "off": [
+        39518048,
+        32649352,
+        39629113,
+        38362618,
+        31529908,
+        30552344
+      ],
+      "V31": [
+        25049067,
+        30669594,
+        28484710,
+        30577309,
+        32503083,
+        28831165
+      ]
+    },
+    "median_ms": {
+      "V30": 31.3695555,
+      "off": 35.505985,
+      "V31": 29.704237
+    },
+    "order": [
+      "V30 off V31",
+      "V31 V30 off",
+      "off V31 V30",
+      "off V30 V31",
+      "V31 off V30",
+      "V30 V31 off"
+    ]
+  },
+  "array calls": {
+    "input": "Permute.kun",
+    "scale": 60,
+    "feature": "KUN_HOT_ARRAYS",
+    "std_sha256": "7500d03be161ac9ec181773b720bd25b9a9f063a7211843d5906a396f5af07cd",
+    "cpu": 20,
+    "build": {
+      "V30": "Kun opt: 4742 -> 3251 instructions | folded=4 identity=0 branches=2 dead_blocks=222 jumps=4 direct_loads=5 duplicate_resets=12 inlined=0 scalar_slots=0 clean_resets=32 forwarded=2 cfg_inline=2 access_inline=2 light_frames=0 tail_edges=0\nKun native: CHN3 3252 records, 87512 bytes; groups=888 register_ops=2293 typed=20 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=70 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2293 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=23 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=2 adaptive=1 small_json_sites=0 barrier_sites=80 fast_barrier_sites=80 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=2 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=3 hot_array_functions=1 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=3 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.30.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpmhd3yrdo/V30\n",
+      "off": "Kun opt: 4742 -> 3251 instructions | folded=4 identity=0 branches=2 dead_blocks=222 jumps=4 direct_loads=5 duplicate_resets=12 inlined=0 scalar_slots=0 clean_resets=32 forwarded=2 cfg_inline=2 access_inline=2 light_frames=0 tail_edges=0\nKun native: CHN3 3252 records, 85767 bytes; groups=888 register_ops=2293 typed=20 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=70 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2293 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=23 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=2 adaptive=1 small_json_sites=0 barrier_sites=80 fast_barrier_sites=80 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=2 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=3 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpmhd3yrdo/off\n",
+      "V31": "Kun opt: 4742 -> 3251 instructions | folded=4 identity=0 branches=2 dead_blocks=222 jumps=4 direct_loads=5 duplicate_resets=12 inlined=0 scalar_slots=0 clean_resets=32 forwarded=2 cfg_inline=2 access_inline=2 light_frames=0 tail_edges=0\nKun native: CHN3 3252 records, 87512 bytes; groups=888 register_ops=2293 typed=20 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=70 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2293 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=23 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=2 adaptive=1 small_json_sites=0 barrier_sites=80 fast_barrier_sites=80 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=2 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=3 hot_array_functions=1 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=3 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpmhd3yrdo/V31\n"
+    },
+    "ns": {
+      "V30": [
+        4816403,
+        4081832,
+        4179156,
+        4000868,
+        3804267,
+        4107118
+      ],
+      "off": [
+        41121670,
+        37790614,
+        35197409,
+        31003206,
+        35150184,
+        47373823
+      ],
+      "V31": [
+        3375338,
+        3086647,
+        2666652,
+        4162229,
+        3558044,
+        3606632
+      ]
+    },
+    "median_ms": {
+      "V30": 4.094475,
+      "off": 36.4940115,
+      "V31": 3.466691
+    },
+    "order": [
+      "V30 off V31",
+      "V31 V30 off",
+      "off V31 V30",
+      "off V30 V31",
+      "V31 off V30",
+      "V30 V31 off"
+    ]
+  },
+  "linked lists": {
+    "input": "List.kun",
+    "scale": 80,
+    "feature": "KUN_HOT_ARRAYS",
+    "std_sha256": "80a99ac8d8c70014a1ffce7d0454d1d9b6163a77561746d6f6afc0193669c523",
+    "cpu": 20,
+    "build": {
+      "V30": "Kun opt: 4869 -> 3101 instructions | folded=3 identity=0 branches=1 dead_blocks=228 jumps=3 direct_loads=5 duplicate_resets=14 inlined=0 scalar_slots=0 clean_resets=46 forwarded=1 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3102 records, 82762 bytes; groups=869 register_ops=2231 typed=13 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=58 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2231 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=22 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=1 adaptive=1 small_json_sites=0 barrier_sites=77 fast_barrier_sites=77 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=1 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=12 hot_array_functions=4 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=8 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=2 nest_defs=8 range_hoists=0 checked_indices=2 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=970 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=2 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.30.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpa7bc56c6/V30\n",
+      "off": "Kun opt: 4869 -> 3101 instructions | folded=3 identity=0 branches=1 dead_blocks=228 jumps=3 direct_loads=5 duplicate_resets=14 inlined=0 scalar_slots=0 clean_resets=46 forwarded=1 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3102 records, 78666 bytes; groups=869 register_ops=2231 typed=13 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=58 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2231 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=22 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=1 adaptive=1 small_json_sites=0 barrier_sites=77 fast_barrier_sites=77 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=1 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=2 nest_defs=8 range_hoists=0 checked_indices=2 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=970 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=2 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpa7bc56c6/off\n",
+      "V31": "Kun opt: 4869 -> 3101 instructions | folded=3 identity=0 branches=1 dead_blocks=228 jumps=3 direct_loads=5 duplicate_resets=14 inlined=0 scalar_slots=0 clean_resets=46 forwarded=1 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3102 records, 82762 bytes; groups=869 register_ops=2231 typed=13 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=58 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2231 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=22 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=1 adaptive=1 small_json_sites=0 barrier_sites=77 fast_barrier_sites=77 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=1 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=12 hot_array_functions=4 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=8 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=2 nest_defs=8 range_hoists=0 checked_indices=2 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=970 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=2 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpa7bc56c6/V31\n"
+    },
+    "ns": {
+      "V30": [
+        3946722,
+        5168774,
+        4038159,
+        3076063,
+        3722835,
+        3782590
+      ],
+      "off": [
+        14208189,
+        10023704,
+        14129442,
+        12000725,
+        12051191,
+        10757490
+      ],
+      "V31": [
+        4336742,
+        4224386,
+        3260982,
+        4044803,
+        3208391,
+        3390821
+      ]
+    },
+    "median_ms": {
+      "V30": 3.864656,
+      "off": 12.025958,
+      "V31": 3.717812
+    },
+    "order": [
+      "V30 off V31",
+      "V31 V30 off",
+      "off V31 V30",
+      "off V30 V31",
+      "V31 off V30",
+      "V30 V31 off"
+    ]
+  },
+  "trees": {
+    "input": "binarytrees.kun",
+    "scale": 15,
+    "feature": "KUN_SCOPED_RECORDS",
+    "std_sha256": "afe24a41f2cac20693b1a04e12b3916f3bf98eeae1f887f2e2b3e2eb37e1ab0f",
+    "cpu": 20,
+    "build": {
+      "V30": "Kun SROA: records=1 fields=2 reads=2 aliases=0 composed=0 dead=0 mutable_records=0 managed_records=0 extra_slots=0 extra_aliases=0 extra_reads=0 field_stores=0 removed_records=1\nKun opt: 6645 -> 4357 instructions | folded=11 identity=0 branches=5 dead_blocks=274 jumps=7 direct_loads=5 duplicate_resets=49 inlined=0 scalar_slots=0 clean_resets=138 forwarded=2 cfg_inline=3 access_inline=3 light_frames=0 tail_edges=0\nKun native: CHN3 4358 records, 305966 bytes; groups=1099 register_ops=3138 typed=46 fp=0 promoted_loops=1 promoted_locals=3 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=200 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=3138 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=12 adaptive=1 small_json_sites=0 barrier_sites=126 fast_barrier_sites=126 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=0 print_groups=3 print_fragments=10 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=24 scheduler_sites=0 http_sites=0 scoped_record_sites=11 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=24 record_read_sites=35 record_batch_max=255 list_alloc_sites=0 record_alloc_sites=1 compact_literals=0 kfc3_sites=13 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.30.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpx8wz0jz8/V30\n",
+      "off": "Kun SROA: records=1 fields=2 reads=2 aliases=0 composed=0 dead=0 mutable_records=0 managed_records=0 extra_slots=0 extra_aliases=0 extra_reads=0 field_stores=0 removed_records=1\nKun opt: 6645 -> 4357 instructions | folded=11 identity=0 branches=5 dead_blocks=274 jumps=7 direct_loads=5 duplicate_resets=49 inlined=0 scalar_slots=0 clean_resets=138 forwarded=2 cfg_inline=3 access_inline=3 light_frames=0 tail_edges=0\nKun native: CHN3 4358 records, 139424 bytes; groups=1099 register_ops=3138 typed=46 fp=0 promoted_loops=1 promoted_locals=3 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=200 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=3138 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=12 adaptive=1 small_json_sites=0 barrier_sites=126 fast_barrier_sites=126 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=0 print_groups=3 print_fragments=10 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=24 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=24 record_read_sites=35 record_batch_max=255 list_alloc_sites=0 record_alloc_sites=1 compact_literals=0 kfc3_sites=13 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpx8wz0jz8/off\n",
+      "V31": "Kun SROA: records=1 fields=2 reads=2 aliases=0 composed=0 dead=0 mutable_records=0 managed_records=0 extra_slots=0 extra_aliases=0 extra_reads=0 field_stores=0 removed_records=1\nKun opt: 6645 -> 4357 instructions | folded=11 identity=0 branches=5 dead_blocks=274 jumps=7 direct_loads=5 duplicate_resets=49 inlined=0 scalar_slots=0 clean_resets=138 forwarded=2 cfg_inline=3 access_inline=3 light_frames=0 tail_edges=0\nKun native: CHN3 4358 records, 305966 bytes; groups=1099 register_ops=3138 typed=46 fp=0 promoted_loops=1 promoted_locals=3 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=200 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=3138 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=12 adaptive=1 small_json_sites=0 barrier_sites=126 fast_barrier_sites=126 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=0 print_groups=3 print_fragments=10 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=24 scheduler_sites=0 http_sites=0 scoped_record_sites=11 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=24 record_read_sites=35 record_batch_max=255 list_alloc_sites=0 record_alloc_sites=1 compact_literals=0 kfc3_sites=13 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpx8wz0jz8/V31\n"
+    },
+    "ns": {
+      "V30": [
+        15799866,
+        14411914,
+        14026739,
+        14075824,
+        14053062,
+        17118429
+      ],
+      "off": [
+        133700071,
+        145968355,
+        158822729,
+        148690756,
+        147293104,
+        154828383
+      ],
+      "V31": [
+        16770104,
+        15538381,
+        14335065,
+        15499855,
+        14566639,
+        15568032
+      ]
+    },
+    "median_ms": {
+      "V30": 14.243869,
+      "off": 147.99193,
+      "V31": 15.519118
+    },
+    "order": [
+      "V30 off V31",
+      "V31 V30 off",
+      "off V31 V30",
+      "off V30 V31",
+      "V31 off V30",
+      "V30 V31 off"
+    ]
+  },
+  "spectral": {
+    "input": "spectral-norm.kun",
+    "scale": 2000,
+    "feature": "KUN_B29_TIERS",
+    "std_sha256": "f87624bd2b031cddad9bb5ef5b209eed444e9e566b7e4441aba4a46809a65e60",
+    "cpu": 20,
+    "build": {
+      "V30": "Kun opt: 5141 -> 3274 instructions | folded=28 identity=0 branches=5 dead_blocks=223 jumps=7 direct_loads=5 duplicate_resets=14 inlined=0 scalar_slots=0 clean_resets=61 forwarded=0 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3275 records, 96256 bytes; groups=853 register_ops=2436 typed=78 fp=26 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=51 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2436 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=30 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=82 fast_barrier_sites=82 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=3 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=3 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=2 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=4 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=1 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=4 num_regions=3 pinned_fp=0 fission=0 nest_loops=11 nest_depth=3 nest_phi=29 nest_defs=99 range_hoists=12 checked_indices=0 tiled=0 interchanged=0 fp_ops=24 fp_locals=6 num_bytes=12416 num_versions=3 ymm_fp=8 zmm_fp=16 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=4 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.30.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpf8xx5u_e/V30\n",
+      "off": "Kun opt: 5141 -> 3274 instructions | folded=28 identity=0 branches=5 dead_blocks=223 jumps=7 direct_loads=5 duplicate_resets=14 inlined=0 scalar_slots=0 clean_resets=61 forwarded=0 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3275 records, 96256 bytes; groups=853 register_ops=2436 typed=78 fp=26 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=51 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2436 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=30 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=82 fast_barrier_sites=82 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=3 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=3 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=2 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=4 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=1 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=4 num_regions=3 pinned_fp=0 fission=0 nest_loops=11 nest_depth=3 nest_phi=29 nest_defs=99 range_hoists=12 checked_indices=0 tiled=0 interchanged=0 fp_ops=24 fp_locals=6 num_bytes=12416 num_versions=3 ymm_fp=8 zmm_fp=16 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=4 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpf8xx5u_e/off\n",
+      "V31": "Kun opt: 5141 -> 3274 instructions | folded=28 identity=0 branches=5 dead_blocks=223 jumps=7 direct_loads=5 duplicate_resets=14 inlined=0 scalar_slots=0 clean_resets=61 forwarded=0 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 3275 records, 96256 bytes; groups=853 register_ops=2436 typed=78 fp=26 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=51 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2436 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=30 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=82 fast_barrier_sites=82 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=3 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=3 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=2 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=4 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=1 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=4 num_regions=3 pinned_fp=0 fission=0 nest_loops=11 nest_depth=3 nest_phi=29 nest_defs=99 range_hoists=12 checked_indices=0 tiled=0 interchanged=0 fp_ops=24 fp_locals=6 num_bytes=12416 num_versions=3 ymm_fp=8 zmm_fp=16 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=4 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpf8xx5u_e/V31\n"
+    },
+    "ns": {
+      "V30": [
+        130499711,
+        135511800,
+        145775397,
+        135706392,
+        135855885,
+        139648548
+      ],
+      "off": [
+        133265050,
+        133195638,
+        142538303,
+        135891699,
+        137156527,
+        143620031
+      ],
+      "V31": [
+        133479303,
+        132148367,
+        128339269,
+        138141383,
+        135627446,
+        138938859
+      ]
+    },
+    "median_ms": {
+      "V30": 135.7811385,
+      "off": 136.524113,
+      "V31": 134.5533745
+    },
+    "order": [
+      "V30 off V31",
+      "V31 V30 off",
+      "off V31 V30",
+      "off V30 V31",
+      "V31 off V30",
+      "V30 V31 off"
+    ]
+  },
+  "FASTA": {
+    "input": "fasta.kun",
+    "scale": 2500000,
+    "feature": "KUN_B29_TIERS",
+    "std_sha256": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72",
+    "cpu": 20,
+    "build": {
+      "V30": "Kun opt: 16925 -> 11088 instructions | folded=630 identity=0 branches=313 dead_blocks=520 jumps=315 direct_loads=5 duplicate_resets=41 inlined=0 scalar_slots=0 clean_resets=114 forwarded=2 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 11089 records, 440785 bytes; groups=2491 register_ops=6776 typed=52 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=973 collection_sites=0 map_updates=0 json_sites=0 array_loops=19 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=19 register_ops=6776 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=41 ir_plans=19 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=7 adaptive=1 small_json_sites=0 barrier_sites=393 fast_barrier_sites=393 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=7 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=1 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=3 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=1 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=5 nest_defs=17 range_hoists=0 checked_indices=7 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=5777 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=8 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.30.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpgw8oya2o/V30\n",
+      "off": "Kun opt: 16925 -> 11088 instructions | folded=630 identity=0 branches=313 dead_blocks=520 jumps=315 direct_loads=5 duplicate_resets=41 inlined=0 scalar_slots=0 clean_resets=114 forwarded=2 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 11089 records, 440785 bytes; groups=2491 register_ops=6776 typed=52 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=973 collection_sites=0 map_updates=0 json_sites=0 array_loops=19 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=19 register_ops=6776 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=41 ir_plans=19 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=7 adaptive=1 small_json_sites=0 barrier_sites=393 fast_barrier_sites=393 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=7 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=1 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=3 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=1 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=5 nest_defs=17 range_hoists=0 checked_indices=7 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=5777 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=8 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpgw8oya2o/off\n",
+      "V31": "Kun opt: 16925 -> 11088 instructions | folded=630 identity=0 branches=313 dead_blocks=520 jumps=315 direct_loads=5 duplicate_resets=41 inlined=0 scalar_slots=0 clean_resets=114 forwarded=2 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun native: CHN3 11089 records, 440785 bytes; groups=2491 register_ops=6776 typed=52 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=973 collection_sites=0 map_updates=0 json_sites=0 array_loops=19 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=19 register_ops=6776 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=41 ir_plans=19 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=7 adaptive=1 small_json_sites=0 barrier_sites=393 fast_barrier_sites=393 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=7 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=1 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=3 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=1 strided_loops=0 short_circuits=1 bit_ops=0 num_regions=1 pinned_fp=0 fission=0 nest_loops=1 nest_depth=1 nest_phi=5 nest_defs=17 range_hoists=0 checked_indices=7 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=5777 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=8 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/features/tmpgw8oya2o/V31\n"
+    },
+    "ns": {
+      "V30": [
+        139809770,
+        138653012,
+        136608559,
+        141294147,
+        140323756,
+        135447191
+      ],
+      "off": [
+        138898119,
+        139614412,
+        130825659,
+        132103918,
+        130147244,
+        130347175
+      ],
+      "V31": [
+        138632596,
+        139735699,
+        128604385,
+        134106732,
+        141522915,
+        145843469
+      ]
+    },
+    "median_ms": {
+      "V30": 139.231391,
+      "off": 131.4647885,
+      "V31": 139.1841475
+    },
+    "order": [
+      "V30 off V31",
+      "V31 V30 off",
+      "off V31 V30",
+      "off V30 V31",
+      "V31 off V30",
+      "V30 V31 off"
+    ]
+  }
+}

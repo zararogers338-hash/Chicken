@@ -1,0 +1,68 @@
+{
+  "compiler": "0.31.0",
+  "toolchain_freeze": "2026-12-18 18:17:28 CST (UTC+08:00)",
+  "cpu": 8,
+  "checks": [
+    {
+      "name": "primes",
+      "verified": 9,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 136.40518,
+      "kun_031_ms": 225.161631,
+      "ratio": 0.6058100547335261
+    },
+    {
+      "name": "json",
+      "verified": 9,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 3842.994575,
+      "kun_031_ms": 4653.868227,
+      "ratio": 0.8257635127493266
+    }
+  ],
+  "inputs": [
+    {
+      "name": "generate.py",
+      "sha256": "48c065ab8dc7d03fc692a8994c6297412a627ccfe2958673d04e8bf809ed0d80"
+    },
+    {
+      "name": "json.c",
+      "sha256": "bd9c83e01a4b613aafc242c1bc27bb4bd43060ffa19381e888311e56d10cc585"
+    },
+    {
+      "name": "json.js",
+      "sha256": "23ecae3ab3e3218aed3ee4f0858355945a35f2b275ca2c3e14c9286f25035c98"
+    },
+    {
+      "name": "json.kun",
+      "sha256": "dcf7231e566f22ea3ead95a95278241061f7171561518df771cc22623556eb9c"
+    },
+    {
+      "name": "primes.c",
+      "sha256": "0ff381d4ba5a66a2294853e5f4204e77d62cc5f056e8f494992b675f484f56f6"
+    },
+    {
+      "name": "primes.js",
+      "sha256": "b503372531c3ad478e277bd0d333ddc65be3aaace91edb057644cfcbe16df2ca"
+    },
+    {
+      "name": "primes.kun",
+      "sha256": "966e335bb7574ebd65c5240a800596f5c8f23d7046c9e3feacdf68abc02ed2a9"
+    },
+    {
+      "name": "run.py",
+      "sha256": "8f36925f43676fd6f02395f3f7a2f9f06c55fadbc6e682ec259c6ce90b1ec102"
+    }
+  ],
+  "compiler_manifest_sha256": "65d88f68710c8746a892867d0f80f4ff713a013f0baf32f30912c530854bafa8",
+  "compiler_manifest_items": 360,
+  "final_runtime_sha256": "09606be532b0c85b33009585f4f4ecd52c319d207c21dd82cc4b7c6995d3ffcd",
+  "native_driver_sha256": "16f8834e27e81e3a1aa4565e67bf43085072db4d2c638b42f1699f33dc7456a8",
+  "kun_high_sha256": "ac4cd85e6b41fd0eff8dd307db717206a642011623375c0cd9c778741e326a58",
+  "node_sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "hardware": "AMD Ryzen 9 9955HX3D",
+  "instructions": "KUN_NATIVE_PASSES=required KUN_PASS_TRACE=1 kun build --b29 --opt-stats, gcc -O3 -march=native -ffp-contract=off, node v24.19.0"
+}

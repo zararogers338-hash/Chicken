@@ -1,0 +1,30 @@
+// One source call site sees two stable types, then three more.
+interface Transform { fn apply(self,x:int)->int }
+struct Plus { value:int }
+struct Minus { value:int }
+struct Multiply { value:int }
+struct DoublePlus { value:int }
+struct Reverse { value:int }
+impl Transform for Plus { fn apply(self,x:int)->int {return x+self.value} }
+impl Transform for Minus { fn apply(self,x:int)->int {return x-self.value} }
+impl Transform for Multiply { fn apply(self,x:int)->int {return x*self.value} }
+impl Transform for DoublePlus { fn apply(self,x:int)->int {return x*2+self.value} }
+impl Transform for Reverse { fn apply(self,x:int)->int {return self.value-x} }
+
+fn main(){
+    let first=new Plus(3)
+    let current:Transform=first
+    let i=0
+    let sum=0
+    while i<500 {
+        if i==75 { first.value=9 }
+        if i==80 { kfc() }
+        if i==100 { current=new Minus(5) }
+        if i==200 { current=new Multiply(2) }
+        if i==300 { current=new DoublePlus(4) }
+        if i==400 { current=new Reverse(1000) }
+        sum=sum+current.apply(i)
+        i=i+1
+    }
+    println(sum)
+}

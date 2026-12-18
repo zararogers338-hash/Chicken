@@ -1,0 +1,15 @@
+// A bounded scalar kernel. Its accumulator may overflow for arbitrary
+// inputs, so only the checked subexpression inside the sum is rewritten.
+fn weighted(start: int) -> int {
+    let i = start
+    let total = 0
+    while i < 100000 {
+        total = total + ((i + 7) * 3 + (i + 7) * 5)
+        i = i + 1
+    }
+    return total
+}
+
+fn main() {
+    println(weighted(0))
+}

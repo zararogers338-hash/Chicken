@@ -1,0 +1,10 @@
+# Main keeps its own label table, but CALL @17 is a link-time import.
+LIT 21
+CALL @17
+JMP done
+LIT 99
+LABEL done
+PRINT
+LIT 10
+WRITE
+HALT 0

@@ -1,0 +1,14 @@
+import std.json
+fn consume(v:json_doc) -> int { return json.size(v,0) }
+fn consume2(d:json_doc) -> int { return consume(d) }
+fn consume3(d:json_doc) -> int { return consume2(d) }
+fn consume4(d:json_doc) -> int { return consume3(d) }
+fn count(n:int) -> int {
+    if n > 0 { return count(n-1) }
+    match json.parse("{\"id\":51}") {
+        Ok(doc) => return consume4(doc)
+        Err(_) => return 99
+    }
+    return 100
+}
+fn main() { println(count(3300 + int(read()))) }

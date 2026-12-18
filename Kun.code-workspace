@@ -1,0 +1,111 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "[kun]": {
+            "editor.defaultFormatter": "kun-local.kun-chicken",
+            "editor.tabSize": 4,
+            "editor.insertSpaces": true
+        }
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "Kun · 坐标平方和",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/acceleration.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 两条航线",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/flight/main.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 数学库调用",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/ffi.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 方法与闭包",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/abstractions.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 异步观测",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/async.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 计数示例",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/optimize.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 加法与单步",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/add.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 本地观测 API",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/observations.kun",
+                "cwd": "${workspaceFolder}",
+                "args": [
+                    "serve",
+                    ":memory:"
+                ],
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 观测数据与断点",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/recover.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": false
+            },
+            {
+                "name": "Kun · 本机 TCP 收发",
+                "type": "kun",
+                "request": "launch",
+                "program": "${workspaceFolder}/examples/net-loopback.kun",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            },
+            {
+                "name": "Kun · 当前文件",
+                "type": "kun",
+                "request": "launch",
+                "program": "${file}",
+                "cwd": "${workspaceFolder}",
+                "stopOnEntry": true
+            }
+        ]
+    }
+}

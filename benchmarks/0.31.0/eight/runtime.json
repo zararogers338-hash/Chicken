@@ -1,0 +1,673 @@
+{
+  "feedback2917": {
+    "auto": {
+      "stdout": "195100",
+      "source": "0721369f82d0009c372b15ca240100cbaecb8332ea07812690ca54dc2d1aadf4",
+      "events": [
+        {
+          "pc": 1190,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "compile",
+          "tag": 0,
+          "types": 1,
+          "hits": 32,
+          "misses": 1,
+          "pages": 1
+        },
+        {
+          "pc": 1190,
+          "event": "hot-hit",
+          "tag": 0,
+          "types": 1,
+          "hits": 64,
+          "misses": 1,
+          "pages": 1
+        },
+        {
+          "pc": 1190,
+          "event": "polymorphic",
+          "tag": 1,
+          "types": 2,
+          "hits": 1,
+          "misses": 2,
+          "pages": 1
+        },
+        {
+          "pc": 1190,
+          "event": "compile",
+          "tag": 1,
+          "types": 2,
+          "hits": 32,
+          "misses": 2,
+          "pages": 2
+        },
+        {
+          "pc": 1190,
+          "event": "hot-hit",
+          "tag": 1,
+          "types": 2,
+          "hits": 64,
+          "misses": 2,
+          "pages": 2
+        },
+        {
+          "pc": 1190,
+          "event": "polymorphic",
+          "tag": 2,
+          "types": 3,
+          "hits": 1,
+          "misses": 3,
+          "pages": 2
+        },
+        {
+          "pc": 1190,
+          "event": "compile",
+          "tag": 2,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 3
+        },
+        {
+          "pc": 1190,
+          "event": "hot-hit",
+          "tag": 2,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 3
+        },
+        {
+          "pc": 1190,
+          "event": "polymorphic",
+          "tag": 3,
+          "types": 4,
+          "hits": 1,
+          "misses": 4,
+          "pages": 3
+        },
+        {
+          "pc": 1190,
+          "event": "compile",
+          "tag": 3,
+          "types": 4,
+          "hits": 32,
+          "misses": 4,
+          "pages": 4
+        },
+        {
+          "pc": 1190,
+          "event": "hot-hit",
+          "tag": 3,
+          "types": 4,
+          "hits": 64,
+          "misses": 4,
+          "pages": 4
+        },
+        {
+          "pc": 1190,
+          "event": "megamorphic",
+          "tag": 4,
+          "types": 5,
+          "hits": 0,
+          "misses": 5,
+          "pages": 4
+        }
+      ],
+      "native": "4cf0ce417cceb40da303530887d1c925ef65b5a2f417c6698729459bbeff5130"
+    },
+    "feedback": {
+      "stdout": "195100",
+      "source": "0721369f82d0009c372b15ca240100cbaecb8332ea07812690ca54dc2d1aadf4",
+      "events": [
+        {
+          "pc": 1190,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "baseline",
+          "tag": 0,
+          "types": 1,
+          "hits": 32,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "cache-hit",
+          "tag": 0,
+          "types": 1,
+          "hits": 64,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "polymorphic",
+          "tag": 1,
+          "types": 2,
+          "hits": 1,
+          "misses": 2,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "baseline",
+          "tag": 1,
+          "types": 2,
+          "hits": 32,
+          "misses": 2,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "cache-hit",
+          "tag": 1,
+          "types": 2,
+          "hits": 64,
+          "misses": 2,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "polymorphic",
+          "tag": 2,
+          "types": 3,
+          "hits": 1,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "baseline",
+          "tag": 2,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "cache-hit",
+          "tag": 2,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "polymorphic",
+          "tag": 3,
+          "types": 4,
+          "hits": 1,
+          "misses": 4,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "baseline",
+          "tag": 3,
+          "types": 4,
+          "hits": 32,
+          "misses": 4,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "cache-hit",
+          "tag": 3,
+          "types": 4,
+          "hits": 64,
+          "misses": 4,
+          "pages": 0
+        },
+        {
+          "pc": 1190,
+          "event": "megamorphic",
+          "tag": 4,
+          "types": 5,
+          "hits": 0,
+          "misses": 5,
+          "pages": 0
+        }
+      ],
+      "native": "d45a6a048bb6549b8f7075b3539bd9afeeaf0de2d9760e54ac98163f431cccf8"
+    },
+    "off": {
+      "stdout": "195100",
+      "source": "0721369f82d0009c372b15ca240100cbaecb8332ea07812690ca54dc2d1aadf4",
+      "events": [],
+      "native": "82390abc82af80440dab22aa52ab39cd26845e279c3fec7ad931aa0ef0b3d6cd"
+    }
+  },
+  "jit2918": {
+    "auto": {
+      "stdout": "11263128867",
+      "source": "f63af5647f7cb7dfe0a483d058a21673c44bdac4fc61539946a5819490fb204f",
+      "events": [
+        {
+          "pc": 793,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 793,
+          "event": "polymorphic",
+          "tag": 1,
+          "types": 2,
+          "hits": 1,
+          "misses": 2,
+          "pages": 0
+        },
+        {
+          "pc": 793,
+          "event": "compile",
+          "tag": 0,
+          "types": 2,
+          "hits": 32,
+          "misses": 2,
+          "pages": 1
+        },
+        {
+          "pc": 793,
+          "event": "compile",
+          "tag": 1,
+          "types": 2,
+          "hits": 32,
+          "misses": 2,
+          "pages": 2
+        },
+        {
+          "pc": 793,
+          "event": "hot-hit",
+          "tag": 0,
+          "types": 2,
+          "hits": 64,
+          "misses": 2,
+          "pages": 2
+        },
+        {
+          "pc": 793,
+          "event": "hot-hit",
+          "tag": 1,
+          "types": 2,
+          "hits": 64,
+          "misses": 2,
+          "pages": 2
+        }
+      ],
+      "native": "92d78c9b877338eb09ec1de4f5dc9757682573ae1a126abbf6efd94dcb28f6c5"
+    },
+    "feedback": {
+      "stdout": "11263128867",
+      "source": "f63af5647f7cb7dfe0a483d058a21673c44bdac4fc61539946a5819490fb204f",
+      "events": [],
+      "native": "d4cc192e5af2fc63a319b24ee3156b306f532c3b5301bb215decf930d927950c"
+    },
+    "off": {
+      "stdout": "11263128867",
+      "source": "f63af5647f7cb7dfe0a483d058a21673c44bdac4fc61539946a5819490fb204f",
+      "events": [],
+      "native": "d4cc192e5af2fc63a319b24ee3156b306f532c3b5301bb215decf930d927950c"
+    }
+  },
+  "jit2918_direct": {
+    "auto": {
+      "stdout": "11263128867",
+      "source": "f63af5647f7cb7dfe0a483d058a21673c44bdac4fc61539946a5819490fb204f",
+      "events": [
+        {
+          "pc": 793,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 811,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 793,
+          "event": "polymorphic",
+          "tag": 1,
+          "types": 2,
+          "hits": 1,
+          "misses": 2,
+          "pages": 0
+        },
+        {
+          "pc": 811,
+          "event": "compile",
+          "tag": 0,
+          "types": 1,
+          "hits": 32,
+          "misses": 1,
+          "pages": 1
+        },
+        {
+          "pc": 793,
+          "event": "compile",
+          "tag": 0,
+          "types": 2,
+          "hits": 32,
+          "misses": 2,
+          "pages": 2
+        },
+        {
+          "pc": 793,
+          "event": "compile",
+          "tag": 1,
+          "types": 2,
+          "hits": 32,
+          "misses": 2,
+          "pages": 3
+        },
+        {
+          "pc": 811,
+          "event": "hot-hit",
+          "tag": 0,
+          "types": 1,
+          "hits": 64,
+          "misses": 1,
+          "pages": 3
+        },
+        {
+          "pc": 793,
+          "event": "hot-hit",
+          "tag": 0,
+          "types": 2,
+          "hits": 64,
+          "misses": 2,
+          "pages": 3
+        },
+        {
+          "pc": 793,
+          "event": "hot-hit",
+          "tag": 1,
+          "types": 2,
+          "hits": 64,
+          "misses": 2,
+          "pages": 3
+        }
+      ],
+      "native": "98cb4d5efc6778f5e55832d3ae1d28e6fcb832658d36f1fc6c6468ed49004c2d"
+    },
+    "feedback": {
+      "stdout": "11263128867",
+      "source": "f63af5647f7cb7dfe0a483d058a21673c44bdac4fc61539946a5819490fb204f",
+      "events": [],
+      "native": "eddf3e6ed78eef954eb32f570e1728d8f819a1ff89b934f5e2b6973a0e57e42a"
+    },
+    "off": {
+      "stdout": "11263128867",
+      "source": "f63af5647f7cb7dfe0a483d058a21673c44bdac4fc61539946a5819490fb204f",
+      "events": [],
+      "native": "eddf3e6ed78eef954eb32f570e1728d8f819a1ff89b934f5e2b6973a0e57e42a"
+    }
+  },
+  "dispatch2916": {
+    "auto": {
+      "stdout": "1500001500000",
+      "source": "0c0bd9d4f46979d8e81bd607392524a035c9779dc6bfdc8b19235902a4447e84",
+      "events": [
+        {
+          "pc": 1123,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1124,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "polymorphic",
+          "tag": 1,
+          "types": 2,
+          "hits": 1,
+          "misses": 2,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "polymorphic",
+          "tag": 2,
+          "types": 3,
+          "hits": 1,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1124,
+          "event": "compile",
+          "tag": 0,
+          "types": 1,
+          "hits": 32,
+          "misses": 1,
+          "pages": 1
+        },
+        {
+          "pc": 1124,
+          "event": "hot-hit",
+          "tag": 0,
+          "types": 1,
+          "hits": 64,
+          "misses": 1,
+          "pages": 1
+        },
+        {
+          "pc": 1123,
+          "event": "compile",
+          "tag": 0,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 2
+        },
+        {
+          "pc": 1123,
+          "event": "compile",
+          "tag": 1,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 3
+        },
+        {
+          "pc": 1123,
+          "event": "compile",
+          "tag": 2,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 4
+        },
+        {
+          "pc": 1123,
+          "event": "hot-hit",
+          "tag": 0,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 4
+        },
+        {
+          "pc": 1123,
+          "event": "hot-hit",
+          "tag": 1,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 4
+        },
+        {
+          "pc": 1123,
+          "event": "hot-hit",
+          "tag": 2,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 4
+        }
+      ],
+      "native": "61d0acacf3a9579f06d4a0b010965772b1464401bfb49ce48a045adb7a60b634"
+    },
+    "feedback": {
+      "stdout": "1500001500000",
+      "source": "0c0bd9d4f46979d8e81bd607392524a035c9779dc6bfdc8b19235902a4447e84",
+      "events": [
+        {
+          "pc": 1123,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1124,
+          "event": "monomorphic",
+          "tag": 0,
+          "types": 1,
+          "hits": 1,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "polymorphic",
+          "tag": 1,
+          "types": 2,
+          "hits": 1,
+          "misses": 2,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "polymorphic",
+          "tag": 2,
+          "types": 3,
+          "hits": 1,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1124,
+          "event": "baseline",
+          "tag": 0,
+          "types": 1,
+          "hits": 32,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1124,
+          "event": "cache-hit",
+          "tag": 0,
+          "types": 1,
+          "hits": 64,
+          "misses": 1,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "baseline",
+          "tag": 0,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "baseline",
+          "tag": 1,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "baseline",
+          "tag": 2,
+          "types": 3,
+          "hits": 32,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "cache-hit",
+          "tag": 0,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "cache-hit",
+          "tag": 1,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 0
+        },
+        {
+          "pc": 1123,
+          "event": "cache-hit",
+          "tag": 2,
+          "types": 3,
+          "hits": 64,
+          "misses": 3,
+          "pages": 0
+        }
+      ],
+      "native": "cf81603ac0ea759790ac4649f2d5b2c9373cee8ae8f33d7c819c576294be4579"
+    },
+    "off": {
+      "stdout": "1500001500000",
+      "source": "0c0bd9d4f46979d8e81bd607392524a035c9779dc6bfdc8b19235902a4447e84",
+      "events": [],
+      "native": "0203458243b3ca6ea3f668d01318718bbf4bce831896d2603bae0b3e6e9962c6"
+    }
+  }
+}

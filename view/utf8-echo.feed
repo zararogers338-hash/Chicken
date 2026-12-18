@@ -1,0 +1,12 @@
+# Echo raw bytes, including 0x00 and four-byte UTF-8. EOF is a distinct sentinel.
+LABEL again
+READ
+DUP
+LIT 1
+ADD
+JZ end
+WRITE
+JMP again
+LABEL end
+DROP
+HALT 0

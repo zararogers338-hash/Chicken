@@ -1,0 +1,33 @@
+#!/bin/sh
+# Build the CHN3 section from numeric CHV1 only. Kun emits assembly,
+# the system assembler resolves local displacements. Never execute the input.
+set -eu
+root=$1
+passdir=$2
+tmp=$3
+u32() {
+    word=$1
+    for byte in 1 2 3 4; do
+        printf "\\$(printf '%03o' "$((word % 256))")"
+        word=$((word / 256))
+    done
+}
+"$passdir/kun-chn3" <"$tmp/result" >"$tmp/blocks.s"
+as --64 -o "$tmp/blocks.o" "$tmp/blocks.s"
+objcopy --only-section=.text -O binary "$tmp/blocks.o" "$tmp/blocks"
+cv=$(wc -c <"$tmp/result")
+body=$(wc -c <"$tmp/blocks")
+[ "$body" -gt "$(((cv - 4) / 5 * 4))" ] && [ "$body" -le 33554432 ] || exit 65
+cat "$tmp/result" "$tmp/blocks" >"$tmp/sections"
+"$root/bin/kun-feed25" --checksum <"$tmp/sections" >"$tmp/sum"
+[ "$(wc -c <"$tmp/sum")" -eq 8 ] || exit 65
+{
+    cat "$root/seed/${4:-egg-app}" "$tmp/sections"
+    u32 "$cv"
+    u32 "$body"
+    cat "$tmp/sum"
+    printf CHN3
+} >"$tmp/native"
+if [ "${KUN_PASS_TRACE:-0}" = 1 ]; then
+    printf 'Kun CHN3: records=%d code=%d backend=%s\n' "$(((cv-4)/5))" "$body" "$passdir/kun-chn3" >&2
+fi

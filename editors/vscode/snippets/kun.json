@@ -1,0 +1,125 @@
+{
+  "程序入口": {
+    "prefix": "main",
+    "body": [
+      "fn main() {",
+      "\t${0:println(\"你好，坤！\")}",
+      "}"
+    ]
+  },
+  "函数": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:x}: ${3:int}) -> ${4:int} {",
+      "\treturn ${0:x}",
+      "}"
+    ]
+  },
+  "处理 Result": {
+    "prefix": "matchres",
+    "body": [
+      "match ${1:string.try_int(s)} {",
+      "\tOk(${2:n}) => ${3:println(n)}",
+      "\tErr(${4:why}) => ${0:println(why)}",
+      "}"
+    ]
+  },
+  "处理 Option": {
+    "prefix": "matchopt",
+    "body": [
+      "match ${1:xs.try_get(0)} {",
+      "\tSome(${2:x}) => ${3:println(x)}",
+      "\tNone => ${0:println(\"没有记录\")}",
+      "}"
+    ]
+  },
+  "循环": {
+    "prefix": "while",
+    "body": [
+      "while ${1:i < n} {",
+      "\t$0",
+      "\ti = i + 1",
+      "}"
+    ]
+  },
+  "结构体方法": {
+    "prefix": "impl",
+    "body": [
+      "impl ${1:Chicken} {",
+      "\tfn ${2:lay}(self) {",
+      "\t\t${0:self.eggs = self.eggs + 1}",
+      "\t}",
+      "}"
+    ]
+  },
+  "接口": {
+    "prefix": "interface",
+    "body": [
+      "interface ${1:Animal} {",
+      "\tfn ${2:speak}(self) -> ${3:string}",
+      "}"
+    ]
+  },
+  "实现接口": {
+    "prefix": "implfor",
+    "body": [
+      "impl ${1:Animal} for ${2:Chicken} {",
+      "\tfn ${3:speak}(self) -> ${4:string} {",
+      "\t\treturn ${0:\"咯咯咯\"}",
+      "\t}",
+      "}"
+    ]
+  },
+  "带接口约束的函数": {
+    "prefix": "fnwhere",
+    "body": [
+      "fn ${1:announce}<T: ${2:Animal}>(${3:x}: T) -> ${4:string} {",
+      "\treturn ${3:x}.${5:speak}()",
+      "}"
+    ]
+  },
+  "范围循环": {
+    "prefix": "for",
+    "body": [
+      "for ${1:i} in ${2:0}..${3:4} {",
+      "\t${0:println(${1:i})}",
+      "}"
+    ]
+  },
+  "遍历列表": {
+    "prefix": "foreach",
+    "body": [
+      "for ${1:item} in ${2:values} {",
+      "\t${0:println(${1:item})}",
+      "}"
+    ]
+  },
+  "表达式闭包": {
+    "prefix": "lambda",
+    "body": [
+      "let ${1:plus}: Fn<${2:int}, ${3:int}> = ${4:x} => ${0:${4:x} + 1}"
+    ]
+  },
+  "传播失败": {
+    "prefix": "trylet",
+    "body": [
+      "let ${1:value} = ${0:string.try_int(text_value)}?"
+    ]
+  },
+  "async 异步函数": {
+    "prefix": "asyncfn",
+    "body": [
+      "async fn ${1:observe}(${2:n}: int) -> int {",
+      "\tawait async.sleep_ms(${3:10})",
+      "\treturn ${2:n}",
+      "}"
+    ]
+  },
+  "async 启动与等待": {
+    "prefix": "spawn",
+    "body": [
+      "let ${1:job} = spawn ${2:observe}(${3:42})",
+      "let ${0:value} = await ${1:job}"
+    ]
+  }
+}

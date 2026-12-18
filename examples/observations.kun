@@ -1,0 +1,297 @@
+// A local HTTP and SQLite bird log. With no arguments, run a short self-test.
+// For a persistent log: ./bin/observations serve ./birds.sqlite3
+import std.json
+import std.http
+import std.regex
+import std.datetime
+import std.db
+import std.task
+
+fn answer(fd: int, code: int, body: string) -> int {
+    return http.reply(fd, code, "application/json", body)
+}
+
+fn insert_row(h: int, species: string, count: int, ms: int) -> bool {
+    let s = db.prepare(h, "INSERT INTO sightings(species, birds, observed_ms) VALUES(?, ?, ?)")
+    if s < 1 {
+        return false
+    }
+    let ok = db.bind_text(s, 1, species) == 0
+    if db.bind_int(s, 2, count) != 0 {
+        ok = false
+    }
+    if db.bind_int(s, 3, ms) != 0 {
+        ok = false
+    }
+    if ok {
+        if db.step(s) != 0 {
+            ok = false
+        }
+    }
+    if db.finalize(s) != 0 {
+        ok = false
+    }
+    return ok
+}
+
+fn record(h: int, fd: int, d: json_doc) -> int {
+    let species = ""
+    let amount = -1
+    let when = ""
+    match json.text(d, json.get(d, 0, "species")) {
+        Ok(name) => {
+            species = name
+        }
+        Err(_) => return answer(fd, 422, "{\"error\":\"expected species\"}")
+    }
+    if !regex.fullmatch("\\p{L}(?:[\\p{L} '\\-]{0,38}\\p{L})?", species) {
+        return answer(fd, 422, "{\"error\":\"invalid species\"}")
+    }
+    match json.int(d, json.get(d, 0, "count")) {
+        Ok(n) => {
+            amount = n
+        }
+        Err(_) => return answer(fd, 422, "{\"error\":\"expected integer count\"}")
+    }
+    if amount < 0 || amount > 1000000 {
+        return answer(fd, 422, "{\"error\":\"invalid count\"}")
+    }
+    match json.text(d, json.get(d, 0, "at")) {
+        Ok(t) => {
+            when = t
+        }
+        Err(_) => return answer(fd, 422, "{\"error\":\"expected at\"}")
+    }
+    match datetime.parse(when) {
+        Err(_) => return answer(fd, 422, "{\"error\":\"invalid date\"}")
+        Ok(ms) => {
+            if !insert_row(h, species, amount, ms) {
+                return answer(fd, 500, "{\"error\":\"database write failed\"}")
+            }
+        }
+    }
+    return answer(fd, 201, "{\"saved\":true}")
+}
+
+fn summary(s: int) -> Result<string, string> {
+    let keys = array(string, 3)
+    let values = array(string, 3)
+    keys[0] = "species"
+    keys[1] = "count"
+    keys[2] = "latest"
+    match db.column_text(s, 0) {
+        Ok(name) => {
+            values[0] = json.quote(name)
+        }
+        Err(e) => return Err(e)
+    }
+    match db.column_int(s, 1) {
+        Ok(count) => {
+            values[1] = string.from_int(count)
+        }
+        Err(e) => return Err(e)
+    }
+    match db.column_int(s, 2) {
+        Ok(ms) => {
+            match datetime.utc(ms) {
+                Ok(t) => {
+                    values[2] = json.quote(t)
+                }
+                Err(e) => return Err(e)
+            }
+        }
+        Err(e) => return Err(e)
+    }
+    return json.object(keys, values)
+}
+
+fn list_rows(h: int, fd: int) -> int {
+    let s = db.prepare(h, "SELECT species, SUM(birds), MAX(observed_ms) FROM sightings GROUP BY species ORDER BY species LIMIT 20")
+    if s < 1 {
+        return answer(fd, 500, "{\"error\":\"query failed\"}")
+    }
+    let result = "["
+    let status = db.step(s)
+    while status == 1 {
+        match summary(s) {
+            Ok(row) => {
+                if len(result) > 1 {
+                    result = string.concat(result, ",")
+                }
+                result = string.concat(result, row)
+            }
+            Err(_) => {
+                db.finalize(s);
+                return answer(fd, 500, "{\"error\":\"invalid row\"}")
+            }
+        }
+        status = db.step(s)
+    }
+    db.finalize(s)
+    if status < 0 {
+        return answer(fd, 500, "{\"error\":\"read failed\"}")
+    }
+    return answer(fd, 200, string.concat(result, "]"))
+}
+
+fn handle(h: int, fd: int) -> int {
+    match http.read_request(fd) {
+        Err(_) => return answer(fd, 400, "{\"error\":\"bad request\"}")
+        Ok(req) => {
+            if req.method == "HEAD" {
+                let status = net.send(fd, "HTTP/1.1 405 Method Not Allowed\r\nAllow: GET, POST\r\nConnection: close\r\n\r\n")
+                if status < 0 {
+                    return -1
+                }
+                return 0
+            }
+            if req.path != "/observations" {
+                return answer(fd, 404, "{\"error\":\"not found\"}")
+            }
+            if req.method == "GET" {
+                return list_rows(h, fd)
+            }
+            if req.method != "POST" {
+                return answer(fd, 405, "{\"error\":\"use GET or POST\"}")
+            }
+            if !regex.is_match("(?i)^application/json(?:[ \\t]*;|$)", req.content_type) {
+                return answer(fd, 415, "{\"error\":\"expected application/json\"}")
+            }
+            match json.parse(req.body) {
+                Err(_) => return answer(fd, 400, "{\"error\":\"invalid JSON\"}")
+                Ok(d) => return record(h, fd, d)
+            }
+        }
+    }
+    return -1
+}
+
+fn serve(listener: int, path: string, count: int) -> int {
+    let h = db.open(path)
+    if h < 1 {
+        println(db.error());
+        return 3
+    }
+    if db.exec(h, "CREATE TABLE IF NOT EXISTS sightings(species TEXT NOT NULL, birds INTEGER NOT NULL, observed_ms INTEGER NOT NULL)") != 0 {
+        println(db.error())
+        db.close(h)
+        return 4
+    }
+    let status = 0
+    let i = 0
+    if count == 0 {
+        net.timeout(listener, 30000)
+        print("http://127.0.0.1:")
+        print(net.port(listener))
+        println("/observations")
+    }
+    while status == 0 && (count == 0 || i < count) {
+        let fd = net.accept(listener)
+        if fd < 0 {
+            if fd == -11 && count == 0 {
+                status = 1
+            }
+            else {
+                status = 5
+            }
+        } else {
+            let rc = handle(h, fd)
+            net.close(fd)
+            if rc < 0 && count != 0 {
+                status = 6
+            }
+            i = i + 1
+        }
+    }
+    if db.close(h) != 0 {
+        return 7
+    }
+    if status == 1 {
+        return 0
+    }
+    return status
+}
+
+fn show(r: Result<http_message, string>, expected: int) -> bool {
+    match r {
+        Ok(m) => {
+            print("HTTP ")
+            print(m.status)
+            print(" ")
+            println(m.body)
+            return m.status == expected
+        }
+        Err(e) => {
+            println(e);
+            return false
+        }
+    }
+    return false
+}
+
+fn submit(port: int, body: string, status: int) -> bool {
+    let result = http.post("localhost", port, "/observations", "application/json", body)
+    return show(result, status)
+}
+
+fn main() {
+    match regex.check("\\p{L}") {
+        Err(e) => {
+            println(e);
+            exit(2)
+        }
+        Ok(_) => {}
+    }
+    let listener = net.listen(0)
+    if listener < 0 {
+        println("cannot listen on loopback");
+        exit(2)
+    }
+    if os.argc() > 0 {
+        if os.argc() == 2 {
+            match os.arg(0) {
+                Ok(cmd) => {
+                    if cmd == "serve" {
+                        match os.arg(1) {
+                            Ok(path) => {
+                                let status = serve(listener, path, 0)
+                                net.close(listener)
+                                exit(status)
+                            }
+                            Err(e) => println(e)
+                        }
+                    }
+                }
+                Err(e) => println(e)
+            }
+        }
+        net.close(listener)
+        println("usage: observations [serve DB_PATH]")
+        exit(2)
+    }
+    let port = net.port(listener)
+    let pid = task.fork()
+    if pid == 0 {
+        let rc = serve(listener, ":memory:", 4)
+        net.close(listener)
+        exit(rc)
+    }
+    net.close(listener)
+    if pid < 0 {
+        println("Use Run to start the two-process demonstration.");
+        exit(2)
+    }
+    let ok = submit(port, "{\"species\":\"信天翁\",\"count\":3,\"at\":\"2024-02-29T08:00:00+08:00\"}", 201)
+    if !submit(port, "{\"species\":\"信天翁\",\"count\":-1,\"at\":\"2024-02-29\"}", 422) {
+        ok = false
+    }
+    if !submit(port, "{\"species\":\"信天翁\",\"count\":2,\"at\":\"2024-02-29T01:30:00Z\"}", 201) {
+        ok = false
+    }
+    if !show(http.get("localhost", port, "/observations"), 200) {
+        ok = false
+    }
+    if task.join(pid) != 0 || !ok {
+        exit(8)
+    }
+}

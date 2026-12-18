@@ -1,0 +1,599 @@
+// Kun bootstrap pass. All arrays use guest storage. No host parser, child
+// process or external library is used. The text stream remains symbolic
+// until chicken-feed or kun-feed25 resolves branch destinations.
+struct input_text {
+    data: bytes
+    size: int
+    lines: int
+}
+
+struct feed_ir {
+    count: int
+    op: ints
+    arg: ints
+    first: ints
+    last: ints
+    barrier: bools
+    modified: bools
+    pinned: bools
+    names: strs
+    target: ints
+    blocked: bool
+    reset: int
+}
+
+struct measures {
+    folded: int
+    identity: int
+    redundant: int
+    branches: int
+    unreachable: int
+    direct: int
+}
+
+struct sink {
+    fd: uint
+    data: bytes
+    used: int
+}
+
+// The input and output file descriptors can be regular files or pipes.
+fn receive() -> input_text {
+    let chunk=array(byte,32768)
+    let raw=array(byte,65536)
+    let size=0
+    let lines=0
+    let n=readn(0u,chunk)
+    while n!=0u {
+        if n>32768u { exit(74) }
+        let amount=int(n)
+        if size+amount>len(raw) {
+            if len(raw)>=8388608 { exit(75) }
+            raw=resize(raw,len(raw)*2)
+        }
+        let i=0
+        while i<amount {
+            raw[size+i]=chunk[i]
+            if int(chunk[i])==10 { lines=lines+1 }
+            i=i+1
+        }
+        size=size+amount
+        n=readn(0u,chunk)
+    }
+    if lines>1048576 { exit(75) }
+    return new input_text(raw,size,lines+1)
+}
+
+fn flush_out(out: sink) {
+    let n=out.used
+    if n==0 { return }
+    let sent=writen(out.fd,out.data,uint(n))
+    while sent!=uint(n) {
+        if sent==0u || sent>uint(n) { exit(74) }
+        let k=int(sent)
+        n=n-k
+        let i=0
+        while i<n {
+            out.data[i]=out.data[i+k]
+            i=i+1
+        }
+        sent=writen(out.fd,out.data,uint(n))
+    }
+    out.used=0
+}
+
+fn emit_byte(out: sink, c: int) {
+    if out.used==len(out.data) { flush_out(out) }
+    out.data[out.used]=byte(c)
+    out.used=out.used+1
+}
+
+fn emit_text(out: sink, s: string) {
+    let i=0
+    while i<len(s) {
+        emit_byte(out,int(s[i]))
+        i=i+1
+    }
+}
+
+fn decimal_out(out: sink, n: int) {
+    if n>=10 { decimal_out(out,n/10) }
+    emit_byte(out,48+n%10)
+}
+
+fn copy_range(out: sink, raw: bytes, lo: int, hi: int) {
+    let i=lo
+    let n=out.used
+    let b=out.data
+    while i<hi {
+        if n==len(b) {
+            out.used=n
+            flush_out(out)
+            n=0
+        }
+        b[n]=raw[i]
+        n=n+1
+        i=i+1
+    }
+    out.used=n
+}
+
+fn trace_on() -> bool {
+    // std.os env request. Keeping this primitive here lets the bootstrap
+    // pass run without a generic Result front end or an import expander.
+    let key="KUN_PASS_TRACE"
+    let buf=array(byte,64)
+    let i=0
+    while i<len(key) {
+        buf[i]=key[i]
+        i=i+1
+    }
+    let n=readn(1263861760u+3u*65536u+uint(i),buf)
+    return n==1u && int(buf[0])==49
+}
+
+fn counters(stats: measures, before: int, after: int) {
+    let log=new sink(2u,array(byte,256),0)
+    emit_text(log,"Kun Feed opt: before=")
+    decimal_out(log,before)
+    emit_text(log," after=")
+    decimal_out(log,after)
+    emit_text(log," folded=")
+    decimal_out(log,stats.folded)
+    emit_text(log," identity=")
+    decimal_out(log,stats.identity)
+    emit_text(log," redundant=")
+    decimal_out(log,stats.redundant)
+    emit_text(log," branches=")
+    decimal_out(log,stats.branches)
+    emit_text(log," unreachable=")
+    decimal_out(log,stats.unreachable)
+    emit_text(log," direct=")
+    decimal_out(log,stats.direct)
+    emit_byte(log,10)
+    flush_out(log)
+}
+
+// Encode A..Z as nonzero base-32 digits. Compare the full codeword after
+// hashing, including on collisions. The table order is the CHV1 numbering.
+fn add_ops(table: ints, words: string, first: int) {
+    let i=0
+    let code=0
+    let id=first
+    while i<len(words) {
+        let c=int(words[i])
+        if c==32 {
+            if code>0 {
+                let slot=code%257
+                while table[slot]!=0 { slot=(slot+1)%257 }
+                table[slot]=code*128+id
+            }
+            id=id+1
+            code=0
+        } else {
+            code=code*32+c-64
+        }
+        i=i+1
+    }
+}
+
+fn operations() -> ints {
+    let t=array(int,257)
+    add_ops(t,"INC DOUBLE COUNT SING DEC ZERO BEGIN END RIGHT LEFT LISTEN ",1)
+    add_ops(t,"LIT LOAD STORE GET PUT ADD SUB MUL DIV MOD EQ LT JMP JZ CALL RET READ WRITE DUP DROP PRINT HALT LABEL ERR FDREAD TLOAD TSTORE FDR HALTV ",16)
+    add_ops(t,"OPEN PIX SHOW KEY TICKS WAIT FHASH CLOSE FOPENR FNEW FWRITE FCLOSE FREADN FWRITN XOR IADD ISUB IMUL IDIV IMOD ILT IPRINT FADD FSUB FMUL FDIV FLT FEQ FPRINT ITOF FTOI UTOF FTOU ",47)
+    return t
+}
+
+fn opcode(t: ints, raw: bytes, a: int, b: int) -> int {
+    if b<=a || b-a>7 { return 0 }
+    let k=0
+    let i=a
+    while i<b {
+        let c=int(raw[i])
+        if c<65 || c>90 { return 0 }
+        k=k*32+c-64
+        i=i+1
+    }
+    let slot=k%257
+    while t[slot]!=0 {
+        if t[slot]/128==k { return t[slot]%128 }
+        slot=(slot+1)%257
+    }
+    return 0
+}
+
+fn numeral(raw: bytes, a: int, b: int) -> int {
+    if a==b || b-a>10 { return -1 }
+    let value=0
+    let i=a
+    while i<b {
+        let c=int(raw[i])
+        if c<48 || c>57 { return -1 }
+        value=value*10+c-48
+        i=i+1
+    }
+    if value>4294967295 { return -1 }
+    return value
+}
+
+// Zero means no name. A definition stores pc+1 so that pc 0 is valid.
+fn intern(ir: feed_ir, work: bytes, raw: bytes, a: int, b: int) -> int {
+    if b<=a || b-a>32 { return 0 }
+    let h=0
+    let i=a
+    while i<b {
+        let c=int(raw[i])
+        if c<33 || c>126 { return 0 }
+        h=(h*131+c)%32749
+        work[i-a]=raw[i]
+        i=i+1
+    }
+    let key=freeze(work,b-a)
+    if int(raw[a])==64 {
+        let id=numeral(raw,a+1,b)
+        if id<0 || id>=8192 { return 0 }
+        // Declarations and references in a relocatable unit may alias after
+        // numeric normalization. Retain the complete graph in such a unit.
+        ir.blocked=true
+    }
+    let slot=h+1
+    let seen=0
+    while ir.names[slot]!="" {
+        if ir.names[slot]==key { return slot }
+        slot=slot%32749+1
+        seen=seen+1
+        if seen>=32749 { return 0 }
+    }
+    ir.names[slot]=key
+    if key=="gc_reset" { ir.reset=slot }
+    return slot
+}
+
+fn whitespace(c: int) -> bool {
+    return c==32 || c==9 || c==13
+}
+
+fn operand(tag: int) -> bool {
+    return (tag>=16 && tag<=18) || tag==37 || tag==40
+}
+
+fn branch(tag: int) -> bool {
+    return tag>=28 && tag<=30
+}
+
+fn decode(input: input_text) -> feed_ir {
+    let raw=input.data
+    let n=input.lines+1
+    let ir=new feed_ir(0,array(int,n),array(int,n),array(int,n),array(int,n),
+        array(bool,n),array(bool,n),array(bool,n),array(string,32750),array(int,32750),false,0)
+    let table=operations()
+    let work=array(byte,32)
+    let cursor=0
+    let boundary=true
+    let row=0
+    let pc=0
+    while cursor<input.size {
+        let lo=cursor
+        let stop=input.size
+        while cursor<input.size && int(raw[cursor])!=10 {
+            let b=int(raw[cursor])
+            if b==0 { return ir }
+            if b==35 && stop==input.size { stop=cursor }
+            cursor=cursor+1
+        }
+        if stop>cursor { stop=cursor }
+        if stop+3<cursor && int(raw[stop+1])==64 && int(raw[stop+2])==32 {
+            let r=stop+3
+            while r<cursor && int(raw[r])>=48 && int(raw[r])<=57 { r=r+1 }
+            let nextrow=numeral(raw,stop+3,r)
+            if row!=nextrow || nextrow<0 { boundary=true }
+            row=nextrow
+        }
+        cursor=cursor+1
+        while lo<stop && whitespace(int(raw[lo])) { lo=lo+1 }
+        while stop>lo && whitespace(int(raw[stop-1])) { stop=stop-1 }
+        if lo<stop {
+            let middle=lo
+            while middle<stop && !whitespace(int(raw[middle])) { middle=middle+1 }
+            let op=opcode(table,raw,lo,middle)
+            if op==0 { return ir }
+            let a=middle
+            while a<stop && whitespace(int(raw[a])) { a=a+1 }
+            let arg=0
+            if branch(op) || op==38 {
+                arg=intern(ir,work,raw,a,stop)
+                if arg==0 { return ir }
+            } else if operand(op) {
+                arg=numeral(raw,a,stop)
+                if arg<0 || (op==37 && arg>255) || (op==40 && arg>1023) { return ir }
+                if (op==17 || op==18) && arg>=4194304 { return ir }
+            } else if a!=stop { return ir }
+            if op==38 {
+                if ir.target[arg]!=0 { return ir }
+                ir.target[arg]=pc+1
+                boundary=true
+            } else {
+                if op==7 || op==8 { ir.blocked=true }
+                ir.first[pc]=lo
+                ir.last[pc]=stop
+                ir.op[pc]=op
+                ir.arg[pc]=arg
+                ir.barrier[pc]=boundary
+                boundary=false
+                pc=pc+1
+            }
+        }
+    }
+    // Unresolved internal targets belong to the assembler's diagnostics.
+    let j=0
+    while j<pc {
+        if branch(ir.op[j]) && ir.target[ir.arg[j]]==0 { return ir }
+        j=j+1
+    }
+    ir.count=pc
+    return ir
+}
+
+// All literals in Feed are unsigned 32-bit. Signed operations therefore
+// start with nonnegative int64 operands. Only emit a result representable
+// by ONE LIT. Test before multiplying, and never evaluate a zero divisor.
+// A negative intermediate remains in the original instruction stream.
+fn fold(tag: int, a: int, b: int) -> int {
+    if tag==21 || tag==62 {
+        if a<=4294967295-b { return a+b }
+    } else if tag==22 || tag==63 {
+        if b<=a { return a-b }
+    } else if tag==23 || tag==64 {
+        if b==0 { return 0 }
+        if a<=4294967295/b { return a*b }
+    } else if tag==24 || tag==65 {
+        if b!=0 { return a/b }
+    } else if tag==25 || tag==66 {
+        if b!=0 { return a%b }
+    } else if tag==26 {
+        if a==b { return 1 }
+        return 0
+    } else if tag==27 || tag==67 {
+        if a<b { return 1 }
+        return 0
+    }
+    return -1
+}
+
+fn integer_op(tag: int) -> bool {
+    return (tag>=21 && tag<=27) || (tag>=61 && tag<=67)
+}
+
+fn neutral(tag: int, rhs: int) -> bool {
+    if rhs==0 {
+        return tag==21 || tag==22 || tag==61 || tag==62 || tag==63
+    }
+    if rhs==1 {
+        return tag==23 || tag==24 || tag==64 || tag==65
+    }
+    return false
+}
+
+fn produces(tag: int) -> bool {
+    return tag==16 || tag==17 || tag==19 || tag==32 || tag==34 || tag==40 || tag==41 || tag==43 || integer_op(tag)
+}
+
+// A name alone is never a proof. This exact helper writes only the
+// shadow-root watermark and returns with the input stack unchanged.
+fn reset_verified(ir: feed_ir) -> bool {
+    if ir.reset==0 { return false }
+    let i=ir.target[ir.reset]-1
+    if i<0 || i+6>ir.count { return false }
+    let op=ir.op
+    let a=ir.arg
+    return op[i]==17 && a[i]==0 && op[i+1]==16 && a[i+1]==66 && op[i+2]==21 && op[i+3]==19 && op[i+4]==18 && a[i+4]==32 && op[i+5]==31
+}
+
+fn protect(ir: feed_ir) {
+    // CHO1 signatures and heap-layout IDs follow a jump and are inspected
+    // by the linker even though normal VM control flow never enters them.
+    let i=1
+    while i<ir.count {
+        if ir.op[i-1]==28 && ir.op[i]==16 {
+            let n=ir.arg[i]
+            if n==1128813652 || (n>=1262895922 && n<=1262895925) {
+                ir.pinned[i-1]=true
+                while i<ir.count && ir.op[i]==16 {
+                    ir.pinned[i]=true
+                    i=i+1
+                }
+            }
+        }
+        i=i+1
+    }
+}
+
+// Match the checked address calculation LOAD p / LIT k / ADD / GET.
+// The first read remains and will take any original access fault.
+fn same_read(ir: feed_ir, trail: ints, top: int) -> bool {
+    let a=trail[top-7]
+    let b=trail[top-6]
+    let c=trail[top-3]
+    let d=trail[top-2]
+    let tag=ir.op
+    let arg=ir.arg
+    return tag[a]==17 && tag[c]==17 && arg[a]==arg[c] && tag[b]==16 && tag[d]==16 && arg[b]==arg[d] && tag[trail[top-5]]==21 && tag[trail[top-4]]==19 && tag[trail[top-1]]==21
+}
+
+fn simplify(ir: feed_ir, stats: measures) {
+    let reset=reset_verified(ir)
+    let trail=array(int,ir.count)
+    let op=ir.op
+    let arg=ir.arg
+    let top=0
+    let i=0
+    while i<ir.count {
+        if ir.barrier[i] { top=0 }
+        let tag=op[i]
+        let p=0
+        let q=0
+        if top>0 { p=trail[top-1] }
+        if top>1 { q=trail[top-2] }
+        if ir.pinned[i] {
+            top=0
+        } else if tag==29 {
+            let condition=-1
+            if top>0 && op[p]==16 {
+                condition=p
+            } else if top>1 && op[p]==30 && reset && arg[p]==ir.reset && op[q]==16 {
+                condition=q
+            }
+            if condition>=0 {
+                op[condition]=0
+                if arg[condition]==0 {
+                    op[i]=28
+                    ir.modified[i]=true
+                } else { op[i]=0 }
+                stats.branches=stats.branches+1
+            }
+            top=0
+        } else if tag==28 || tag==31 || tag==37 || tag==44 || tag==7 || tag==8 {
+            top=0
+        } else {
+            if tag==30 {
+                if reset && arg[i]==ir.reset {
+                    if top>0 && op[p]==30 && arg[p]==ir.reset {
+                        op[i]=0
+                        stats.redundant=stats.redundant+1
+                    }
+                } else { top=0 }
+            } else if tag==17 && top>0 && op[p]==17 && arg[i]==arg[p] {
+                op[i]=34
+                ir.modified[i]=true
+                stats.redundant=stats.redundant+1
+            } else if tag==17 && top>1 && op[p]==18 && arg[p]==arg[i] && op[q]==16 {
+                // Immediate store-to-load forwarding. Keep the store.
+                op[i]=16
+                arg[i]=arg[q]
+                ir.modified[i]=true
+                stats.redundant=stats.redundant+1
+            } else if tag==19 && top>0 && op[p]==16 && arg[p]<4194304 {
+                op[i]=17
+                arg[i]=arg[p]
+                ir.modified[i]=true
+                op[p]=0
+                top=top-1
+                stats.direct=stats.direct+1
+            } else if tag==19 && top>=7 && same_read(ir,trail,top) {
+                op[trail[top-3]]=0
+                op[trail[top-2]]=0
+                op[trail[top-1]]=0
+                top=top-3
+                op[i]=34
+                ir.modified[i]=true
+                stats.redundant=stats.redundant+1
+            } else if integer_op(tag) && top>=2 && op[p]==16 {
+                let folded=-1
+                if op[q]==16 { folded=fold(tag,arg[q],arg[p]) }
+                if folded>=0 {
+                    op[p]=0
+                    op[q]=0
+                    op[i]=16
+                    arg[i]=folded
+                    ir.modified[i]=true
+                    top=top-2
+                    stats.folded=stats.folded+1
+                } else if produces(op[q]) && neutral(tag,arg[p]) {
+                    op[p]=0
+                    op[i]=0
+                    top=top-1
+                    stats.identity=stats.identity+1
+                }
+            }
+            if op[i]!=0 {
+                trail[top]=i
+                top=top+1
+            }
+        }
+        i=i+1
+    }
+}
+
+// Iterative reachability over instruction indices. CALL has both a callee
+// edge and a possible return edge. Exported objects and tape loops defer
+// to their normal assembler; they need different entry/edge conventions.
+fn reachable(ir: feed_ir, stats: measures) {
+    if ir.count==0 || ir.blocked { return }
+    let todo=array(int,ir.count)
+    let live=array(bool,ir.count)
+    live[0]=true
+    let n=1
+    let op=ir.op
+    while n>0 {
+        n=n-1
+        let i=todo[n]
+        let tag=op[i]
+        if branch(tag) {
+            let dst=ir.target[ir.arg[i]]-1
+            if dst<ir.count && !live[dst] {
+                todo[n]=dst
+                live[dst]=true
+                n=n+1
+            }
+        }
+        if tag!=28 && tag!=31 && tag!=37 && tag!=44 && i+1<ir.count && !live[i+1] {
+            todo[n]=i+1
+            live[i+1]=true
+            n=n+1
+        }
+    }
+    let k=0
+    while k<ir.count {
+        if !live[k] && op[k]!=0 && !ir.pinned[k] {
+            op[k]=0
+            stats.unreachable=stats.unreachable+1
+        } else if op[k]==28 && !ir.pinned[k] && ir.target[ir.arg[k]]==k+2 {
+            op[k]=0
+            stats.branches=stats.branches+1
+        }
+        k=k+1
+    }
+}
+
+// Rewrite only opcode/argument spans. Text between them, including the
+// original #@ coordinates, comments, label declarations and line endings,
+// is copied literally. A folded expression lives at its operator's location.
+fn serialize(input: input_text, ir: feed_ir) -> int {
+    let out=new sink(1u,array(byte,32768),0)
+    let i=0
+    let start=0
+    let kept=0
+    while i<ir.count {
+        if ir.op[i]!=0 { kept=kept+1 }
+        if ir.op[i]==0 || ir.modified[i] {
+            copy_range(out,input.data,start,ir.first[i])
+            start=ir.last[i]
+            if ir.op[i]==16 {
+                emit_text(out,"LIT ")
+                decimal_out(out,ir.arg[i])
+            } else if ir.op[i]==17 {
+                emit_text(out,"LOAD ")
+                decimal_out(out,ir.arg[i])
+            } else if ir.op[i]==28 {
+                emit_text(out,"JMP ")
+                emit_text(out,ir.names[ir.arg[i]])
+            } else if ir.op[i]==34 { emit_text(out,"DUP") }
+        }
+        i=i+1
+    }
+    copy_range(out,input.data,start,input.size)
+    flush_out(out)
+    return kept
+}
+
+fn main() {
+    let source=receive()
+    let ir=decode(source)
+    let stats=new measures(0,0,0,0,0,0)
+    protect(ir)
+    simplify(ir,stats)
+    reachable(ir,stats)
+    let kept=serialize(source,ir)
+    if trace_on() { counters(stats,ir.count,kept) }
+}

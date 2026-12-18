@@ -1,0 +1,41 @@
+struct Book {
+    data: ints
+    names: strs
+}
+
+fn update(book: Book, x: int) {
+    let child = array(int, 5)
+    child[0] = x
+    book.data = child
+    let names = array(string, 3)
+    names[2] = "a老鸡"
+    book.names = names
+}
+
+fn churn(n: int) {
+    let i = 0
+    let xs = array(int, 3)
+    while i < n {
+        xs = array(int, 2+i%9)
+        if xs[0] != 0 { exit(61) }
+        xs[0] = i+1
+        i = i+1
+    }
+    println(xs[0])
+}
+
+fn main() {
+    let book = new Book(array(int, 2),array(string, 2))
+    gcstep(8)
+    kfc()
+    update(book, 177)
+    churn(76)
+    println(book.data[0])
+    println(book.names[2])
+    kfc()
+    println(book.data[0])
+    println(book.names[2])
+    println(blocks())
+    println(cycles())
+    println(autos())
+}

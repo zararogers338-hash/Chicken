@@ -1,0 +1,433 @@
+#!/usr/bin/env bash
+# Egg is the Linux project and package driver. No manifest code or install hooks.
+set -euo pipefail
+export LC_ALL=C
+unset CDPATH EGG_DRIVER_ROOT EGG_ENTRY_KIND EGG_OBJECT_CACHE EGG_OBJECT_LIST EGG_CAPTURE_MODULES EGG_DIAGNOSTIC_DIR
+umask 022
+tool=$(cd -P -- "$(dirname -- "$0")/.." && pwd)
+lib=$tool/libexec
+kun=$tool/bin/kun
+where=$PWD
+die() { printf 'Egg: %s\n' "$2" >&2; exit "$1"; }
+bad() { die 64 "$*"; }
+usage() {
+    cat <<'HELP'
+Egg 0.31.0 / Kun and Chicken projects
+  egg plan | export                     egg do TASK [--locked] [-O | -O3]
+  egg new [--eggfile] [--lib] [--name NAME] DIR     egg init [--eggfile] [--lib] [--name NAME]
+  egg add NAME[@RANGE] | DIR | FILE.egg | HTTPS_URL --sha256 HEX
+  egg remove NAME                       egg install [--locked]
+  egg update                            egg list | tree
+  egg check | build | run | test | ir   egg pack [FILE.egg]
+  egg publish [DIR | FILE.egg]          egg fetch HTTPS_URL --sha256 HEX
+  egg unpack FILE.egg NEW_DIR           egg doctor | --version
+Projects use Egg.toml by default. Use --eggfile for named tasks.
+Tasks run listed actions in order: install, check, test, build, run.
+Build options: --locked, --checked, --verbose, -O, --opt-stats. Use build --cvm for bytecode.
+Use egg build --b29 or egg build -O3 for a native B-29 application.
+With egg do, --b29 selects the native build steps only.
+Configure a local registry with EGG_REGISTRY or egg --registry DIR COMMAND.
+Pass program arguments with egg run [--locked] -- ARG ...
+publish writes only to the local registry; it never uploads a package.
+HELP
+}
+abspath() { case $1 in /*) printf '%s\n' "$1";; *) printf '%s/%s\n' "$where" "$1";; esac; }
+validate_name() {
+    [[ $1 =~ ^[a-z][a-z0-9_-]{0,23}$ && $1 != local && $1 != std && $1 != chicken ]] ||
+        bad 'package name must match [a-z][a-z0-9_-]{0,23} and not be local/std/chicken'
+}
+require_eggfile() {
+    [[ -f $tool/bin/egg-parse && -x $tool/bin/egg-parse ]] ||
+        die 69 'missing or non-executable bin/egg-parse; restore the parser or run sh build-eggfile.sh'
+    [[ -x $lib/eggfile && -x $lib/egg-manifest ]] ||
+        die 69 'missing Eggfile driver; restore libexec/eggfile and libexec/egg-manifest'
+}
+doctor_eggfile() (
+    require_eggfile
+    # Read an isolated sample through the installed parser and manifest
+    # validator. Only inspect step names; never run a task from a health check.
+    probe=$(mktemp -d)
+    trap 'rm -rf -- "$probe"' EXIT
+    printf '%s\n' 'app "probe" { use "calc" "^0.1.0" task ci { check test build } }' >"$probe/Eggfile"
+    steps=$("$lib/eggfile" steps "$probe/Eggfile" ci) || die 69 'Eggfile parser check failed'
+    [[ $steps == $'check\ntest\nbuild' ]] || die 69 'Eggfile parser returned unexpected task steps'
+    printf '%s\n' 'Eggfile parser: OK'
+)
+plain_dir() {
+    [[ ! -L $1 && ( ! -e $1 || -d $1 ) ]] || die 73 "unsafe project directory $1"
+    mkdir -p -- "$1"
+}
+if [[ ${1:-} == --registry ]]; then
+    [[ $# -ge 3 && -n $2 ]] || bad 'usage: egg --registry DIR COMMAND'
+    EGG_REGISTRY=$2; shift 2
+fi
+reg=${EGG_REGISTRY:-${EGG_HOME:-${HOME:-$PWD}/.local/share/egg}/registry}
+[[ ! $reg =~ [[:cntrl:]] ]] || bad 'invalid registry path'
+export EGG_REGISTRY=$(realpath -ms -- "$(abspath "$reg")")
+cmd=${1:-help}
+if (( $# )); then shift; fi
+case $cmd in
+help|-h|--help) usage; exit 0 ;;
+-V|--version|version) echo 'Egg 0.31.0 (Kun / Chicken 0.31.0)'; exit 0 ;;
+doctor)
+    for t in bash flock awk tsort sha256sum iconv sort mktemp find realpath; do
+        command -v "$t" >/dev/null || die 69 "missing Linux utility $t"
+    done
+    doctor_eggfile
+    "$kun" doctor
+    printf 'Egg local registry: %s\n' "$EGG_REGISTRY"
+    exit 0 ;;
+new|init)
+    kind=bin; name=; dest=; use_dsl=0
+    while (( $# )); do
+        case $1 in
+        --eggfile) use_dsl=1 ;;
+        --lib) kind=lib ;;
+        --bin) kind=bin ;;
+        --name) (( $# > 1 )) || bad 'expected package name'; name=$2; shift ;;
+        -*) bad "unknown option $1" ;;
+        *) [[ -z $dest ]] || bad 'expected one directory'; dest=$1 ;;
+        esac
+        shift
+    done
+    if (( use_dsl )); then require_eggfile; fi
+    if [[ $cmd == init ]]; then
+        dest=${dest:-.}
+        [[ -d $dest && ! -L $dest ]] || die 66 'init requires a real directory'
+    else
+        [[ -n $dest ]] || bad 'usage: egg new [--eggfile] [--lib] DIR'
+        [[ ! -e $dest && ! -L $dest ]] || die 73 "already exists: $dest"
+    fi
+    dest=$(realpath -m -- "$dest")
+    if [[ -z $name ]]; then
+        name=$(printf '%s' "${dest##*/}" | tr A-Z a-z | sed -E 's/[^a-z0-9_-]+/_/g;s/^[^a-z]+//;s/_+$//' | cut -c1-24)
+        name=${name:-myapp}
+    fi
+    validate_name "$name"
+    if [[ $cmd == new ]]; then mkdir -- "$dest"; fi
+    cd "$dest"
+    [[ ! -e Eggfile && ! -L Eggfile && ! -e Egg.toml && ! -L Egg.toml && ! -e Egg.lock && ! -L Egg.lock ]] || die 73 'project files already exist'
+    plain_dir src
+    plain_dir tests
+    set -C
+    if (( use_dsl )); then
+        word=app
+        if [[ $kind == lib ]]; then word=lib; fi
+        printf '%s "%s" {\n    version "0.1.0"\n    task ci { check test build }\n}\n' "$word" "$name" >Eggfile
+    else
+        printf '[package]\nname = "%s"\nversion = "0.1.0"\nkind = "%s"\n\n[dependencies]\n' "$name" "$kind" >Egg.toml
+    fi
+    if [[ $kind == lib ]]; then
+        if [[ ! -e src/lib.kun && ! -L src/lib.kun ]]; then
+            printf 'pub fn double(x: int) -> int {\n    return x * 2\n}\n' >src/lib.kun
+            if [[ ! -e tests/smoke.kun && ! -L tests/smoke.kun ]]; then
+                printf 'import local.lib as api\nfn main() {\n    if api.double(21) != 42 { exit(1) }\n}\n' >tests/smoke.kun
+            fi
+        fi
+    elif [[ ! -e src/main.kun && ! -L src/main.kun ]]; then
+        printf 'fn main() {\n    println("Hello, Kun!")\n}\n' >src/main.kun
+        if [[ ! -e tests/smoke.kun && ! -L tests/smoke.kun ]]; then
+            printf 'fn main() {\n    if 6 * 7 != 42 { exit(1) }\n}\n' >tests/smoke.kun
+        fi
+    fi
+    if [[ $cmd == new ]]; then printf '.egg/\ndist/\n' >.gitignore; fi
+    printf 'Created %s %s in %s\n' "$kind" "$name" "$dest"; exit 0 ;;
+unpack)
+    [[ $# == 2 ]] || bad 'usage: egg unpack FILE.egg NEW_DIR'
+    exec "$lib/egg-archive" unpack "$1" "$2" ;;
+fetch)
+    [[ $# == 3 && $1 == https://* && $2 == --sha256 && -n $3 ]] || bad 'usage: egg fetch HTTPS_URL --sha256 HEX'
+    exec "$lib/egg-publish" "$1" "$3" ;;
+publish)
+    [[ $# -le 1 ]] || bad 'usage: egg publish [DIR|FILE.egg]'
+    if (( $# )); then
+        [[ $1 != *://* ]] || bad 'publish takes a local package'
+        exec "$lib/egg-publish" "$(abspath "$1")"
+    fi ;;
+install|lock|list|tree|update|add|remove|check|build|run|test|ir|pack|plan|export|do) ;;
+*) bad "unknown command $cmd; try egg help" ;;
+esac
+
+project=$(pwd -P)
+while [[ ! -f "$project/Egg.toml" && ! -f "$project/Eggfile" && $project != / ]]; do
+    project=${project%/*}
+    project=${project:-/}
+done
+[[ -f "$project/Egg.toml" || -f "$project/Eggfile" ]] || die 66 'no Eggfile or Egg.toml; use egg new or egg init'
+cd "$project"
+[[ ! -L Egg.toml && ! -L Egg.lock && ! -L src && ! -L tests ]] || die 73 'project inputs must not be symbolic links'
+manifest=Egg.toml
+if [[ -e Eggfile || -L Eggfile ]]; then
+    [[ -f Eggfile && ! -L Eggfile ]] || die 65 'unsafe Eggfile'
+    [[ ! -e Egg.toml ]] || die 65 'choose either Eggfile or Egg.toml'
+    require_eggfile
+    manifest=Eggfile
+fi
+# These actions inspect the project without creating the cache or manifest.
+# Never hold the project lock when invoking a step that acquires it itself.
+case $cmd in
+plan|export)
+    [[ $# == 0 ]] || bad "usage: egg $cmd"
+    if [[ $manifest == Eggfile ]]; then
+        action=plan
+        if [[ $cmd == export ]]; then action=toml; fi
+        exec "$lib/eggfile" "$action" Eggfile
+    fi
+    if [[ $cmd == plan ]]; then exec "$lib/egg-manifest" Egg.toml; fi
+    "$lib/egg-manifest" Egg.toml >/dev/null
+    cat Egg.toml; exit 0 ;;
+do)
+    [[ $manifest == Eggfile ]] || bad 'named tasks require an Eggfile'
+    (( $# >= 1 )) || bad 'usage: egg do TASK [--locked] [-O | -O3]'
+    task=$1; shift
+    install_opts=()
+    common_opts=()
+    native_opts=()
+    for option in "$@"; do
+        case $option in
+            --locked) install_opts=(--locked); common_opts+=("$option") ;;
+            -O3|--b29) native_opts=(--b29) ;;
+            -O|--opt|--opt-stats|--checked) common_opts+=("$option") ;;
+            *) bad 'usage: egg do TASK [--locked] [-O | -O3]' ;;
+        esac
+    done
+    steps=$("$lib/eggfile" steps Eggfile "$task")
+    if (( ${#native_opts[@]} )) && ! grep -Fxq build <<<"$steps"; then
+        bad 'B-29 requires a native build step in this task'
+    fi
+    while IFS= read -r step; do
+        case "$step" in
+        install)
+            "$tool/bin/egg" "$step" "${install_opts[@]}" || die "$?" "task '$task' stopped at '$step'" ;;
+        build)
+            "$tool/bin/egg" "$step" "${common_opts[@]}" "${native_opts[@]}" ||
+                die "$?" "task '$task' stopped at '$step'" ;;
+        check|test|run)
+            "$tool/bin/egg" "$step" "${common_opts[@]}" || die "$?" "task '$task' stopped at '$step'" ;;
+        *) die 65 'invalid task action' ;;
+        esac
+    done <<<"$steps"
+    exit 0 ;;
+esac
+plain_dir .egg
+exec 9<.egg
+flock -x 9
+work=$(mktemp -d -- "$project/.egg/command.XXXXXXXX")
+rollback=0
+cleanup() {
+    if (( rollback )); then mv -fT -- "$work/before" "$project/$manifest"; fi
+    rm -rf -- "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' HUP TERM
+"$lib/egg-manifest" Egg.toml >"$work/meta"
+{
+    IFS=$'\t' read -r _ name
+    IFS=$'\t' read -r _ version
+    IFS=$'\t' read -r _ kind
+} <"$work/meta"
+validate_name "$name"
+src=src/main.kun
+if [[ $kind == lib ]]; then src=src/lib.kun; fi
+resolve() { "$lib/egg-resolve" "$project" "$1" >"$work/selected"; }
+report_deps() {
+    if [[ ! -s $work/selected ]]; then echo 'No dependencies'; return; fi
+    while IFS=$'\t' read -r dep v hash; do printf '%s@%s  %s\n' "$dep" "$v" "$hash"; done <"$work/selected"
+}
+case "$cmd" in
+publish)
+    [[ $kind == lib ]] || bad 'only a library can be published'
+    "$lib/egg-publish" "$project"
+    exit 0 ;;
+pack)
+    [[ $# -le 1 ]] || bad 'usage: egg pack [NEW_FILE.egg]'
+    [[ -f $src && ! -L $src ]] || die 66 "missing $src"
+    if grep -q $'\tpath:' "$work/meta"; then die 65 'replace path dependencies with published versions before packing'; fi
+    if (( $# )); then out=$(abspath "$1"); else plain_dir dist; out=$project/dist/$name-$version.egg; fi
+    "$lib/egg-archive" pack "$project" "$out"
+    sha256sum -- "$out"
+    exit 0 ;;
+add|remove)
+    [[ $# -ge 1 && $# -le 3 ]] || bad 'usage: egg add NAME[@RANGE] | DIR | FILE.egg | HTTPS_URL --sha256 HEX'
+    item=$1
+    path_arg=0
+    if [[ $item == --path && $# == 2 && $cmd == add ]]; then
+        [[ -n $2 ]] || bad 'missing directory for --path'
+        item=$2; path_arg=1; shift
+    fi
+    if [[ $cmd == remove ]]; then
+        [[ $# == 1 ]] || bad 'usage: egg remove NAME'
+        dep=$item; spec=''
+        validate_name "$dep"
+        grep -Fq $'dep\t'"$dep"$'\t' "$work/meta" || die 65 "no direct dependency $dep"
+    elif [[ $path_arg == 0 && ( $item == https://* || $item == *.egg ) ]]; then
+        pin=()
+        if [[ $# -eq 3 && $2 == --sha256 && -n $3 ]]; then pin=("$3")
+        elif [[ $# != 1 || $item == https://* ]]; then bad 'expected --sha256 HEX with HTTPS URL'; fi
+        if [[ $item != https://* ]]; then item=$(abspath "$item"); fi
+        "$lib/egg-publish" "$item" "${pin[@]}" >"$work/published"
+        IFS=$'\t' read -r dep spec _ <"$work/published"
+    elif [[ $path_arg == 1 || $item == */* || $item == . || $item == .. ]]; then
+        [[ $# == 1 && $item != *://* ]] || bad 'invalid package path'
+        path=$(realpath -e -- "$(abspath "$item")") || die 66 'missing package directory'
+        "$lib/egg-manifest" "$path/Egg.toml" >"$work/local"
+        IFS=$'\t' read -r _ dep <"$work/local"
+        spec=path:$(realpath --relative-to="$project" -- "$path")
+    else
+        [[ $# == 1 ]] || bad 'use name@version or name@^version'
+        dep=${item%%@*}
+        spec='*'
+        if [[ $item == *@* ]]; then spec=${item#*@}; fi
+    fi
+    validate_name "$dep"
+    if [[ $cmd == add ]]; then
+        [[ -n $spec && $spec != *'"'* && $spec != *'\'* && ! $spec =~ [[:cntrl:]] ]] || bad 'invalid dependency constraint or path'
+    fi
+    if [[ $manifest == Eggfile ]]; then
+        "$lib/eggfile" edit Eggfile "$dep" "$spec" >"$work/next"
+        "$lib/eggfile" meta "$work/next" >/dev/null
+    else
+        EGG_ADD_NAME=$dep EGG_ADD_REQ=$spec awk '
+        BEGIN { dep=ENVIRON["EGG_ADD_NAME"]; req=ENVIRON["EGG_ADD_REQ"] }
+        /^[ \t]*\[/ { indeps=($0 ~ /^[ \t]*\[dependencies\]/); if(indeps) {
+            print; present=1; if(req!="") printf "%s = \"%s\"\n",dep,req; next
+        }}
+        indeps && $0 ~ "^[ \t]*" dep "[ \t]*=" { next }
+        {print}
+        END { if(!present && req!="") printf "\n[dependencies]\n%s = \"%s\"\n",dep,req }
+    ' Egg.toml >"$work/next"
+        "$lib/egg-manifest" "$work/next" >/dev/null
+    fi
+    chmod --reference="$manifest" "$work/next"
+    cp -p -- "$manifest" "$work/before"
+    rollback=1
+    mv -fT -- "$work/next" "$manifest"
+    resolve normal
+    rollback=0
+    report_deps
+    exit 0 ;;
+esac
+
+mode=normal
+opts=()
+b29=0
+bytecode=0
+export EGG_VERBOSE=0
+forward=0
+program_args=()
+for arg in "$@"; do
+    if (( forward )); then program_args+=("$arg"); continue; fi
+    case "$arg" in
+        --) [[ $cmd == run ]] || bad '-- applies only to egg run'; forward=1 ;;
+        --locked) mode=locked ;;
+        --checked) opts+=(--checked) ;;
+        -O3|--b29)
+            [[ $cmd == build ]] || bad 'B-29 requires egg build'
+            b29=1 ;;
+        -O|--opt|--opt-stats)
+            case $cmd in
+                check|build|run|test|ir) opts+=("$arg") ;;
+                *) bad 'optimization applies only to check, build, run, test and ir' ;;
+            esac ;;
+        --verbose|-v) export EGG_VERBOSE=1 ;;
+        --cvm) [[ $cmd == build ]] || bad '--cvm applies to build only'; bytecode=1 ;;
+        *) bad "unexpected option $arg" ;;
+    esac
+done
+if (( b29 )); then
+    [[ $kind == bin ]] && (( !bytecode )) || bad 'B-29 requires a native application build'
+    opts+=(--b29)
+fi
+if [[ $cmd == update ]]; then [[ $mode != locked ]] || bad 'update changes the lock'; mode=update; fi
+resolve "$mode"
+case "$cmd" in
+    install|lock|list|update) report_deps; exit 0 ;;
+    tree)
+        printf '%s@%s\n' "$name" "$version"
+        while IFS=$'\t' read -r tag val req; do
+            if [[ $tag == dep ]]; then printf '  -> %s %s\n' "$val" "$req"; fi
+        done <"$work/meta"
+        while IFS=$'\t' read -r dep v hash; do
+            printf '%s@%s\n' "$dep" "$v"
+            "$lib/egg-manifest" ".egg/deps/$dep/Egg.toml" | awk -F '\t' '$1=="dep"{print "  -> " $2 " " $3}'
+        done <"$work/selected"
+        exit 0 ;;
+esac
+[[ -f $src && ! -L $src ]] || die 66 "missing $src"
+plain_dir .egg/cache
+plain_dir .egg/build
+export EGG_DRIVER_ROOT=$project EGG_OBJECT_CACHE=$project/.egg/cache EGG_ENTRY_KIND=$kind
+
+# While holding the lock, produce a private linked image, plus an immutable
+# view of the sources for diagnostics. Never run a user application under
+# the project lock, or let a forked process inherit its descriptor.
+prepare_run() {
+    local entry=$1 job=$2 id path
+    mkdir -- "$job" || return
+    EGG_CAPTURE_MODULES=1 "$kun" bytecode "${opts[@]}" "$entry" "$job/image.cvm" 8>"$job/modules" || return
+    cp -- "$entry" "$job/entry.kun" || return
+    while IFS=$'\t' read -r id path; do
+        cp -- "$path" "$job/$id.kun" || return
+    done <"$job/modules"
+}
+release_project() {
+    flock -u 9
+    exec 9<&-
+    unset EGG_DRIVER_ROOT EGG_OBJECT_CACHE EGG_ENTRY_KIND
+}
+run_snapshot() {
+    local entry=$1 job=$2 rc=0
+    shift 2
+    "$tool/seed/egg-system" "$job/image.cvm" "$@" 2>"$job/report" || rc=$?
+    if [[ -s $job/report ]]; then
+        CHICKEN_SOURCE="$entry" CHICKEN_LIB="$tool/stdlib/kun" CHICKEN_MODULES="$job/modules" \
+            EGG_DIAGNOSTIC_DIR="$job" awk -f "$tool/bin/hcl-report.awk" "$job/report" "$job/entry.kun" >&2 ||
+            cat "$job/report" >&2
+    fi
+    return "$rc"
+}
+case "$cmd" in
+check|ir) "$kun" "$cmd" "${opts[@]}" "$src" ;;
+build)
+    out=.egg/build/$name
+    verb=build
+    if [[ $kind == lib ]]; then
+        (( !bytecode )) || bad '--cvm requires a binary package'
+        verb=object; out+=.cho
+    elif (( bytecode )); then verb=bytecode; out+=.cvm; fi
+    # Keep equivalent spellings in one cache, isolated from ordinary -O.
+    if (( b29 )); then
+        plain_dir .egg/cache/b29
+        export EGG_OBJECT_CACHE=$project/.egg/cache/b29
+    fi
+    EGG_OBJECT_LIST="$work/objects" "$kun" "$verb" "${opts[@]}" --force "$src" "$out"
+    mv -fT -- "$work/objects" .egg/build/objects.tsv
+    printf 'Built %s/%s\n' "$project" "$out" ;;
+run)
+    [[ $kind == bin ]] || bad 'a library has no main; use egg test'
+    prepare_run "$src" "$work/run"
+    release_project
+    run_snapshot "$src" "$work/run" "${program_args[@]}" ;;
+test)
+    "$kun" check "${opts[@]}" "$src"
+    export EGG_ENTRY_KIND=bin
+    tests=()
+    if [[ -d tests ]]; then
+        find tests -type f -name '*.kun' -print0 | sort -z >"$work/tests"
+        mapfile -d '' -t tests <"$work/tests"
+    fi
+    # All tests use the same installed graph, even if another command
+    # updates packages while the first test runs.
+    for n in "${!tests[@]}"; do
+        prepare_run "${tests[n]}" "$work/test.$n" </dev/null ||
+            { printf 'FAIL %s\n' "${tests[n]}" >&2; exit 1; }
+    done
+    release_project
+    for n in "${!tests[@]}"; do
+        file=${tests[n]}
+        if run_snapshot "$file" "$work/test.$n" </dev/null; then printf 'PASS %s\n' "$file"
+        else printf 'FAIL %s\n' "$file" >&2; exit 1; fi
+    done
+    printf '%s test file(s) passed\n' "${#tests[@]}" ;;
+esac

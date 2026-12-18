@@ -1,0 +1,108 @@
+No Python in the native compiler PATH
+PASS: VM, standalone, compiler template, direct assembler, memory pipeline and launcher reproduced.
+PASS seed/compiler.cvm = Chicken reconstruction from glyphs
+stage1 using stage0
+Kun CHN3 SSA blocks=23413 operations=59957 values=61074 typed=36848 reused=1680 folded=13 fused=5855 checks_elided=21 splits=0 vm=1647
+Kun CHN3: records=89962 code=3045914 backend=$OUTPUT/stage0/kun-chn3
+Kun CHN3 SSA blocks=14120 operations=16347 values=16470 typed=14505 reused=49 folded=0 fused=553 checks_elided=16 splits=0 vm=8842
+Kun CHN3: records=30942 code=896388 backend=$OUTPUT/stage0/kun-chn3
+Kun CHN3 SSA blocks=14120 operations=16347 values=16471 typed=14506 reused=48 folded=0 fused=553 checks_elided=16 splits=0 vm=8842
+Kun CHN3: records=30942 code=896395 backend=$OUTPUT/stage0/kun-chn3
+stage1 kun-feed-opt
+Kun Feed opt: before=19473 after=17682 folded=36 identity=0 redundant=159 branches=1 unreachable=1556 direct=3
+Kun CHN3 SSA blocks=4833 operations=11128 values=11732 typed=6615 reused=397 folded=0 fused=1697 checks_elided=15 splits=0 vm=909
+Kun CHN3: records=17683 code=577597 backend=$OUTPUT/stage0/kun-chn3
+stage1 kun-chn3
+Kun Feed opt: before=26671 after=24781 folded=36 identity=0 redundant=212 branches=1 unreachable=1600 direct=3
+Kun CHN3 SSA blocks=6793 operations=16136 values=16664 typed=9651 reused=521 folded=0 fused=2157 checks_elided=15 splits=0 vm=830
+Kun CHN3: records=24782 code=820036 backend=$OUTPUT/stage0/kun-chn3
+stage1 kun-ir
+Kun Feed opt: before=14920 after=13329 folded=25 identity=0 redundant=151 branches=2 unreachable=1382 direct=3
+Kun CHN3 SSA blocks=3756 operations=8317 values=8695 typed=4935 reused=361 folded=0 fused=1292 checks_elided=15 splits=0 vm=950
+Kun CHN3: records=13330 code=426065 backend=$OUTPUT/stage0/kun-chn3
+stage1 kun-egraph
+Kun Feed opt: before=15329 after=13472 folded=40 identity=5 redundant=147 branches=2 unreachable=1608 direct=3
+Kun CHN3 SSA blocks=3767 operations=8623 values=9104 typed=4998 reused=374 folded=0 fused=1529 checks_elided=15 splits=0 vm=738
+Kun CHN3: records=13473 code=432892 backend=$OUTPUT/stage0/kun-chn3
+stage1 kun-ssa
+Kun Feed opt: before=21766 after=19362 folded=190 identity=15 redundant=203 branches=1 unreachable=1785 direct=3
+Kun CHN3 SSA blocks=5491 operations=12184 values=12922 typed=7106 reused=498 folded=0 fused=2139 checks_elided=15 splits=0 vm=925
+Kun CHN3: records=19363 code=626222 backend=$OUTPUT/stage0/kun-chn3
+stage1 kun-bind
+Kun Feed opt: before=7101 after=5602 folded=1 identity=0 redundant=49 branches=1 unreachable=1444 direct=3
+Kun CHN3 SSA blocks=1726 operations=3554 values=3601 typed=2116 reused=135 folded=0 fused=431 checks_elided=15 splits=0 vm=683
+Kun CHN3: records=5603 code=172515 backend=$OUTPUT/stage0/kun-chn3
+stage2 using stage1
+Kun CHN3 SSA blocks=23413 operations=59957 values=61074 typed=36848 reused=1680 folded=13 fused=5855 checks_elided=21 splits=0 vm=1647
+Kun CHN3: records=89962 code=3045914 backend=$OUTPUT/stage1/kun-chn3
+Kun CHN3 SSA blocks=14120 operations=16347 values=16470 typed=14505 reused=49 folded=0 fused=553 checks_elided=16 splits=0 vm=8842
+Kun CHN3: records=30942 code=896388 backend=$OUTPUT/stage1/kun-chn3
+Kun CHN3 SSA blocks=14120 operations=16347 values=16471 typed=14506 reused=48 folded=0 fused=553 checks_elided=16 splits=0 vm=8842
+Kun CHN3: records=30942 code=896395 backend=$OUTPUT/stage1/kun-chn3
+stage2 kun-feed-opt
+Kun Feed opt: before=19473 after=17682 folded=36 identity=0 redundant=159 branches=1 unreachable=1556 direct=3
+Kun CHN3 SSA blocks=4833 operations=11128 values=11732 typed=6615 reused=397 folded=0 fused=1697 checks_elided=15 splits=0 vm=909
+Kun CHN3: records=17683 code=577597 backend=$OUTPUT/stage1/kun-chn3
+stage2 kun-chn3
+Kun Feed opt: before=26671 after=24781 folded=36 identity=0 redundant=212 branches=1 unreachable=1600 direct=3
+Kun CHN3 SSA blocks=6793 operations=16136 values=16664 typed=9651 reused=521 folded=0 fused=2157 checks_elided=15 splits=0 vm=830
+Kun CHN3: records=24782 code=820036 backend=$OUTPUT/stage1/kun-chn3
+stage2 kun-ir
+Kun Feed opt: before=14920 after=13329 folded=25 identity=0 redundant=151 branches=2 unreachable=1382 direct=3
+Kun CHN3 SSA blocks=3756 operations=8317 values=8695 typed=4935 reused=361 folded=0 fused=1292 checks_elided=15 splits=0 vm=950
+Kun CHN3: records=13330 code=426065 backend=$OUTPUT/stage1/kun-chn3
+stage2 kun-egraph
+Kun Feed opt: before=15329 after=13472 folded=40 identity=5 redundant=147 branches=2 unreachable=1608 direct=3
+Kun CHN3 SSA blocks=3767 operations=8623 values=9104 typed=4998 reused=374 folded=0 fused=1529 checks_elided=15 splits=0 vm=738
+Kun CHN3: records=13473 code=432892 backend=$OUTPUT/stage1/kun-chn3
+stage2 kun-ssa
+Kun Feed opt: before=21766 after=19362 folded=190 identity=15 redundant=203 branches=1 unreachable=1785 direct=3
+Kun CHN3 SSA blocks=5491 operations=12184 values=12922 typed=7106 reused=498 folded=0 fused=2139 checks_elided=15 splits=0 vm=925
+Kun CHN3: records=19363 code=626222 backend=$OUTPUT/stage1/kun-chn3
+stage2 kun-bind
+Kun Feed opt: before=7101 after=5602 folded=1 identity=0 redundant=49 branches=1 unreachable=1444 direct=3
+Kun CHN3 SSA blocks=1726 operations=3554 values=3601 typed=2116 reused=135 folded=0 fused=431 checks_elided=15 splits=0 vm=683
+Kun CHN3: records=5603 code=172515 backend=$OUTPUT/stage1/kun-chn3
+B-29 native Kun backend (no Python)
+Kun Feed opt: before=3905 after=384 folded=1 identity=0 redundant=3 branches=0 unreachable=3513 direct=3
+Kun CHN3 SSA blocks=139 operations=218 values=220 typed=168 reused=8 folded=0 fused=22 checks_elided=2 splits=0 vm=112
+Kun CHN3: records=385 code=11848 backend=$OUTPUT/toolchain/bin/kun-chn3
+Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0
+Ready for takeoff. CHN3 / x86-64  /tmp/chicken-example/demo
+B-29 native Kun backend (no Python)
+Kun Feed opt: before=19473 after=17682 folded=36 identity=0 redundant=159 branches=1 unreachable=1556 direct=3
+Kun CHN3 SSA blocks=4833 operations=11128 values=11732 typed=6615 reused=397 folded=0 fused=1697 checks_elided=15 splits=0 vm=909
+Kun CHN3: records=17683 code=577597 backend=$OUTPUT/toolchain/bin/kun-chn3
+Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0
+Ready for takeoff. CHN3 / x86-64  $OUTPUT/public/kun-feed-opt
+B-29 native Kun backend (no Python)
+Kun Feed opt: before=26671 after=24781 folded=36 identity=0 redundant=212 branches=1 unreachable=1600 direct=3
+Kun CHN3 SSA blocks=6793 operations=16136 values=16664 typed=9651 reused=521 folded=0 fused=2157 checks_elided=15 splits=0 vm=830
+Kun CHN3: records=24782 code=820036 backend=$OUTPUT/toolchain/bin/kun-chn3
+Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0
+Ready for takeoff. CHN3 / x86-64  $OUTPUT/public/kun-chn3
+B-29 native Kun backend (no Python)
+Kun Feed opt: before=14920 after=13329 folded=25 identity=0 redundant=151 branches=2 unreachable=1382 direct=3
+Kun CHN3 SSA blocks=3756 operations=8317 values=8695 typed=4935 reused=361 folded=0 fused=1292 checks_elided=15 splits=0 vm=950
+Kun CHN3: records=13330 code=426065 backend=$OUTPUT/toolchain/bin/kun-chn3
+Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0
+Ready for takeoff. CHN3 / x86-64  $OUTPUT/public/kun-ir
+B-29 native Kun backend (no Python)
+Kun Feed opt: before=15329 after=13472 folded=40 identity=5 redundant=147 branches=2 unreachable=1608 direct=3
+Kun CHN3 SSA blocks=3767 operations=8623 values=9104 typed=4998 reused=374 folded=0 fused=1529 checks_elided=15 splits=0 vm=738
+Kun CHN3: records=13473 code=432892 backend=$OUTPUT/toolchain/bin/kun-chn3
+Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0
+Ready for takeoff. CHN3 / x86-64  $OUTPUT/public/kun-egraph
+B-29 native Kun backend (no Python)
+Kun Feed opt: before=21766 after=19362 folded=190 identity=15 redundant=203 branches=1 unreachable=1785 direct=3
+Kun CHN3 SSA blocks=5491 operations=12184 values=12922 typed=7106 reused=498 folded=0 fused=2139 checks_elided=15 splits=0 vm=925
+Kun CHN3: records=19363 code=626222 backend=$OUTPUT/toolchain/bin/kun-chn3
+Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0
+Ready for takeoff. CHN3 / x86-64  $OUTPUT/public/kun-ssa
+B-29 native Kun backend (no Python)
+Kun Feed opt: before=7101 after=5602 folded=1 identity=0 redundant=49 branches=1 unreachable=1444 direct=3
+Kun CHN3 SSA blocks=1726 operations=3554 values=3601 typed=2116 reused=135 folded=0 fused=431 checks_elided=15 splits=0 vm=683
+Kun CHN3: records=5603 code=172515 backend=$OUTPUT/toolchain/bin/kun-chn3
+Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0
+Ready for takeoff. CHN3 / x86-64  $OUTPUT/public/kun-bind
+PASS native stage1 = stage2, public compiler regenerates all Kun tools; demo = 42

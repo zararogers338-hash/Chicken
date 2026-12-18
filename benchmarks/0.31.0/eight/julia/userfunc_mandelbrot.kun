@@ -1,0 +1,43 @@
+fn mand(x: float, y: float, cap: int) -> int {
+    let re = x
+    let im = y
+    let steps = 0
+    let tmp = 0.0
+    while steps < cap {
+        if re*re+im*im > 4.0 {
+            return steps
+        }
+        tmp = re*re-im*im+x
+        im = re*im+im*re+y
+        re = tmp
+        steps = steps+1
+    }
+    return steps
+}
+fn main() {
+    let t = 0
+    let cap = 0
+    let total = 0
+    let x = 0
+    let y = 0
+    let a = array(int,546)
+    while t < 1000 {
+        cap = int(read())
+        x = 0
+        while x < 26 {
+            y = 0
+            while y < 21 {
+                a[x*21+y] = mand(-2.0+float(x)*0.1,-1.0+float(y)*0.1,cap)
+                y = y+1
+            }
+            x = x+1
+        }
+        x = 0
+        while x < 546 {
+            total = total+a[x]
+            x = x+1
+        }
+        t = t+1
+    }
+    println(total)
+}

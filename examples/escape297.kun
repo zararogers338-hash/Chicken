@@ -1,0 +1,16 @@
+// Only the projected coordinates escape each iteration.
+struct point { x: int, y: int }
+
+fn main() {
+    let sum = 0
+    let i = 0
+    while i < 100000 {
+        let p = new point(i, i + 1)
+        let q: point = p
+        let r = q
+        let next = new point(r.y, q.x + 2)
+        sum = sum + next.x + next.y
+        i = i + 1
+    }
+    println(sum)
+}

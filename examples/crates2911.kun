@@ -1,0 +1,52 @@
+// 三种上报记录的字段结构相同，箱内鸡蛋的数量各不相同。
+import std.json
+
+struct Report {
+    id: int
+    eggs: int
+}
+struct Crate {
+    report: Report
+    count: int
+}
+
+fn unpack(box: Crate) -> int {
+    return box.report.eggs * box.count
+}
+
+fn main() {
+    let rows = array(string,3)
+    rows[0] = "{\"station\":\"northern-henhouse-01\",\"stock\":{\"eggs\":7}}"
+    rows[1] = "{\"station\":\"southern-henhouse-02\",\"stock\":{\"eggs\":12}}"
+    rows[2] = "{\"station\":\"central-henhouse-03\",\"stock\":{\"eggs\":5}}"
+
+    let jobs = List<int>()
+    let i = 0
+    while i < 600 {
+        jobs.push(i)
+        i = i+1
+    }
+
+    let total = 0
+    i = 0
+    while i < jobs.len() {
+        let id = jobs.get(i)
+        match json.parse(rows[id%3]) {
+            Ok(doc) => {
+                let stock = json.get(doc,0,"stock")
+                match json.int(doc,json.get(doc,stock,"eggs")) {
+                    Ok(n) => {
+                        let report = new Report(id,n)
+                        let box = new Crate(report,1)
+                        total = total + unpack(box)
+                    }
+                    Err(reason) => { println(reason) }
+                }
+            }
+            Err(problem) => { println(problem) }
+        }
+        i = i+1
+    }
+    println(jobs.len())
+    println(total)
+}

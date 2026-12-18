@@ -1,0 +1,111 @@
+{
+  "row": {
+    "name": "matmul",
+    "scale": "1500 × 1500",
+    "kind": "adapted",
+    "verified": true,
+    "note": "250 分块计算完整矩阵，两个矩阵分别按 1 与 2 缩放。",
+    "rounds": 3,
+    "kun_ms": 3345.652333,
+    "kun_kib": 3504,
+    "v8_ms": 3928.257911,
+    "v8_kib": 58020,
+    "c_ms": 213.303013,
+    "c_kib": 3232
+  },
+  "cpu": 16,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 3345652333,
+        "peak_kib": 3504,
+        "length": 36,
+        "sha256": "fe457b68e58d4fd1c0e642bcd1eb539829b2d6661aaba656b7f4ef0b95c9454a",
+        "head": "-287.000333333314\n-599249916.999916\n"
+      },
+      {
+        "elapsed_ns": 3376831974,
+        "peak_kib": 3504,
+        "length": 36,
+        "sha256": "fe457b68e58d4fd1c0e642bcd1eb539829b2d6661aaba656b7f4ef0b95c9454a",
+        "head": "-287.000333333314\n-599249916.999916\n"
+      },
+      {
+        "elapsed_ns": 3344167359,
+        "peak_kib": 3504,
+        "length": 36,
+        "sha256": "fe457b68e58d4fd1c0e642bcd1eb539829b2d6661aaba656b7f4ef0b95c9454a",
+        "head": "-287.000333333314\n-599249916.999916\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 3890509941,
+        "peak_kib": 57880,
+        "length": 37,
+        "sha256": "70a513fcfce6926201542985a768ccb69f8117784c023dd7a96cc962392ba619",
+        "head": "-287.0003333333136\n-599249916.999916\n"
+      },
+      {
+        "elapsed_ns": 3928257911,
+        "peak_kib": 58020,
+        "length": 37,
+        "sha256": "70a513fcfce6926201542985a768ccb69f8117784c023dd7a96cc962392ba619",
+        "head": "-287.0003333333136\n-599249916.999916\n"
+      },
+      {
+        "elapsed_ns": 4064251537,
+        "peak_kib": 60176,
+        "length": 37,
+        "sha256": "70a513fcfce6926201542985a768ccb69f8117784c023dd7a96cc962392ba619",
+        "head": "-287.0003333333136\n-599249916.999916\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 210307179,
+        "peak_kib": 3232,
+        "length": 40,
+        "sha256": "92ac7f7ee0582dbf48359dfa2d26c6a68dcf465627227a3f4c7c70c7334574aa",
+        "head": "-287.00033333331362\n-599249916.99991596\n"
+      },
+      {
+        "elapsed_ns": 220570485,
+        "peak_kib": 3232,
+        "length": 40,
+        "sha256": "92ac7f7ee0582dbf48359dfa2d26c6a68dcf465627227a3f4c7c70c7334574aa",
+        "head": "-287.00033333331362\n-599249916.99991596\n"
+      },
+      {
+        "elapsed_ns": 213303013,
+        "peak_kib": 3232,
+        "length": 40,
+        "sha256": "92ac7f7ee0582dbf48359dfa2d26c6a68dcf465627227a3f4c7c70c7334574aa",
+        "head": "-287.00033333331362\n-599249916.99991596\n"
+      }
+    ]
+  },
+  "params": null,
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=13707 out=565 transport=start\nKun opt: 5223 -> 3383 instructions | folded=14 identity=0 branches=2 dead_blocks=221 jumps=4 direct_loads=5 duplicate_resets=17 inlined=0 scalar_slots=0 clean_resets=63 forwarded=6 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=16924 out=1829 transport=reuse\nKun native: CHN3 3384 records, 95048 bytes; groups=856 register_ops=2559 typed=61 fp=9 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=53 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2559 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=29 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=93 fast_barrier_sites=93 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=1 elided_backups=0 tiny_bump_sites=3 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=1 tiered_regions=3 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=3 jit_extended=0 jit_direct=1 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=1 workspace_regions=2 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=3 pinned_fp=0 fission=0 nest_loops=6 nest_depth=3 nest_phi=11 nest_defs=45 range_hoists=6 checked_indices=0 tiled=1 interchanged=0 fp_ops=5 fp_locals=2 num_bytes=11336 num_versions=3 ymm_fp=2 zmm_fp=2 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=4 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/bt/tmpp09e0rsw/matmul-\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "matmul-.kun": "b9d73ccd7193ae30bed44b93501307913b1ac3fff9a6a0f9955a470a4a422755",
+    "matmul-.cjs": "b64f63302a01f0c87c60c07920247f0e1a9f596296bc9976317bd09881951b5d",
+    "matmul-.c": "dfcd00440b6077da0635120390644060cd42ef7b40a447ae8850e4da96d432a2"
+  },
+  "native": {
+    "kun": "cef2e90a94b1df5fbb67133ea32591a46f442e1d339228506218d415bd4d8e85",
+    "c": "933c4da379618d8a6c444bc06f617fb6a620119e3d274f55aab54bc9c0e8b1f8"
+  }
+}

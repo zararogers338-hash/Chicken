@@ -1,0 +1,240 @@
+// std.fs. Each request packs exactly one path or two NUL-terminated paths.
+// The public API never exposes descriptors. Failed operations return Err.
+fn fs_error(code: int) -> string {
+    if code == -2 {
+        return "no such file or directory"
+    }
+    if code == -13 || code == -1 {
+        return "permission denied"
+    }
+    if code == -17 {
+        return "destination already exists"
+    }
+    if code == -18 {
+        return "cannot rename across filesystems"
+    }
+    if code == -20 {
+        return "not a directory"
+    }
+    if code == -21 {
+        return "is a directory"
+    }
+    if code == -22 {
+        return "invalid path or not a regular file"
+    }
+    if code == -24 {
+        return "too many open files"
+    }
+    if code == -28 {
+        return "no space left on device"
+    }
+    if code == -30 {
+        return "read-only filesystem"
+    }
+    if code == -36 {
+        return "path too long"
+    }
+    if code == -38 {
+        return "operation unavailable"
+    }
+    if code == -39 {
+        return "directory not empty"
+    }
+    if code == -40 {
+        return "symbolic link refused"
+    }
+    return "filesystem operation failed"
+}
+
+fn fs_status(code: int) -> Result<int, string> {
+    if code < 0 {
+        return Err(fs_error(code))
+    }
+    return Ok(code)
+}
+
+// Check UTF-8 scalar encodings including overlong forms and surrogates.
+fn fs_utf8(s: string) -> bool {
+    let i = 0
+    while i < len(s) {
+        let c = int(s[i])
+        i = i + 1
+        if c >= 128 {
+            if c < 194 || c > 244 || i >= len(s) {
+                return false
+            }
+            let b = int(s[i])
+            if ((c == 224 && b < 160) || (c == 237 && b > 159) ||
+                (c == 240 && b < 144) || (c == 244 && b > 143)) {
+                return false
+            }
+            let end = i + 1
+            if c >= 224 {
+                end = end + 1
+            }
+            if c >= 240 {
+                end = end + 1
+            }
+            if end > len(s) {
+                return false
+            }
+            while i < end {
+                let next = int(s[i])
+                if next < 128 || next > 191 {
+                    return false
+                }
+                i = i + 1
+            }
+        }
+    }
+    return true
+}
+
+fn fs_request(op: int, arg: int, path: string, dest: string) -> int {
+    if len(path) == 0 || (op == 14 && len(dest) == 0) {
+        return -22
+    }
+    if len(path) > 4095 || len(dest) > 4095 {
+        return -36
+    }
+    if !fs_utf8(path) || !fs_utf8(dest) {
+        return -22
+    }
+    let count = len(path) + 1
+    let arg16 = arg
+    if op == 14 {
+        arg16 = count
+        count = count + len(dest) + 1
+    }
+    // Fresh byte arrays are zero-filled. Linux validates both path boundaries.
+    let packet = array(byte, count)
+    let i = 0
+    while i < len(path) {
+        if path[i] == byte(0) {
+            return -22
+        }
+        packet[i] = path[i]
+        i = i + 1
+    }
+    i = 0
+    while i < len(dest) {
+        if dest[i] == byte(0) {
+            return -22
+        }
+        packet[len(path) + 1 + i] = dest[i]
+        i = i + 1
+    }
+    let value = readn(1263861760u + uint(op) * 65536u + uint(arg16), packet)
+    if value > 9223372036854775807u {
+        return -1 - int(18446744073709551615u - value)
+    }
+    return int(value)
+}
+
+fn fs_exists(path: string) -> bool {
+    return fs_request(8, 0, path, "") >= 0
+}
+
+fn fs_is_dir(path: string) -> bool {
+    return fs_request(8, 0, path, "") == 16384
+}
+
+fn fs_size(path: string) -> Result<int, string> {
+    return fs_status(fs_request(9, 0, path, ""))
+}
+
+fn fs_mkdir(path: string) -> Result<int, string> {
+    return fs_status(fs_request(11, 0, path, ""))
+}
+
+fn fs_remove(path: string) -> Result<int, string> {
+    return fs_status(fs_request(12, 0, path, ""))
+}
+
+fn fs_rmdir(path: string) -> Result<int, string> {
+    return fs_status(fs_request(13, 0, path, ""))
+}
+
+fn fs_rename(path: string, dest: string) -> Result<int, string> {
+    return fs_status(fs_request(14, 0, path, dest))
+}
+
+fn fs_read_text(path: string) -> Result<string, string> {
+    let fd = fs_request(10, 0, path, "")
+    if fd < 0 {
+        return Err(fs_error(fd))
+    }
+    let data = array(byte, 0)
+    let used = 0
+    let chunk = array(byte, 4096)
+    let n = readn(uint(fd), chunk)
+    while n != 0u {
+        if n > 4096u {
+            close(uint(fd))
+            return Err("read failed")
+        }
+        if used + int(n) > 131072 {
+            close(uint(fd))
+            return Err("text exceeds 131072 bytes")
+        }
+        if used + int(n) > len(data) {
+            let cap = len(data) * 2
+            if cap == 0 {
+                cap = 4096
+            }
+            data = resize(data, cap)
+        }
+        let i = 0
+        while i < int(n) {
+            data[used + i] = chunk[i]
+            i = i + 1
+        }
+        used = used + int(n)
+        n = readn(uint(fd), chunk)
+    }
+    if close(uint(fd)) != 1u {
+        return Err("close failed")
+    }
+    let text_value = freeze(data, used)
+    if !fs_utf8(text_value) {
+        return Err("invalid UTF-8")
+    }
+    return Ok(text_value)
+}
+
+fn fs_output(path: string, value: string, mode: int) -> Result<int, string> {
+    if !fs_utf8(value) {
+        return Err("invalid UTF-8")
+    }
+    let chunk = array(byte, 4096)
+    let fd = fs_request(10, mode, path, "")
+    if fd < 0 {
+        return Err(fs_error(fd))
+    }
+    let pos = 0
+    while pos < len(value) {
+        let n = 0
+        while n < 4096 && n + pos < len(value) {
+            chunk[n] = value[pos + n]
+            n = n + 1
+        }
+        let wrote = writen(uint(fd), chunk, uint(n))
+        if wrote == 0u || wrote > uint(n) {
+            close(uint(fd))
+            return Err("write failed")
+        }
+        pos = pos + int(wrote)
+    }
+    if close(uint(fd)) != 1u {
+        return Err("close failed")
+    }
+    return Ok(pos)
+}
+
+fn fs_write_text(path: string, value: string) -> Result<int, string> {
+    return fs_output(path, value, 2)
+}
+
+fn fs_append_text(path: string, value: string) -> Result<int, string> {
+    return fs_output(path, value, 1)
+}

@@ -1,0 +1,198 @@
+{
+  "compiler": "0.31.0",
+  "toolchain_freeze": "2026-12-18 18:17:28 CST (UTC+08:00)",
+  "cpu": 8,
+  "checks": [
+    {
+      "name": "recursion_fibonacci",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 30.787635,
+      "kun_031_ms": 41.628861,
+      "ratio": 0.7395742823710695
+    },
+    {
+      "name": "parse_integers",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 29.901437,
+      "kun_031_ms": 35.076798,
+      "ratio": 0.8524562874866743
+    },
+    {
+      "name": "print_to_file",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 25.839397,
+      "kun_031_ms": 23.617141,
+      "ratio": 1.0940950473217737
+    },
+    {
+      "name": "userfunc_mandelbrot",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 61.699453,
+      "kun_031_ms": 68.292302,
+      "ratio": 0.9034613154495801
+    },
+    {
+      "name": "recursion_quicksort",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 70.122101,
+      "kun_031_ms": 87.65216,
+      "ratio": 0.8000042554570247
+    },
+    {
+      "name": "iteration_pi_sum",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 5.640178,
+      "kun_031_ms": 5.694602,
+      "ratio": 0.9904428790633656
+    },
+    {
+      "name": "matrix_statistics",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 32.457008,
+      "kun_031_ms": 34.286686,
+      "ratio": 0.9466359040940848
+    },
+    {
+      "name": "matrix_multiply",
+      "verified": 15,
+      "cpu": 8,
+      "rss_cpu": 8,
+      "kun_030_ms": 989.016046,
+      "kun_031_ms": 1005.175317,
+      "ratio": 0.9839239277699057
+    }
+  ],
+  "inputs": [
+    {
+      "name": "iteration_pi_sum.c",
+      "sha256": "821232cbda5adb5678c3181ff42b6513223ef5198bf1278aaf800d650289f997"
+    },
+    {
+      "name": "iteration_pi_sum.js",
+      "sha256": "ebdc7d01068defa8ae9f4427cceea2ff77398d83c1000d4b4f22036dd41356a3"
+    },
+    {
+      "name": "iteration_pi_sum.kun",
+      "sha256": "1fd091d998c58acaeef7bb6fd3b3178c430c5035b0033d85a46711fc681fa957"
+    },
+    {
+      "name": "matrix_multiply.c",
+      "sha256": "db9f7c961f565603521dfc332f547aab73c1ef86bb0a61d2c99054675064aa06"
+    },
+    {
+      "name": "matrix_multiply.js",
+      "sha256": "2ed65af56ee6ad08ea3e8f6cc5ff21f913f83eeb35bb3701d9e561100c451414"
+    },
+    {
+      "name": "matrix_multiply.kun",
+      "sha256": "0e31bd13f8f1f9df1738ff51f9a5627c5eda360b26df3c8789ba5d57b1b22aa0"
+    },
+    {
+      "name": "matrix_statistics.c",
+      "sha256": "9c8fc8ea4458f0a6d38df5136bfde6c574c7e97515a02eb14cf384973ac113e2"
+    },
+    {
+      "name": "matrix_statistics.js",
+      "sha256": "ceb8d364f34e5a5c7e943f126d6c6d47dbc0d8afbe0de2c0d6931f0d862e02f1"
+    },
+    {
+      "name": "matrix_statistics.kun",
+      "sha256": "54be1d951d74a6a48e3f40057b6f55b33a06c32f20894fabdc724554b3a83d39"
+    },
+    {
+      "name": "parse_integers.c",
+      "sha256": "f2396cb90b4fe11e50365846ade499e4b132b333249f6e865bd26c67fa1cd379"
+    },
+    {
+      "name": "parse_integers.js",
+      "sha256": "8d0c0c8e5930bbfcbf839e8a2f0a4b5b459962fddc8f07706c6ec5b67a0f7685"
+    },
+    {
+      "name": "parse_integers.kun",
+      "sha256": "b258ed4d5bdafa2969529a0ad6538b7d7882b8044ad8ee8380769cd9a015bdc6"
+    },
+    {
+      "name": "print_to_file.c",
+      "sha256": "9d3c6a2a88f5238bcba5b8695541d3d3361986498c2cde805f87fdcb9bd77ae2"
+    },
+    {
+      "name": "print_to_file.js",
+      "sha256": "e38782dda162fdba1a198bf65a16a8dad292b96243f2593765edb6b6b1ed1e9c"
+    },
+    {
+      "name": "print_to_file.kun",
+      "sha256": "17ad4e54e007f6f0c8b70cc9fd82012d7d69cb8c6759f5ccaf998d93f3029975"
+    },
+    {
+      "name": "recursion_fibonacci.c",
+      "sha256": "8fd1dc692f0cef68c15fc962c3cde315dfe708eb5e5bc99c6e3f7115edea8338"
+    },
+    {
+      "name": "recursion_fibonacci.js",
+      "sha256": "d447c9f49360e1be81819a6a0fab0246f361c5ed3cdd8605716b93a6b56f843f"
+    },
+    {
+      "name": "recursion_fibonacci.kun",
+      "sha256": "9418f2eb7b05caa78c4beb08e8fde17c0638354132c3515c979a7567dd046a5c"
+    },
+    {
+      "name": "recursion_quicksort.c",
+      "sha256": "e2c8eb955f2e9bbd2ed2a73a09a4689ebf4c1fa7b592c8170071760befccc799"
+    },
+    {
+      "name": "recursion_quicksort.js",
+      "sha256": "f89ebeffe715579f552e98fd6072c3e23385d654f476bbd7d1bfd2823b2d2e77"
+    },
+    {
+      "name": "recursion_quicksort.kun",
+      "sha256": "8623cb6005bf517fd1afd53675306cdf370f7e0d02185d711422eb7243b3f4ae"
+    },
+    {
+      "name": "rss.py",
+      "sha256": "d4f9557da6e960c2a06456f266b8eabd9d9744ed250b42bb90ed11848e289ab4"
+    },
+    {
+      "name": "run.py",
+      "sha256": "72451c0548187eb44fafc083d6fe9341c54873cc64f697b8da96ccf9311b3b58"
+    },
+    {
+      "name": "userfunc_mandelbrot.c",
+      "sha256": "25f02af2a904631112ffaeb5efda232de600835f1de365258fcd8258ceac6594"
+    },
+    {
+      "name": "userfunc_mandelbrot.js",
+      "sha256": "ae9d228c84544b1783d2a0015933a9c1e368392b721cd1daf8dce03686d98bf3"
+    },
+    {
+      "name": "userfunc_mandelbrot.kun",
+      "sha256": "46abefbca394bf5ae4d697deafe2d95e6729191ff7e067b28c65fa06cb7bbdc8"
+    },
+    {
+      "name": "verify.py",
+      "sha256": "4d898d922cc445f7bc50990378a659a090ef5103bb426f9edae9c09eaa796d6b"
+    }
+  ],
+  "compiler_manifest_sha256": "65d88f68710c8746a892867d0f80f4ff713a013f0baf32f30912c530854bafa8",
+  "compiler_manifest_items": 360,
+  "final_runtime_sha256": "09606be532b0c85b33009585f4f4ecd52c319d207c21dd82cc4b7c6995d3ffcd",
+  "native_driver_sha256": "16f8834e27e81e3a1aa4565e67bf43085072db4d2c638b42f1699f33dc7456a8",
+  "kun_high_sha256": "ac4cd85e6b41fd0eff8dd307db717206a642011623375c0cd9c778741e326a58",
+  "node_sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "hardware": "AMD Ryzen 9 9955HX3D",
+  "instructions": "KUN_NATIVE_PASSES=required KUN_PASS_TRACE=1 kun build --b29 --opt-stats, gcc -O3 -march=native -ffp-contract=off, node v24.19.0"
+}

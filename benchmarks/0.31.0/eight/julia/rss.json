@@ -1,0 +1,170 @@
+[
+  {
+    "name": "recursion_fibonacci",
+    "language": "kun",
+    "peak_kib": 1176,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "recursion_fibonacci",
+    "language": "v8",
+    "peak_kib": 53296,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "recursion_fibonacci",
+    "language": "c",
+    "peak_kib": 1696,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "parse_integers",
+    "language": "kun",
+    "peak_kib": 4504,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "parse_integers",
+    "language": "v8",
+    "peak_kib": 55260,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "parse_integers",
+    "language": "c",
+    "peak_kib": 1692,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "print_to_file",
+    "language": "kun",
+    "peak_kib": 1176,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "print_to_file",
+    "language": "v8",
+    "peak_kib": 56540,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "print_to_file",
+    "language": "c",
+    "peak_kib": 1636,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "userfunc_mandelbrot",
+    "language": "kun",
+    "peak_kib": 1176,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "userfunc_mandelbrot",
+    "language": "v8",
+    "peak_kib": 56396,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "userfunc_mandelbrot",
+    "language": "c",
+    "peak_kib": 1696,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "recursion_quicksort",
+    "language": "kun",
+    "peak_kib": 1712,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "recursion_quicksort",
+    "language": "v8",
+    "peak_kib": 56748,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "recursion_quicksort",
+    "language": "c",
+    "peak_kib": 1696,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "iteration_pi_sum",
+    "language": "kun",
+    "peak_kib": 1172,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "iteration_pi_sum",
+    "language": "v8",
+    "peak_kib": 55336,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "iteration_pi_sum",
+    "language": "c",
+    "peak_kib": 1696,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "matrix_statistics",
+    "language": "kun",
+    "peak_kib": 1432,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "matrix_statistics",
+    "language": "v8",
+    "peak_kib": 56532,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "matrix_statistics",
+    "language": "c",
+    "peak_kib": 2192,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "matrix_multiply",
+    "language": "kun",
+    "peak_kib": 3504,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "matrix_multiply",
+    "language": "v8",
+    "peak_kib": 60016,
+    "cpu": 8,
+    "rc": 0
+  },
+  {
+    "name": "matrix_multiply",
+    "language": "c",
+    "peak_kib": 3232,
+    "cpu": 8,
+    "rc": 0
+  }
+]

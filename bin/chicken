@@ -1,0 +1,568 @@
+#!/bin/sh
+# CLI only: compilation and execution are still handled by Chicken's tools.
+set -eu
+case $0 in */*) bindir=${0%/*} ;; *) bindir=. ;; esac
+root=$(CDPATH= cd -- "$bindir/.." && pwd)
+tmp=
+stage=
+trap '[ -z "$stage" ] || rm -f -- "$stage"; [ -z "$tmp" ] || rm -rf -- "$tmp"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+help() {
+    cat <<'HELP'
+Chicken 0.31.0 developer CLI — Linux x86-64
+  chicken new [--typed] PROJECT_DIR
+  chicken check [-O] [--checked] SOURCE
+  chicken ir [-O] [--checked] SOURCE       # basic blocks and source positions
+  chicken run [-O] [--checked] SOURCE_OR_CVM [-- ARG ...]
+  chicken trace [-O] [--checked] SOURCE
+  chicken fmt|lsp|debug ...              # Kun editor tools (see kun help)
+  chicken format SOURCE.kun|SOURCE.chh    # canonical glyphs for the entry unit
+  chicken build [-O] [--checked] [--force] SOURCE OUTPUT
+  chicken build --bootstrap [--force] [--checked] SOURCE.kun OUTPUT
+  chicken build (--b29|-O3) [--opt-stats] [--checked] [--force] SOURCE [OUTPUT]
+  chicken bytecode [-O] [--checked] [--force] SOURCE OUTPUT.cvm
+  chicken object [-O] [--checked] [--force] SOURCE OUTPUT.cho
+  chicken link [--force] OUTPUT.cvm ENTRY.cho [LIBRARY.cho ...]
+  chicken std [MODULE ...]                    # list modules or emit typed HCL
+  chicken doctor
+  chicken --version
+
+SOURCE: .kun (Kun), .chh or .chh4 (HCL), .ch (four-glyph core), .feed (readable core).
+Start HCL with (typed) for static types, or use chicken new --typed.
+--checked traps unsigned +, - and * overflow in HCL at runtime.
+-O or --opt enables IR optimization for .kun, .chh and .chh4 sources.
+--opt-stats implies -O and reports per-unit statistics to stderr.
+B-29 Superfortress / 轰炸鸡 0.31.0: --b29 and -O3 select the same CHN3 build.
+Without OUTPUT, B-29 strips the last source extension and keeps the source directory.
+Optimized build uses the x86-64 register backend if GNU as and objcopy are installed.
+No output file is overwritten unless --force is explicit.
+HELP
+}
+die() { printf 'Chicken: %s\n' "$2" >&2; exit "$1"; }
+need_tmp() { if [ -z "$tmp" ]; then tmp=$(mktemp -d "${TMPDIR:-/tmp}/chicken.XXXXXXXX"); fi; }
+readable() { [ -f "$1" ] && [ -r "$1" ] || die 66 "cannot read $1"; }
+mode=keep
+parse_force() { [ "${1:-}" != --force ] || mode=force; }
+# Diagnostic formatting is optional; a successful build needs no awk.
+report_source() {
+    [ -s "$tmp/report" ] || return 0
+    case $1 in /*) file=$1;; *) file=./$1;; esac
+    if command -v awk >/dev/null 2>&1 && [ -f "$file" ]; then
+        CHICKEN_SOURCE="$1" CHICKEN_LIB="$root/stdlib/kun" CHICKEN_MODULES="$tmp/modules.list" LC_ALL=C awk -f "$root/bin/hcl-report.awk" "$tmp/report" "$file" >&2 ||
+            cat "$tmp/report" >&2
+    else
+        printf '%s\n' "$1" >&2
+        cat "$tmp/report" >&2
+    fi
+}
+translate() {
+    stage_rc=0
+    if [ "$1" = kun-front ] && [ "$bootstrap" = on ]; then
+        (cd "$root" && exec "$frontdir/kun-front-core") <"$2" >"$3" 2>"$tmp/report" || stage_rc=$?
+    elif [ "$bootstrap" = on ] && { [ "$1" = kun-high ] || [ "$1" = kun-high-checked ]; }; then
+        "$frontdir/$1" <"$2" >"$3" 2>"$tmp/report" || stage_rc=$?
+    elif [ "$1" = kun-front ]; then
+        # Resolve built-in libraries relative to the installed tools. Preserve
+        # the caller's working directory for the compiled user program.
+        (cd "$root" && exec ./bin/kun-front) <"$2" >"$3" 2>"$tmp/report" || stage_rc=$?
+    else
+        "$root/bin/$1" <"$2" >"$3" 2>"$tmp/report" || stage_rc=$?
+    fi
+    report_source "${4:-$2}"
+    if [ "$stage_rc" -ne 0 ]; then exit "$stage_rc"; fi
+}
+# IR is an opt-in step on generated Feed. Keep the unoptimized bootstrap
+# path independent of Python and always give the trace mapper the final Feed.
+inspect_ir() {
+    set -- --unit="$src"
+    case $opt in off) set -- "$@" --no-opt ;; stats) set -- "$@" --stats ;; esac
+    if [ "$cmd" = ir ]; then set -- "$@" --listing "$tmp/ir"; fi
+    if [ "$frontend" = chicken-high-checked ]; then set -- "$@" --checked; fi
+    python3 -I -S -B "$root/tools/kun_opt.py" "$@" <"$tmp/core.feed" >"$tmp/optimized.feed" || exit "$?"
+    mv -f -- "$tmp/optimized.feed" "$tmp/core.feed" || exit "$?"
+}
+# The original source is always checked first. Only adopt a record-split
+# candidate after the same native checker accepts the transformed unit.
+split_records() {
+    [ "$opt" != off ] && [ -r "$root/tools/kun_sroa.py" ] || return 0
+    grep -qx new "$tmp/kun.chh" || return 0
+    if command -v awk >/dev/null 2>&1; then
+        LC_ALL=C awk '$0=="new" && prev ~ /^#[0-9]+:/ && substr(prev,2)+0 < 1000000 {found=1;exit} {prev=$0} END{exit !found}' "$tmp/kun.chh" || return 0
+    fi
+    set --
+    if [ "$opt" = stats ]; then set -- --stats; fi
+    if python3 -I -S -B "$root/tools/kun_sroa.py" "$@" <"$tmp/kun.chh" >"$tmp/candidate.chh" 2>"$tmp/split.report" &&
+       [ -s "$tmp/candidate.chh" ] &&
+       "$root/bin/$kunpass" <"$tmp/candidate.chh" >"$tmp/candidate.feed" 2>"$tmp/check.report"; then
+        mv -f -- "$tmp/candidate.feed" "$tmp/high.feed" || exit "$?"
+        if [ "$opt" = stats ]; then cat "$tmp/split.report" >&2; fi
+    elif [ "$opt" = stats ]; then
+        printf '%s\n' 'Kun SROA: records=0 fields=0 reads=0' >&2
+    fi
+}
+lower() {
+    src=$1; readable "$src"; need_tmp
+    case "$src" in
+        *.kun|*.chh|*.chh4)
+            case "$src" in
+                *.kun)
+                    translate kun-front "$src" "$tmp/kun.chh"
+                    case "$frontend" in chicken-high-checked) kunpass=kun-high-checked ;; *) kunpass=kun-high ;; esac
+                    if [ -n "${EGG_DRIVER_ROOT:-}" ] || grep -Eq '^@(import|export) ' "$tmp/kun.chh"; then
+                        [ "$bootstrap" != on ] || die 65 'bootstrap accepts a single unit without project imports'
+                        "$root/libexec/kun-project" "$src" "$tmp" "$kunpass" "$cmd" "$opt" || exit "$?"
+                        linked=1
+                        return 0
+                    fi
+                    translate "$kunpass" "$tmp/kun.chh" "$tmp/high.feed" "$src"
+                    split_pending=off
+                    if [ "$cmd" = build ] && [ "$b29" = on ] && [ "${KUN_REFERENCE:-0}" != 1 ] && [ "${KUN_INLINE_SROA:-1}" != 0 ]; then
+                        split_pending=on
+                    else
+                        split_records
+                    fi
+                    ;;
+                *.chh|*.chh4)
+                    # Only the Kun object driver selects the Kun layout here.
+                    # The CHO1 linker itself still rejects every mixed layout.
+                    pass=$frontend
+                    if [ "$kun_object" = 1 ]; then
+                        case "$frontend" in chicken-high-checked) pass=kun-high-checked ;; *) pass=kun-high ;; esac
+                    fi
+                    translate "$pass" "$src" "$tmp/high.feed" ;;
+            esac
+            cat -- "$tmp/high.feed" "$root/view/aviary.feed" >"$tmp/core.feed" || return "$?"
+            if [ "$bootstrap" = on ]; then
+                "$passdir/kun-feed-opt" <"$tmp/core.feed" >"$tmp/optimized.feed" || fail_stage "$?" 'Kun Feed optimization'
+                [ -s "$tmp/optimized.feed" ] || die 65 'bootstrap produced empty Feed'
+                "$root/bin/kun-feed25" <"$tmp/optimized.feed" >"$tmp/result" || fail_stage "$?" 'bootstrap assembly'
+                linked=2
+                return 0
+            fi
+            if [ "$cmd" = build ] && [ "$opt" != off ] &&
+               [ "${KUN_REFERENCE:-0}" != 1 ] && [ -x "$root/bin/kun-feed25" ] &&
+               { [ "${KUN_NATIVE_BACKEND:-auto}" = auto ] || [ "${KUN_NATIVE_BACKEND:-auto}" = register ]; } &&
+               command -v as >/dev/null 2>&1 && command -v objcopy >/dev/null 2>&1; then
+                set -- --from-feed "$root/seed/egg-app" "$tmp/core.feed"
+                if [ "$b29" = on ]; then set -- "$@" --b29; fi
+                if [ "$opt" = stats ]; then set -- "$@" --stats; fi
+                case "$src" in *.kun) set -- "$@" --kun "$tmp/kun.chh";; esac
+                if [ "${split_pending:-off}" = on ]; then set -- "$@" --split-high "$kunpass"; fi
+                rc=0
+                python3 -I -S -B "$root/tools/driver310.py" "$@" >"$tmp/native" || rc=$?
+                if [ "$rc" = 0 ]; then linked=3; return 0; fi
+                # Let the reference tools diagnose unsupported Feed forms.
+                if [ "$rc" != 75 ]; then exit "$rc"; fi
+                if [ "${split_pending:-off}" = on ]; then
+                    split_records
+                    cat -- "$tmp/high.feed" "$root/view/aviary.feed" >"$tmp/core.feed"
+                fi
+            fi
+            if [ "$opt" != off ] || [ "$cmd" = ir ]; then inspect_ir; fi
+            # Fast assembly applies only to generated Feed for standalone units.
+            # Keep the canonical four-symbol pipeline for raw input, objects and
+            # any rejected or unsupported unit. Its diagnostics remain authoritative.
+            if [ "$cmd" != object ] && [ "${KUN_REFERENCE:-0}" != 1 ] &&
+               [ -x "$root/bin/kun-feed25" ] &&
+               "$root/bin/kun-feed25" <"$tmp/core.feed" >"$tmp/result"; then
+                linked=2
+                return 0
+            fi
+            "$root/bin/chicken-feed" <"$tmp/core.feed" >"$tmp/source.ch" || return "$?"
+            core="$tmp/source.ch"; mapped=$src
+            ;;
+        *.feed)
+            translate chicken-feed "$src" "$tmp/source.ch"
+            core="$tmp/source.ch"; mapped=$src
+            ;;
+        *.ch) core=$src; mapped=$src ;;
+        *) die 64 "unknown source extension: $src" ;;
+    esac
+}
+fail_stage() { rc=$1; step=$2; printf 'Chicken: %s failed for %s\n' "$step" "$source" >&2; exit "$rc"; }
+unit_candidate() {
+    [ "$bootstrap" != on ] || return 1
+    [ "$opt" = off ] && [ "${KUN_REFERENCE:-0}" != 1 ] &&
+        [ -z "${EGG_DRIVER_ROOT:-}" ] && [ -x "$root/bin/kun-unit" ] || return 1
+    case $1 in *.kun) [ -f "$1" ] ;; *) return 1 ;; esac
+}
+compile_unit() {
+    src=$1; shift
+    if [ "$frontend" = chicken-high-checked ]; then set -- "$@" --checked; fi
+    "$root/bin/kun-unit" "$@" "$src"
+}
+compile() {
+    source=$1; shift
+    linked=0
+    case $cmd in
+        run|check|bytecode|build)
+            if unit_candidate "$source"; then
+                need_tmp
+                if compile_unit "$source" >"$tmp/result" 2>/dev/null; then
+                    linked=2
+                    return 0
+                fi
+            fi ;;
+    esac
+    lower "$source" || fail_stage "$?" 'source translation'
+    if [ "$linked" -ne 0 ]; then return 0; fi
+    step=$1
+    case "$source" in *.ch|*.feed) annotated=yes ;; *) annotated=no ;; esac
+    if [ "$step" = chickenc ] && [ "$annotated" = yes ]; then
+        core_rc=0
+        "$root/bin/chickenc" <"$core" >"$tmp/result" 2>"$tmp/report" || core_rc=$?
+        if [ "$core_rc" -ne 0 ]; then
+            report_source "$source"
+            exit "$core_rc"
+        fi
+    else
+        "$root/bin/$step" <"$core" >"$tmp/result" || fail_stage "$?" "$step"
+    fi
+}
+want_output() {
+    target=$1; shift
+    for input do
+        if [ "$input" -ef "$target" ]; then die 73 "output is also an input: $target"; fi
+    done
+    [ ! -L "$target" ] || die 73 "output is a symbolic link: $target"
+    if [ -e "$target" ]; then
+        [ "$mode" = force ] && [ -f "$target" ] || die 73 "output already exists: $target"
+    fi
+    [ -d "$(dirname -- "$target")" ] || die 73 "output directory does not exist: $target"
+}
+publish() {
+    payload=$1 rights=$2
+    if [ -f "$tmp/modules.list" ]; then
+        while IFS="$(printf '\t')" read -r mod modpath; do
+            if [ "$target" -ef "$modpath" ]; then die 73 "output aliases imported module: $modpath"; fi
+        done <"$tmp/modules.list"
+    fi
+    # Stage in the destination directory: no partially copied final executable.
+    stage=$(mktemp -- "$(dirname -- "$target")/.chicken-stage.XXXXXXXX") ||
+        die 73 "cannot stage output: $target"
+    cat -- "$payload" >"$stage" || die 74 "cannot write output: $target"
+    chmod "$rights" "$stage" || die 74 "cannot set mode: $target"
+    if [ "$mode" = force ]; then
+        mv -fT -- "$stage" "$target" || die 73 "cannot replace output: $target"
+    else
+        ln -T -- "$stage" "$target" 2>/dev/null || die 73 "cannot create output: $target"
+        rm -f -- "$stage"
+    fi
+    stage=
+}
+cmd=${1:-help}; [ "$#" -eq 0 ] || shift
+kun_object=0
+if [ "$cmd" = --kun-object ]; then cmd=object; kun_object=1; fi
+frontend=chicken-high-debug
+b29=off
+bootstrap=off
+opt=off
+publish_native() {
+    publish "$tmp/native" 755
+    if [ "$b29" = on ]; then
+        printf '%s\n' 'Chicken B-29 Superfortress / 轰炸鸡 · 0.31.0' >&2
+        printf 'Ready for takeoff. CHN3 / x86-64  %s\n' "$target" >&2
+    fi
+}
+case "$cmd" in
+    check|run|trace|ir|build|object|bytecode)
+        while [ "$#" -gt 0 ]; do
+            case "$1" in
+                --bootstrap)
+                    [ "$cmd" = build ] || die 64 '--bootstrap requires build'
+                    bootstrap=on ;;
+                -O3|--b29)
+                    [ "$cmd" = build ] || die 64 'B-29 (--b29 or -O3) requires build'
+                    b29=on
+                    if [ "$opt" != stats ]; then opt=on; fi ;;
+                -O|--opt) if [ "$opt" != stats ]; then opt=on; fi ;;
+                --opt-stats) opt=stats ;;
+                --checked) frontend=chicken-high-checked ;;
+                --force)
+                    case "$cmd" in
+                        build|object|bytecode) mode=force ;;
+                        *) die 64 '--force applies to build, object and bytecode' ;;
+                    esac ;;
+                *) break ;;
+            esac
+            shift
+        done
+        if [ "$b29" = on ] && [ "$bootstrap" = off ];then
+            route=${KUN_B29_BACKEND:-auto}
+            case "$route" in
+                auto) if ! command -v python3 >/dev/null 2>&1 || [ ! -f "$root/tools/driver310.py" ];then route=native;fi ;;
+                native|extended) ;;
+                *) die 64 "KUN_B29_BACKEND expects auto, native or extended" ;;
+            esac
+            if [ "$route" = native ]; then
+                [ "${KUN_NATIVE_BACKEND:-auto}" != legacy ] || die 64 'B-29 requires CHN3'
+                if [ "$#" = 1 ];then
+                    case "$1" in *.kun|*.chh|*.chh4)
+                        out=${1%.*}
+                        case "$out" in ''|*/|.|..|*/.|*/..) die 64 'B-29 requires an explicit output for this source name' ;; esac
+                        set -- "$1" "$out" ;;
+                    esac
+                fi
+                if [ "$opt" = stats ];then export KUN_PASS_TRACE=1;fi
+                printf 'B-29 native Kun backend (no Python)\n' >&2
+                bootstrap=on;opt=off
+            fi
+        fi
+        if [ "$bootstrap" = on ]; then
+            [ "$opt" = off ] || die 64 '--bootstrap already selects an optimizing backend'
+            case ${1:-} in *.kun|*.chh|*.chh4) ;; *) die 64 'bootstrap expects Kun or HCL' ;; esac
+            passdir=${KUN_BOOTSTRAP_ROOT:-$root/bin}
+            frontdir=$root/bin
+            passdir=$(CDPATH= cd -- "$passdir" && pwd) || die 69 'bootstrap directory not found'
+            if [ -x "$passdir/kun-front-core" ] && [ -x "$passdir/kun-high" ] && [ -x "$passdir/kun-high-checked" ]; then
+                frontdir=$passdir
+            fi
+            for tool in kun-chn3 kun-feed-opt; do
+                [ -x "$passdir/$tool" ] || die 69 "bootstrap missing $passdir/$tool"
+            done
+            for tool in as objcopy; do
+                command -v "$tool" >/dev/null 2>&1 || die 69 "bootstrap requires GNU $tool"
+            done
+        fi
+        if [ "$b29" = on ] && [ "$bootstrap" = off ]; then
+            case ${KUN_NATIVE_BACKEND:-auto} in
+                auto|register) ;;
+                legacy) die 64 'B-29 requires CHN3. Unset KUN_NATIVE_BACKEND=legacy.' ;;
+                *) die 64 'KUN_NATIVE_BACKEND expects auto, legacy or register' ;;
+            esac
+            for tool in as objcopy; do
+                command -v "$tool" >/dev/null 2>&1 || die 69 "B-29 requires GNU $tool"
+            done
+            for helper in kun_native kun_ir kfc_abi b29_json b29_strings b29_egraph b29_maps b29_plan b29_memory b29_types kun_arrays271 b29_simd b29_ssa b29_stream b29_eqopt b29_linked b29_value kun_equiv; do
+                [ -r "$root/tools/$helper.py" ] || die 69 "B-29 missing tools/$helper.py"
+            done
+            if [ "$#" = 1 ]; then
+                case "$1" in
+                    *.kun|*.chh|*.chh4)
+                        out=${1%.*}
+                        case "$out" in ''|*/|.|..|*/.|*/..) die 64 'B-29 requires an explicit output for this source name' ;; esac
+                        set -- "$1" "$out" ;;
+                esac
+            fi
+        fi
+        if [ "$opt" != off ] || [ "$cmd" = ir ]; then
+            case "${1:-}" in
+                *.kun|*.chh|*.chh4) ;;
+                *) die 64 'IR and optimization require .kun, .chh or .chh4 source' ;;
+            esac
+            command -v python3 >/dev/null 2>&1 || die 69 'IR and optimization require Python 3.10+'
+            [ -r "$root/tools/kun_opt.py" ] || die 69 'missing tools/kun_opt.py'
+        fi
+        if [ "$frontend" = chicken-high-checked ]; then
+            case "${1:-}" in
+                *.kun|*.chh|*.chh4) ;;
+                *) die 64 '--checked requires .kun, .chh or .chh4' ;;
+            esac
+        fi ;;
+esac
+case "$cmd" in
+    help|-h|--help) help ;;
+    version|-V|--version) printf '%s\n' 'Chicken 0.31.0 (Linux x86-64)' ;;
+    fmt|lsp|debug) exec "$root/bin/kun" "$cmd" "$@" ;;
+    std) exec "$root/bin/chicken-std" "$@" ;;
+    doctor)
+        [ "$#" -eq 0 ] || die 64 'usage: chicken doctor'
+        printf 'Target: Linux x86-64; host: %s %s\n' "$(uname -s)" "$(uname -m)"
+        [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || die 69 'unsupported host for bundled executables'
+        need_tmp
+        printf '🐓🐓\n' | "$root/bin/chickenc" >"$tmp/doctor.cvm"
+        "$root/seed/egg" "$tmp/doctor.cvm"
+        printf 'Core compiler + seed: OK\n'
+        [ -x "$root/seed/egg-system" ] && [ -r "$root/seed/egg-app" ] || die 69 'missing Linux system runtime'
+        "$root/seed/egg-system" "$tmp/doctor.cvm"
+        printf 'Linux VM and application runtime: OK\n'
+        printf '(typed) (fn main () (print (+ (as float (- 1 2)) 1.5)))\n' >"$tmp/doctor.chh"
+        compile "$tmp/doctor.chh" chickenc
+        [ "$("$root/seed/egg" "$tmp/result")" = 0.5 ] || die 70 'typed arithmetic check failed'
+        printf 'Typed HCL + Int64 + Float64: OK\n'
+        printf '(typed) (fn main () (gcstep 1) (drop (array int 2)) (let a (array int 3)) (print (autos)) (print (blocks)))\n' >"$tmp/heap.chh"
+        compile "$tmp/heap.chh" chickenc
+        [ "$("$root/seed/egg" "$tmp/result")" = 11 ] || die 70 'KFC automatic collection check failed'
+        printf 'KFC 2.0: OK\n'
+        if command -v ldd >/dev/null 2>&1 && ldd "$root/seed/egg-window" 2>/dev/null | grep -q 'libSDL2.* => /'; then
+            printf 'Optional SDL2 library found; no display test performed.\n'
+        else
+            printf 'Optional SDL2 library not confirmed; core CLI does not need it.\n'
+        fi
+        ;;
+    new)
+        template=legacy
+        if [ "${1:-}" = --typed ]; then
+            template=typed
+            shift
+        fi
+        [ "$#" -eq 1 ] || die 64 'usage: chicken new [--typed] PROJECT_DIR'
+        dest=$1; need_tmp
+        if [ "$template" = typed ]; then
+            cat >"$tmp/main.chh" <<'SOURCE'
+(typed)
+(struct point (int x) (int y))
+(fn main ()
+    (let p (new point -1 2))
+    (print (+ (field p x) (field p y)))
+    (putc 10))
+SOURCE
+        else
+            cat >"$tmp/main.chh" <<'SOURCE'
+# This editable view can be canonicalized with chicken format.
+(fn main ()
+    (text "Hello, Chicken!\n"))
+SOURCE
+        fi
+        "$root/bin/chicken-high-encode" <"$tmp/main.chh" >"$tmp/main.chh4"
+        mkdir -- "$dest" || die 73 "cannot create new project directory: $dest"
+        if ! cp -- "$tmp/main.chh" "$tmp/main.chh4" "$dest/"; then
+            die 74 "project created but writing sources failed: $dest"
+        fi
+        printf 'Created %s/main.chh (edit) and main.chh4 (canonical).\n' "$dest"
+        ;;
+    format)
+        [ "$#" -eq 1 ] || die 64 'usage: chicken format SOURCE.chh'
+        readable "$1"
+        case "$1" in *.kun|*.chh|*.chh4) ;; *) die 64 'format expects .kun, .chh or .chh4' ;; esac
+        need_tmp
+        case "$1" in
+            *.kun)
+                compile "$1" chickenc
+                translate chicken-high-encode "$tmp/kun.chh" "$tmp/canonical" "$1"
+                ;;
+            *) translate chicken-high-encode "$1" "$tmp/canonical" ;;
+        esac
+        cat -- "$tmp/canonical"
+        ;;
+    ir)
+        [ "$#" -eq 1 ] || die 64 'usage: chicken ir [-O] [--checked] SOURCE'
+        compile "$1" chickenc
+        cat -- "$tmp/ir"
+        ;;
+    check)
+        [ "$#" -eq 1 ] || die 64 'usage: chicken check SOURCE'
+        compile "$1" chickenc
+        printf 'OK: %s\n' "$1"
+        ;;
+    run)
+        [ "$#" -ge 1 ] || die 64 'usage: chicken run SOURCE_OR_CVM [-- ARG ...]'
+        entry=$1; shift
+        if [ "$#" -gt 0 ]; then
+            [ "$1" = -- ] || die 64 'separate program arguments with --'
+            shift
+        fi
+        case "$entry" in
+            *.cvm) readable "$entry"; "$root/seed/egg-system" "$entry" "$@" ;;
+            *.kun|*.chh|*.chh4)
+                compile "$entry" chickenc
+                rc=0
+                "$root/seed/egg-system" "$tmp/result" "$@" 2>"$tmp/report" || rc=$?
+                report_source "$entry"
+                exit "$rc" ;;
+            *) compile "$entry" chickenc; "$root/seed/egg-system" "$tmp/result" "$@" ;;
+        esac
+        ;;
+    trace)
+        [ "$#" -eq 1 ] || die 64 'usage: chicken trace SOURCE'
+        compile "$1" chickenc
+        rc=0
+        "$root/seed/egg-system" --trace "$tmp/result" 2>"$tmp/trace.tsv" || rc=$?
+        case "$source" in
+            *.kun|*.chh|*.chh4)
+                CHICKEN_SOURCE="$source" CHICKEN_LIB="$root/stdlib/kun" CHICKEN_MODULES="$tmp/modules.list" LC_ALL=C awk -v status="$rc" -f "$root/bin/hcl-trace.awk" \
+                    "$tmp/core.feed" "$tmp/trace.tsv" >&2
+                exit "$rc" ;;
+        esac
+        case "$source" in
+            *.feed)
+                LC_ALL=C awk 'BEGIN { pc=0 } { sub(/#.*/, ""); if (NF && $1 != "LABEL")
+                    print (pc++) "\t" NR "\t" match($0, /[^ \t\r]/) }
+                    END { print pc "\t0\t0" }' <"$source" >"$tmp/map.tsv" ;;
+            *) "$root/bin/chicken-map" <"$core" >"$tmp/map.tsv" ;;
+        esac
+        if [ "$rc" -ne 0 ]; then
+            if [ "$rc" -eq 70 ]; then
+                pc=$(awk -F '\t' '$1 ~ /^[0-9]+$/ && NF >= 3 { last=$1 } END { print last }' "$tmp/trace.tsv")
+                location=$(awk -F '\t' -v pc="$pc" 'pc!="" && $1==pc && $2>0 { print $2 ":" $3 }' "$tmp/map.tsv")
+                if [ -n "$location" ]; then
+                    printf 'Chicken: runtime fault near %s:%s (PC %s)\n' "$mapped" "$location" "$pc" >&2
+                fi
+            fi
+            tail -n 12 -- "$tmp/trace.tsv" >&2
+            exit "$rc"
+        fi
+        printf 'Trace: PC, opcode, depth, top if present; map: PC → line:byte-column (%s)\n' "$mapped" >&2
+        awk -F '\t' 'FNR==NR { line[$1]=$2 ":" $3; next } { print $0 "\t" line[$1] }' "$tmp/map.tsv" "$tmp/trace.tsv" >&2
+        ;;
+    build|object|bytecode)
+        [ "$#" -eq 2 ] || die 64 "usage: chicken $cmd [--force] SOURCE OUTPUT"
+        want_output "$2" "$1"
+        if [ "$cmd" = bytecode ]; then
+            if [ "$mode" = keep ] && unit_candidate "$1" &&
+               compile_unit "$1" --publish "$2" 2>/dev/null; then exit 0; fi
+            compile "$1" chickenc
+            publish "$tmp/result" 644
+        elif [ "$cmd" = build ]; then
+            compile "$1" chickenc
+            if [ "$bootstrap" = on ]; then
+                "$root/libexec/kun-chn3-link" "$root" "$passdir" "$tmp" || fail_stage "$?" 'bootstrap CHN3 emission'
+                publish_native
+                exit 0
+            fi
+            if [ "$linked" = 3 ]; then publish_native; exit 0; fi
+            backend=${KUN_NATIVE_BACKEND:-auto}
+            case "$backend" in auto|legacy|register) ;; *) die 64 'KUN_NATIVE_BACKEND expects auto, legacy or register' ;; esac
+            if [ "$opt" != off ] && [ "$backend" != legacy ] && command -v as >/dev/null 2>&1 && command -v objcopy >/dev/null 2>&1; then
+                original=$1
+                set -- "$root/seed/egg-app" "$tmp/result"
+                if [ "$b29" = on ]; then set -- "$@" --b29; fi
+                if [ "$opt" = stats ]; then set -- "$@" --stats; fi
+                case "$original" in
+                    *.kun)
+                        if [ "$linked" != 1 ]; then
+                            set -- "$@" --feed "$tmp/core.feed" --kun "$tmp/kun.chh" --kfc-source "$tmp/high.feed"
+                        elif [ "$b29" = on ]; then
+                            set -- "$@" --linked-kun
+                        fi ;;
+                esac
+                python3 -I -S -B "$root/tools/driver310.py" "$@" > "$tmp/native" ||
+                    fail_stage "$?" 'register allocation or native generation'
+            else
+                if [ "$opt" != off ] && [ "$backend" = register ]; then die 69 'register backend requires GNU as and objcopy'; fi
+                if [ "$opt" = stats ]; then echo 'Kun native: CHN2 compatibility backend' >&2; fi
+                "$root/bin/chicken-native" 3<"$root/seed/egg-app" <"$tmp/result" >"$tmp/native" ||
+                    fail_stage "$?" 'native generation'
+            fi
+            publish_native
+        else
+            compile "$1" chicken-object
+            publish "$tmp/result" 644
+        fi
+        ;;
+    link)
+        parse_force "${1:-}"; [ "$mode" = keep ] || shift
+        [ "$#" -ge 2 ] || die 64 'usage: chicken link [--force] OUTPUT.cvm ENTRY.cho [LIBRARY.cho ...]'
+        output=$1; shift
+        want_output "$output" "$@"
+        for f do readable "$f"; done
+        need_tmp
+        cat -- "$@" >"$tmp/all.cho"
+        link_status=0
+        "$root/bin/chicken-link" <"$tmp/all.cho" >"$tmp/result" 2>"$tmp/link.log" || link_status=$?
+        if [ "$link_status" -ne 0 ]; then
+            cat "$tmp/link.log" >&2
+            case "$(cat "$tmp/link.log")" in
+                'LINK 5') printf '%s\n' 'Incompatible HCL heap layouts. Rebuild all modules with Chicken 0.15.' >&2 ;;
+                'LINK 4') printf '%s\n' 'Check the parameter and return types, module mode and signature records.' >&2 ;;
+                'LINK 3') printf '%s\n' 'Check the public number and argument count of each imported function.' >&2 ;;
+            esac
+            exit "$link_status"
+        fi
+        publish "$tmp/result" 644
+        ;;
+    *) die 64 "unknown command: $cmd (see chicken help)" ;;
+esac

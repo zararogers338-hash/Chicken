@@ -1,0 +1,113 @@
+{
+  "row": {
+    "name": "nbody",
+    "scale": "50000000",
+    "kind": "adapted",
+    "verified": true,
+    "note": "以相邻步距离为初值做四轮牛顿迭代求平方根，核对两次能量。",
+    "rounds": 3,
+    "kun_ms": 13604.065159,
+    "kun_kib": 1432,
+    "v8_ms": 7952.036739,
+    "v8_kib": 55480,
+    "c_ms": 4790.801805,
+    "c_kib": 1696
+  },
+  "cpu": 26,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 13604065159,
+        "peak_kib": 1432,
+        "length": 38,
+        "sha256": "a03d96e9faaf15c77ae4667f87f9fbdebceea517f27df0c69fb6b5432c38adc3",
+        "head": "-0.169084859420006\n-0.163676521041944\n"
+      },
+      {
+        "elapsed_ns": 12503494744,
+        "peak_kib": 1428,
+        "length": 38,
+        "sha256": "a03d96e9faaf15c77ae4667f87f9fbdebceea517f27df0c69fb6b5432c38adc3",
+        "head": "-0.169084859420006\n-0.163676521041944\n"
+      },
+      {
+        "elapsed_ns": 14117683208,
+        "peak_kib": 1432,
+        "length": 38,
+        "sha256": "a03d96e9faaf15c77ae4667f87f9fbdebceea517f27df0c69fb6b5432c38adc3",
+        "head": "-0.169084859420006\n-0.163676521041944\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 7952036739,
+        "peak_kib": 55480,
+        "length": 42,
+        "sha256": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71",
+        "head": "-0.16908485942000592\n-0.16367652104194425\n"
+      },
+      {
+        "elapsed_ns": 7854340299,
+        "peak_kib": 55504,
+        "length": 42,
+        "sha256": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71",
+        "head": "-0.16908485942000592\n-0.16367652104194425\n"
+      },
+      {
+        "elapsed_ns": 8261024065,
+        "peak_kib": 55480,
+        "length": 42,
+        "sha256": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71",
+        "head": "-0.16908485942000592\n-0.16367652104194425\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 4790801805,
+        "peak_kib": 1696,
+        "length": 42,
+        "sha256": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71",
+        "head": "-0.16908485942000592\n-0.16367652104194425\n"
+      },
+      {
+        "elapsed_ns": 4665084994,
+        "peak_kib": 1696,
+        "length": 42,
+        "sha256": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71",
+        "head": "-0.16908485942000592\n-0.16367652104194425\n"
+      },
+      {
+        "elapsed_ns": 5011463349,
+        "peak_kib": 1696,
+        "length": 42,
+        "sha256": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71",
+        "head": "-0.16908485942000592\n-0.16367652104194425\n"
+      }
+    ]
+  },
+  "params": {
+    "N": 50000000
+  },
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=23646 out=775 transport=start\nKun opt: 8063 -> 6177 instructions | folded=45 identity=0 branches=1 dead_blocks=219 jumps=3 direct_loads=5 duplicate_resets=13 inlined=0 scalar_slots=0 clean_resets=65 forwarded=6 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=30894 out=2637 transport=reuse\nKun native: CHN3 6178 records, 225232 bytes; groups=1379 register_ops=4250 typed=152 fp=122 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=315 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=4250 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=8 adaptive=1 small_json_sites=0 barrier_sites=144 fast_barrier_sites=144 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=8 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=3 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=3 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=3 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=3 pinned_fp=0 fission=0 nest_loops=8 nest_depth=3 nest_phi=45 nest_defs=140 range_hoists=64 checked_indices=0 tiled=0 interchanged=0 fp_ops=74 fp_locals=12 num_bytes=23632 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=9 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/fk/tmpdyf7dwjo/nbody-50000000\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "nbody-50000000.cjs": "52933c46f61740dc91b0e8e93366161992868dbeb1aff778a7df7f3408ee2133",
+    "nbody-50000000.c": "5d8819f40abe520b885a463dbf7fe9450b530a430eb302200b1389d903f96809",
+    "nbody-50000000.kun": "5a1256b4701dddad5583c1f46f2f6405f1153e6dda5651e62f346151c6c017e6"
+  },
+  "native": {
+    "kun": "fd955289f131d1d01abe054ff0a7ff7c6d488fe83ac732ddc2734b5a38bb526c",
+    "c": "1b8d305ca54de5a2130f39f0abe8331cf68f8ac689e7503d76498c7c6b45591b"
+  }
+}

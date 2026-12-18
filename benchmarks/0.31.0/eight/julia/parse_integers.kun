@@ -1,0 +1,51 @@
+// Format a 32-bit unsigned value in base 16, then parse the resulting string.
+fn hexstr(n: int) -> string {
+    let alphabet = "0123456789abcdef"
+    let width = 1
+    let work = n
+    while work >= 16 {
+        width = width+1
+        work = work/16
+    }
+    let buf = array(byte,width)
+    let pos = width
+    work = n
+    while pos > 0 {
+        pos = pos-1
+        buf[pos] = alphabet[work%16]
+        work = work/16
+    }
+    return freeze(buf,width)
+}
+fn number(s: string) -> int {
+    let i = 0
+    let d = 0
+    let n = 0
+    while i < len(s) {
+        d = int(s[i])
+        if d >= 97 {
+            d = d-87
+        } else {
+            d = d-48
+        }
+        n = n*16+d
+        i = i+1
+    }
+    return n
+}
+fn main() {
+    let n = int(read())
+    let sum = 0
+    let i = 0
+    let decoded = 0
+    while i < 100000 {
+        n = (1664525*n+1013904223)%4294967296i
+        decoded = number(hexstr(n))
+        if decoded != n {
+            exit(1)
+        }
+        sum = sum+decoded
+        i = i+1
+    }
+    println(sum)
+}

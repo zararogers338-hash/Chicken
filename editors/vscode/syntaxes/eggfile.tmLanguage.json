@@ -1,0 +1,32 @@
+{
+  "scopeName": "source.eggfile",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign",
+      "match": "#.*$"
+    },
+    {
+      "name": "comment.line.double-slash.eggfile",
+      "match": "//.*$"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.eggfile",
+      "match": "\\b(?:app|lib|version|task|use|path)\\b"
+    },
+    {
+      "name": "support.function.eggfile",
+      "match": "\\b(?:install|check|test|build|run)\\b"
+    }
+  ]
+}

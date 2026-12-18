@@ -1,0 +1,27 @@
+interface Rule { fn step(self, x: int) -> int }
+struct Inc { d: int }
+struct Scale { m: int }
+struct Minus { n: int }
+impl Rule for Inc {fn step(self, x:int)->int {return x+self.d}}
+impl Rule for Scale {fn step(self, x:int)->int {return x*self.m}}
+impl Rule for Minus {fn step(self, x:int)->int {return x-self.n}}
+fn plus(k:int)->Fn<int,int> {return (n:int)=>n+k}
+
+fn main() {
+    let a:Rule=new Inc(3)
+    let b:Rule=new Scale(2)
+    let c:Rule=new Minus(4)
+    let current:Rule=a
+    let add=plus(2)
+    let sum=0
+    let i=0
+    kfc()
+    while i<1500000 {
+        if i%3==0 {current=a}
+        else if i%3==1 {current=b}
+        else {current=c}
+        sum=sum+add(current.step(i))
+        i=i+1
+    }
+    println(sum)
+}

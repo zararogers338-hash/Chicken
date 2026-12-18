@@ -1,0 +1,38 @@
+import std.json
+import std.fs
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+fn once(text_value: string) {
+    match json.parse(text_value) {
+        Ok(doc) => print(json.stringify(doc))
+        Err(e) => exit(65)
+    }
+}
+fn main() {
+    let n = num(0)
+    match fs.read_text("sample.json") {
+        Ok(src) => {
+            once(src)
+            println()
+            print("[")
+            let i = 0
+            while i<n {
+                if i>0 { print(",") }
+                once(src)
+                i=i+1
+            }
+            println("]")
+        }
+        Err(reason) => exit(64)
+    }
+}

@@ -1,0 +1,44 @@
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+// e = 1 + (1 + (1 + ... / 3) / 2) / 1. Eight guard blocks.
+fn main() {
+    let n = num(0)
+    let size = (n + 7) / 8 + 8
+    let a = array(int, size)
+    a[0] = 1
+    let k = n / 3 + 200
+    let i = 0
+    let remain = 0
+    while k > 0 {
+        i = 0
+        remain = 0
+        while i < size {
+            let x = remain * 100000000 + a[i]
+            a[i] = x / k
+            remain = x % k
+            i = i + 1
+        }
+        a[0] = a[0] + 1
+        k = k - 1
+    }
+    print(a[0])
+    i = 1
+    let power = 10000000
+    while i < n {
+        print(a[1 + (i - 1)/8] / power % 10)
+        power = power / 10
+        if power == 0 { power = 10000000 }
+        i = i + 1
+    }
+    println()
+}

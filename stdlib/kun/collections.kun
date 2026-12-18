@@ -1,0 +1,262 @@
+// Integer deque and list share one circular buffer. The active range starts at head.
+struct int_list {
+    data: ints
+    head: int
+    size: int
+}
+
+// Linear probing. tag 0 = never used, 1 = occupied, 2 = deleted.
+struct str_map {
+    keys: strs
+    values: ints
+    tags: bytes
+    size: int
+    used: int
+}
+
+struct str_set {
+    table: str_map
+}
+
+fn col_fail(message: string) {
+    writen(2u, col_msg(message), uint(len(message)))
+    exit(65)
+}
+
+fn col_msg(s: string) -> bytes {
+    let buf = array(byte, len(s))
+    let i = 0
+    while i < len(s) {
+        buf[i] = s[i]
+        i = i + 1
+    }
+    return buf
+}
+
+fn col_list() -> int_list {
+    return new int_list(array(int, 8), 0, 0)
+}
+
+fn col_queue() -> int_list { return col_list() }
+
+fn col_index(q: int_list, index: int) -> int {
+    if index < 0 || index >= q.size { col_fail("std.collections: list index out of range\n") }
+    return (q.head + index) % len(q.data)
+}
+
+fn col_at(q: int_list, index: int) -> int {
+    return q.data[col_index(q, index)]
+}
+
+fn col_update(q: int_list, index: int, value: int) {
+    q.data[col_index(q, index)] = value
+}
+
+fn col_array(q: int_list) -> ints {
+    let a = array(int, q.size)
+    let i = 0
+    while i < q.size {
+        a[i] = q.data[(q.head + i) % len(q.data)]
+        i = i + 1
+    }
+    return a
+}
+
+fn col_grow(q: int_list) {
+    if q.size < len(q.data) { return }
+    if q.size >= 131072 { col_fail("std.collections: list capacity exceeded\n") }
+    let a = array(int, q.size * 2)
+    let i = 0
+    while i < q.size {
+        a[i] = q.data[(q.head + i) % q.size]
+        i = i + 1
+    }
+    q.data = a
+    q.head = 0
+}
+
+fn col_push(q: int_list, value: int) {
+    col_grow(q)
+    q.data[(q.head + q.size) % len(q.data)] = value
+    q.size = q.size + 1
+}
+
+fn col_unshift(q: int_list, value: int) {
+    col_grow(q)
+    q.head = (q.head + len(q.data) - 1) % len(q.data)
+    q.data[q.head] = value
+    q.size = q.size + 1
+}
+
+fn col_pop(q: int_list) -> int {
+    let last = col_at(q, q.size - 1)
+    q.size = q.size - 1
+    return last
+}
+
+fn col_shift(q: int_list) -> int {
+    let first = col_at(q, 0)
+    q.head = (q.head + 1) % len(q.data)
+    q.size = q.size - 1
+    return first
+}
+
+// In-place ascending heap sort, in logical (not physical) order.
+fn col_sift(q: int_list, start: int, n: int) {
+    let i = start
+    let v = col_at(q, i)
+    while 2 * i + 1 < n {
+        let j = 2 * i + 1
+        if j + 1 < n && col_at(q, j) < col_at(q, j + 1) { j = j + 1 }
+        if v >= col_at(q, j) { col_update(q, i, v); return }
+        col_update(q, i, col_at(q, j))
+        i = j
+    }
+    col_update(q, i, v)
+}
+
+fn col_sort(q: int_list) {
+    let i = q.size / 2
+    while i > 0 {
+        i = i - 1
+        col_sift(q, i, q.size)
+    }
+    let end = q.size - 1
+    while end > 0 {
+        let top = col_at(q, 0)
+        col_update(q, 0, col_at(q, end))
+        col_update(q, end, top)
+        col_sift(q, 0, end)
+        end = end - 1
+    }
+}
+
+fn col_alloc(n: int) -> str_map {
+    return new str_map(array(string, n), array(int, n), array(byte, n), 0, 0)
+}
+
+fn col_map() -> str_map { return col_alloc(8) }
+
+fn col_hash(key: string) -> int {
+    let h = 17
+    let i = 0
+    while i < len(key) {
+        h = (h * 257 + int(key[i]) + 1) % 2147483647
+        i = i + 1
+    }
+    return h
+}
+
+// Remember the first tombstone but keep probing for an existing key.
+fn col_probe(t: str_map, key: string) -> int {
+    let n = len(t.tags)
+    let i = col_hash(key) % n
+    let dead = -1
+    let seen = 0
+    while seen < n {
+        let tag = int(t.tags[i])
+        if tag == 0 {
+            if dead >= 0 { return dead }
+            return i
+        }
+        if tag == 2 && dead < 0 { dead = i }
+        if tag == 1 && t.keys[i] == key { return i }
+        i = (i + 1) % n
+        seen = seen + 1
+    }
+    if dead < 0 { col_fail("std.collections: map full\n") }
+    return dead
+}
+
+fn col_insert(t: str_map, i: int, key: string, value: int) {
+    if int(t.tags[i]) == 0 { t.used = t.used + 1 }
+    t.tags[i] = byte(1)
+    t.keys[i] = key
+    t.values[i] = value
+    t.size = t.size + 1
+}
+
+fn col_rehash(t: str_map, cap: int) {
+    if cap > 65536 { col_fail("std.collections: map capacity exceeded\n") }
+    let fresh = col_alloc(cap)
+    let i = 0
+    while i < len(t.tags) {
+        if int(t.tags[i]) == 1 {
+            let key = t.keys[i]
+            col_insert(fresh, col_probe(fresh, key), key, t.values[i])
+        }
+        i = i + 1
+    }
+    t.tags = fresh.tags
+    t.keys = fresh.keys
+    t.values = fresh.values
+    t.used = fresh.used
+}
+
+fn col_put(t: str_map, key: string, value: int) {
+    let i = col_probe(t, key)
+    if int(t.tags[i]) == 1 {
+        t.values[i] = value
+        return
+    }
+    let cap = len(t.tags)
+    if (t.size + 1) * 4 > cap * 3 {
+        col_rehash(t, cap * 2)
+        i = col_probe(t, key)
+    } else if int(t.tags[i]) == 0 && (t.used + 1) * 8 > cap * 7 {
+        col_rehash(t, cap)
+        i = col_probe(t, key)
+    }
+    col_insert(t, i, key, value)
+}
+
+fn col_get(t: str_map, key: string, fallback: int) -> int {
+    let i = col_probe(t, key)
+    if int(t.tags[i]) == 1 { return t.values[i] }
+    return fallback
+}
+
+fn col_has(t: str_map, key: string) -> bool {
+    return int(t.tags[col_probe(t, key)]) == 1
+}
+
+fn col_remove(t: str_map, key: string) -> bool {
+    let i = col_probe(t, key)
+    if int(t.tags[i]) != 1 { return false }
+    t.keys[i] = ""
+    t.tags[i] = byte(2)
+    t.size = t.size - 1
+    return true
+}
+
+fn col_keys(t: str_map) -> strs {
+    let result = array(string, t.size)
+    let i = 0
+    let j = 0
+    while i < len(t.tags) {
+        if int(t.tags[i]) == 1 {
+            result[j] = t.keys[i]
+            j = j + 1
+        }
+        i = i + 1
+    }
+    return result
+}
+
+fn col_set() -> str_set { return new str_set(col_map()) }
+
+fn col_add(s: str_set, item: string) -> bool {
+    let prev = s.table.size
+    col_put(s.table, item, 1)
+    return s.table.size != prev
+}
+
+fn col_contains(s: str_set, item: string) -> bool {
+    return col_has(s.table, item)
+}
+
+fn col_discard(s: str_set, item: string) -> bool {
+    return col_remove(s.table, item)
+}
+
+fn col_count(s: str_set) -> int { return s.table.size }

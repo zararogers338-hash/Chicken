@@ -1,0 +1,72 @@
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+fn sieve(n: int) {
+    let mark = array(int,65536)
+    let primes = array(int,10000)
+    let count = 0
+    let base = 0
+    let np = 0
+    let j = 0
+    let p = 0
+    while base < n {
+        let width = 65536
+        if base + width > n { width = n-base }
+        j = 0
+        while j < width {
+            mark[j] = 0
+            j = j+1
+        }
+        let idx = 0
+        while idx < np {
+            p = primes[idx]
+            j = (p-base%p)%p
+            while j < width {
+                mark[j] = 1
+                j = j+p
+            }
+            idx = idx+1
+        }
+        let i = 0
+        if base == 0 { i = 2 }
+        while i < width {
+            if mark[i] == 0 {
+                count = count+1
+                if base == 0 && i*i < n {
+                    primes[np] = i
+                    np = np+1
+                    j = i*i
+                    while j < width {
+                        mark[j] = 1
+                        j = j+i
+                    }
+                }
+            }
+            i = i+1
+        }
+        base = base+width
+    }
+    print(n)
+    print(" ")
+    println(count)
+}
+fn main() {
+    let k = num(0)
+    let n = 10000
+    while k > 0 {
+        n = n*2
+        k = k-1
+    }
+    sieve(n)
+    sieve(n/2)
+    sieve(n/4)
+}

@@ -1,0 +1,17 @@
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+fn main() {
+    print("Hello world ")
+    print(arg(0))
+    println("!")
+}

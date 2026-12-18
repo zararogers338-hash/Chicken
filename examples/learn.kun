@@ -1,0 +1,65 @@
+// Synthetic data, one row per station. Run from the package root.
+import std.csv
+import std.string
+import std.collections
+import std.random
+import std.math
+import chicken.ml
+
+fn main() {
+    let t = csv.read("examples/learn.csv")
+    if t.cols != 3 || t.rows < 6 { exit(65) }
+    if csv.get(t, 0, 0) != "id" || csv.get(t, 0, 1) != "x" || csv.get(t, 0, 2) != "y" { exit(65) }
+
+    let n = t.rows - 1
+    let order = array(int, n)
+    let ids = collections.set()
+    let i = 0
+    while i < n {
+        let id = string.trim(csv.get(t, i + 1, 0))
+        if id == "" || !collections.add(ids, id) { exit(65) }
+        order[i] = i + 1
+        i = i + 1
+    }
+    let rng = random.new(42)
+    random.shuffle(rng, order)
+    let test = n / 5
+    let train = n - test
+    let x = ml.zeros(train, 1)
+    let y = ml.zeros(train, 1)
+    let mean = 0.0
+    i = 0
+    while i < train {
+        x.data[i] = string.float(csv.get(t, order[i], 1))
+        y.data[i] = string.float(csv.get(t, order[i], 2))
+        mean = mean + y.data[i]
+        i = i + 1
+    }
+    mean = mean / float(train)
+    let model = ml.net(1, 0, 1, 42)
+    let loss = ml.fit(model, x, y, 200, 0.15)
+
+    // Read the test labels only after the model is trained.
+    let tx = ml.zeros(test, 1)
+    let ty = ml.zeros(test, 1)
+    let base = ml.zeros(test, 1)
+    i = 0
+    while i < test {
+        let row = order[train + i]
+        tx.data[i] = string.float(csv.get(t, row, 1))
+        ty.data[i] = string.float(csv.get(t, row, 2))
+        base.data[i] = mean
+        i = i + 1
+    }
+    let p = ml.predict(model, tx)
+    print("train="); print(train); print(" test="); println(test)
+    print("train MSE="); println(loss)
+    i = 0
+    while i < test {
+        print(csv.get(t, order[train + i], 0)); print("  actual="); print(ty.data[i])
+        print("  predicted="); println(p.data[i])
+        i = i + 1
+    }
+    print("mean baseline RMSE="); println(math.sqrt(ml.mse(base, ty)))
+    print("test RMSE="); println(math.sqrt(ml.mse(p, ty)))
+}

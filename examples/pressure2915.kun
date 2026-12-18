@@ -1,0 +1,17 @@
+// Demonstrate capacity growth, reclamation of an unused tail and zero reuse.
+fn main() {
+    let a=array(int,1000000)
+    let b=array(int,1000000)
+    let c=array(int,1000000)
+    a[999999]=41
+    b[199]=72
+    c[999999]=38
+    kfc()
+    println(a[999999]+b[199]+c[999999])
+    b=a
+    c=a
+    kfc()
+    let next=array(int,2000000)
+    println(next[199]+next[1999999])
+    println(a[999999]+b[999999]+c[999999])
+}

@@ -1,0 +1,5 @@
+PASS single requests, multi-frame pipes, malformed and truncated packets
+PASS two processes, fresh source maps, variable renaming, immutable replies, threads and reaping
+PASS legacy negotiation, replacement, failed response, auto/off/required and timeout
+unique {'off': [546.469, 532.251, 543.503, 556.557, 548.017], 'on': [45.202, 42.546, 47.159, 38.521, 39.354]} {'off': 546.469, 'on': 42.546}
+repeated {'off': [544.123, 525.419, 540.789, 530.846, 512.41], 'on': [26.049, 22.071, 28.063, 21.858, 22.91]} {'off': 530.846, 'on': 22.91}

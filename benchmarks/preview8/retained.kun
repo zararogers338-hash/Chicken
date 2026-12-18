@@ -1,0 +1,41 @@
+// Retain a mostly reference-heavy graph while tiny integer arrays churn.
+fn churn(labels: strs, data: ints, ticket: int) -> int {
+    let i = 0
+    let sum = 0
+    while i < 16384 {
+        let scratch = array(int, 3 + (i + ticket) % 13)
+        if scratch[1] != 0 { exit(51) }
+        scratch[0] = i + ticket
+        sum = sum + scratch[0]
+        i = i + 1
+    }
+    // Check the entire old reference array, after many collections.
+    i = 0
+    while i < len(labels) {
+        sum = sum + (i+1)*len(labels[i])
+        i = i + 1
+    }
+    return sum + data[0] + data[32767]
+}
+
+fn main() {
+    let data = array(int, 32768)
+    data[0] = 2729
+    data[32767] = 1489
+    let labels = array(string, 8192)
+    let a = "east"
+    let b = "west-wind"
+    let i = 0
+    while i < len(labels) {
+        if i % 2 == 0 { labels[i] = a }
+        else { labels[i] = b }
+        i = i + 1
+    }
+    gcstep(512)
+    kfc()
+    let token = read()
+    while token < 255u {
+        println(churn(labels, data, int(token)))
+        token = read()
+    }
+}

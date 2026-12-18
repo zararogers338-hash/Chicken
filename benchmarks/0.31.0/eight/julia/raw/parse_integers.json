@@ -1,0 +1,155 @@
+{
+  "cpu": 8,
+  "row": {
+    "name": "parse_integers",
+    "kind": "adapted",
+    "scale": "100,000 × uint32",
+    "note": "固定随机串流，十六进制格式化与解析，逐个往返验证",
+    "verified": true,
+    "rounds": 5,
+    "kun_ms": 35.076798,
+    "v8_ms": 49.878652,
+    "c_ms": 8.585314
+  },
+  "build_log": [
+    "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=12676 out=536 transport=start\nKun opt: 4730 -> 3028 instructions | folded=8 identity=0 branches=5 dead_blocks=212 jumps=7 direct_loads=5 duplicate_resets=11 inlined=0 scalar_slots=0 clean_resets=42 forwarded=1 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=15149 out=1693 transport=reuse\nKun pass ssa engine=kun op=number+types actions=14 typed=0 path=/tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ssa\nKun native: CHN3 3029 records, 80109 bytes; groups=884 register_ops=2193 typed=24 fp=0 promoted_loops=1 promoted_locals=2 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=31 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2193 exact_pairs=0 stream_loops=1 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=1 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=25 ir_plans=2 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=1 memory_accesses=1 forwarded_loads=0 read_only_loops=1 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=1 packed_bytes=16 packed_reads=1 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=70 fast_barrier_sites=70 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=2 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=3 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=1 hot_array_functions=1 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=1 adaptive_logs=1 integer_regions=3 layout_sites=2 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=1 dynamic_loops=2 strided_loops=0 short_circuits=0 bit_ops=3 num_regions=3 pinned_fp=0 fission=0 nest_loops=3 nest_depth=1 nest_phi=8 nest_defs=31 range_hoists=1 checked_indices=2 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=5293 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=5 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/rt310-q9a2zqkk/julia/tmpybdjsqv9/parse_integers\n",
+    ""
+  ],
+  "samples": [
+    {
+      "lang": "kun",
+      "round": 1,
+      "elapsed_ms": 32.398005,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "round": 1,
+      "elapsed_ms": 54.577639,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "round": 1,
+      "elapsed_ms": 9.562847,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "round": 2,
+      "elapsed_ms": 46.216513,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "round": 2,
+      "elapsed_ms": 8.585314,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "kun",
+      "round": 2,
+      "elapsed_ms": 36.995559,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "round": 3,
+      "elapsed_ms": 9.1937,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "kun",
+      "round": 3,
+      "elapsed_ms": 35.72446,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "round": 3,
+      "elapsed_ms": 55.279086,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "kun",
+      "round": 4,
+      "elapsed_ms": 35.076798,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "round": 4,
+      "elapsed_ms": 49.878652,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "round": 4,
+      "elapsed_ms": 7.638684,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "round": 5,
+      "elapsed_ms": 45.054964,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "round": 5,
+      "elapsed_ms": 7.648342,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    },
+    {
+      "lang": "kun",
+      "round": 5,
+      "elapsed_ms": 27.236671,
+      "answer": [
+        214786792678288.0
+      ],
+      "stderr": ""
+    }
+  ]
+}

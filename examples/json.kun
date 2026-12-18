@@ -1,0 +1,21 @@
+import std.json
+
+fn main() {
+    let source = "{\"bird\":\"\\u6e38\\u96bc\", \"counts\":[3,2], \"seen\":true}"
+    match json.parse(source) {
+        Err(reason) => println(reason)
+        Ok(d) => {
+            let bird = json.get(d, 0, "bird")
+            match json.text(d, bird) {
+                Ok(name) => println(name)
+                Err(why) => println(why)
+            }
+            let counts = json.get(d, 0, "counts")
+            match json.int(d, json.at(d, counts, 1)) {
+                Ok(n) => println(n)
+                Err(problem) => println(problem)
+            }
+            println(json.stringify(d))
+        }
+    }
+}

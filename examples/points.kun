@@ -1,0 +1,21 @@
+struct point {
+    x: float
+    y: float
+}
+
+fn norm2(p: point) -> float {
+    return p.x * p.x + p.y * p.y
+}
+
+fn main() {
+    let p = new point(3.0, 4.0)
+    let history = array(float, 2)
+    history[0] = norm2(p)
+    p.x = p.x - 1.0
+    history[1] = norm2(p)
+    let i: int = 0
+    while i < len(history) {
+        println(history[i])
+        i = i + 1
+    }
+}

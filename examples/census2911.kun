@@ -1,0 +1,41 @@
+// 同一组公开统计可在两种收集器之间逐项比较。
+struct Shelf {
+    data: ints
+    names: strs
+}
+
+fn snapshot() {
+    println(blocks())
+    println(cells())
+    println(peak())
+    println(arena())
+    println(swept())
+    println(cycles())
+    println(autos())
+}
+
+fn exercise(step: int) {
+    gcstep(step)
+    let labels = array(string,8)
+    let book = new Shelf(array(int,13),labels)
+    let alias = book
+    kfc()
+    let i = 0
+    while i < 140 {
+        let row = array(int,2+i%23)
+        row[0] = i+1
+        book.data = resize(row,3+i%37)
+        if i%2 == 0 { labels[i%8] = "青" }
+        else { labels[i%8] = "白" }
+        if i%17 == 0 { snapshot() }
+        i = i+1
+    }
+    snapshot()
+    println(alias.data[0])
+    println(alias.names[7])
+    kfc()
+    snapshot()
+}
+fn main() {
+    exercise(4)
+}

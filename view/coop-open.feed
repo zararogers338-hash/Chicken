@@ -1,0 +1,247 @@
+LIT 200
+LIT 0
+PUT
+LIT 201
+LIT 27
+PUT
+LIT 202
+LIT 45
+PUT
+LIT 203
+LIT 54
+PUT
+CALL hash_init
+CALL get_octet
+LIT 67
+EQ
+JZ bad
+CALL get_octet
+LIT 80
+EQ
+JZ bad
+CALL get_octet
+LIT 79
+EQ
+JZ bad
+CALL get_octet
+LIT 49
+EQ
+JZ bad
+LIT 4
+STORE 5
+CALL read_word
+DUP
+STORE 0
+LIT 524289
+LT
+JZ bad
+LABEL payload
+LOAD 1
+LOAD 0
+LT
+JZ check_hash
+CALL get_octet
+STORE 2
+LOAD 1
+LIT 8192
+ADD
+LOAD 2
+PUT
+LOAD 2
+CALL hash_byte
+LOAD 1
+LIT 1
+ADD
+STORE 1
+JMP payload
+LABEL check_hash
+LIT 8
+STORE 5
+CALL read_word
+LOAD 3
+EQ
+JZ bad
+READ
+LIT 1
+ADD
+JZ output_init
+JMP bad
+LABEL output_init
+LIT 0
+STORE 1
+LABEL output
+LOAD 1
+LOAD 0
+LT
+JZ good
+LOAD 1
+LIT 8192
+ADD
+GET
+WRITE
+LOAD 1
+LIT 1
+ADD
+STORE 1
+JMP output
+LABEL good
+HALT 0
+LABEL read_word
+LIT 0
+STORE 6
+LIT 1
+STORE 7
+LABEL read_word_loop
+CALL get_octet
+LOAD 7
+MUL
+LOAD 6
+ADD
+STORE 6
+LOAD 7
+LIT 256
+MUL
+STORE 7
+LOAD 5
+LIT 1
+SUB
+DUP
+STORE 5
+JZ return_word
+JMP read_word_loop
+LABEL return_word
+LOAD 6
+RET
+LABEL get_octet
+LIT 0
+STORE 8
+LIT 4
+STORE 9
+LABEL readparts
+READ
+CALL decode
+DUP
+LIT 4
+LT
+JZ bad
+LOAD 8
+LIT 4
+MUL
+ADD
+STORE 8
+LOAD 9
+LIT 1
+SUB
+DUP
+STORE 9
+JZ octet_done
+JMP readparts
+LABEL octet_done
+LOAD 8
+RET
+LABEL decode
+STORE 10
+LOAD 10
+LIT 64
+LT
+JZ reject
+LIT 0
+STORE 11
+LABEL each
+LOAD 11
+LIT 4
+LT
+JZ reject
+LOAD 11
+LIT 200
+ADD
+GET
+STORE 12
+LOAD 10
+STORE 13
+LIT 0
+STORE 14
+LIT 6
+STORE 15
+LABEL diff
+LOAD 12
+LIT 2
+MOD
+LOAD 13
+LIT 2
+MOD
+EQ
+JZ adddiff
+JMP shift
+LABEL adddiff
+LOAD 14
+LIT 1
+ADD
+STORE 14
+LABEL shift
+LOAD 12
+LIT 2
+DIV
+STORE 12
+LOAD 13
+LIT 2
+DIV
+STORE 13
+LOAD 15
+LIT 1
+SUB
+DUP
+STORE 15
+JZ eval
+JMP diff
+LABEL eval
+LOAD 14
+LIT 2
+LT
+JZ trynext
+LOAD 11
+RET
+LABEL trynext
+LOAD 11
+LIT 1
+ADD
+STORE 11
+JMP each
+LABEL reject
+LIT 64
+RET
+LABEL hash_init
+LIT 3421674724
+LIT 65536
+MUL
+LIT 65536
+MUL
+LIT 2216829733
+ADD
+STORE 3
+RET
+LABEL hash_byte
+LOAD 3
+XOR
+LIT 256
+LIT 65536
+MUL
+LIT 65536
+MUL
+LIT 435
+ADD
+MUL
+STORE 3
+RET
+LABEL bad
+LIT 67
+ERR
+LIT 79
+ERR
+LIT 79
+ERR
+LIT 80
+ERR
+LIT 10
+ERR
+HALT 65

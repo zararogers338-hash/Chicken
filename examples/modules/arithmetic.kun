@@ -1,0 +1,5 @@
+fn factor() -> int { return 2 }
+
+pub fn double(n: int) -> int {
+    return n * factor()
+}

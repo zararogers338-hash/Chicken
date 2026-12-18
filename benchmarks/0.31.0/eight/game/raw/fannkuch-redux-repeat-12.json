@@ -1,0 +1,65 @@
+{
+  "row": {
+    "name": "fannkuch-redux",
+    "scale": "12",
+    "kind": "full",
+    "verified": true,
+    "note": "",
+    "rounds": 1,
+    "kun_ms": 30881.546758,
+    "kun_kib": 1432,
+    "v8_ms": 29848.686079,
+    "v8_kib": 53980,
+    "c_ms": 27492.858932,
+    "c_kib": 1636
+  },
+  "cpu": 26,
+  "order": [
+    "kun",
+    "v8",
+    "c"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 30881546758,
+        "peak_kib": 1432,
+        "length": 21,
+        "sha256": "e24da21de4edd46e43aaf23e31bc8a6cb3de7da7f324f919b2897b488223df12",
+        "head": "3968050\n65\n479001600\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 29848686079,
+        "peak_kib": 53980,
+        "length": 21,
+        "sha256": "e24da21de4edd46e43aaf23e31bc8a6cb3de7da7f324f919b2897b488223df12",
+        "head": "3968050\n65\n479001600\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 27492858932,
+        "peak_kib": 1636,
+        "length": 21,
+        "sha256": "e24da21de4edd46e43aaf23e31bc8a6cb3de7da7f324f919b2897b488223df12",
+        "head": "3968050\n65\n479001600\n"
+      }
+    ]
+  },
+  "params": {
+    "N": 12
+  },
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=13826 out=571 transport=start\nKun opt: 4959 -> 3063 instructions | folded=8 identity=0 branches=4 dead_blocks=224 jumps=6 direct_loads=5 duplicate_resets=19 inlined=0 scalar_slots=0 clean_resets=65 forwarded=1 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=15324 out=1765 transport=reuse\nKun native: CHN3 3064 records, 89699 bytes; groups=809 register_ops=2227 typed=27 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=64 collection_sites=0 map_updates=0 json_sites=0 array_loops=1 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=1 register_ops=2227 exact_pairs=0 stream_loops=1 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=26 ir_plans=2 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=1 memory_versions=2 memory_accesses=2 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=80 fast_barrier_sites=80 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=3 print_groups=1 print_fragments=6 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=3 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=6 strided_loops=0 short_circuits=1 bit_ops=1 num_regions=1 pinned_fp=0 fission=0 nest_loops=7 nest_depth=3 nest_phi=37 nest_defs=96 range_hoists=6 checked_indices=11 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=9635 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=4 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/fk/tmpnqaxc70j/fannkuch-redux-12\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "fannkuch-redux-12.cjs": "27e3e11155413e602b56b2b2b73772c61ad88fa58912257151da690081700a79",
+    "fannkuch-redux-12.kun": "be514a09d31b1b59b0b0278ddd0ae1b4ffbaef274ebb696771e16befd91af2c4",
+    "fannkuch-redux-12.c": "3663d8125ea1cc62c67a1185e289894eb32abb434362ef87353b77cd52b7087c"
+  },
+  "native": {
+    "kun": "83e874cf9afb26167889dd155f4c885f447fb33d0145b69251e25ce198a35771",
+    "c": "4039a760b70e8e7161259a2ab4c8623069ca4d54279004b4314106dfbd474f58"
+  }
+}

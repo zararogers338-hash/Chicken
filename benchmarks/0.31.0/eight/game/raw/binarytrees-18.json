@@ -1,0 +1,113 @@
+{
+  "row": {
+    "name": "binarytrees",
+    "scale": "18",
+    "kind": "adapted",
+    "verified": true,
+    "note": "完整节点计数。超过 11 层分批构造子树，仅保留一棵深度 11 子树跨越主循环。",
+    "rounds": 3,
+    "kun_ms": 106.206498,
+    "kun_kib": 5016,
+    "v8_ms": 670.842798,
+    "v8_kib": 72152,
+    "c_ms": 763.093291,
+    "c_kib": 1900
+  },
+  "cpu": 16,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 106206498,
+        "peak_kib": 5016,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      },
+      {
+        "elapsed_ns": 101979912,
+        "peak_kib": 5016,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      },
+      {
+        "elapsed_ns": 112045268,
+        "peak_kib": 5012,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 670842798,
+        "peak_kib": 72152,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      },
+      {
+        "elapsed_ns": 642746332,
+        "peak_kib": 72284,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      },
+      {
+        "elapsed_ns": 725369085,
+        "peak_kib": 71980,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 747918446,
+        "peak_kib": 1900,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      },
+      {
+        "elapsed_ns": 763093291,
+        "peak_kib": 1900,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      },
+      {
+        "elapsed_ns": 768707586,
+        "peak_kib": 1896,
+        "length": 139,
+        "sha256": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+        "head": "1048575\n262144\n4\n8126464\n65536\n6\n8323072\n16384\n8\n8372224\n4096\n10\n8384512\n1024\n12\n8387584\n256\n14\n8388352\n64\n16\n8388544\n16\n18\n8388592\n524287\n"
+      }
+    ]
+  },
+  "params": {
+    "N": 18
+  },
+  "compile_log": "Kun SROA: records=1 fields=2 reads=2 aliases=0 composed=0 dead=0 mutable_records=0 managed_records=0 extra_slots=0 extra_aliases=0 extra_reads=0 field_stores=0 removed_records=1\nKun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=18351 out=712 transport=start\nKun opt: 6645 -> 4357 instructions | folded=11 identity=0 branches=5 dead_blocks=274 jumps=7 direct_loads=5 duplicate_resets=49 inlined=0 scalar_slots=0 clean_resets=138 forwarded=2 cfg_inline=3 access_inline=3 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=21794 out=2237 transport=reuse\nKun pass ssa engine=kun op=number+types actions=16 typed=0 path=/tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ssa\nKun pass ssa engine=kun op=number+types actions=12 typed=0 path=/tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ssa\nKun native: CHN3 4358 records, 305966 bytes; groups=1099 register_ops=3138 typed=46 fp=0 promoted_loops=1 promoted_locals=3 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=200 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=3138 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=24 ir_plans=1 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=12 adaptive=1 small_json_sites=0 barrier_sites=126 fast_barrier_sites=126 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=0 print_groups=3 print_fragments=10 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=24 scheduler_sites=0 http_sites=0 scoped_record_sites=11 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=24 record_read_sites=35 record_batch_max=255 list_alloc_sites=0 record_alloc_sites=1 compact_literals=0 kfc3_sites=13 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/bt/tmp6v6wgws8/binarytrees-18\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "binarytrees-18.kun": "8293464f04814d0184300a658bd410b6c94707a2aa49af2f4c1bb6b795c46af1",
+    "binarytrees-18.cjs": "94f04d36bb7c6095c1891cbc693d2eb176356675a0b39657b629ecbe1a88a28f",
+    "binarytrees-18.c": "ee5ad601163f81f89035412ae7fc791009bde50ad951a9a279a73c3fdd42cb80"
+  },
+  "native": {
+    "kun": "2812b95d2eca88c019e21cc8a75c78232105f4ff4ee7b198d5fd4e76b733e4a9",
+    "c": "330bb334a870dcd138685d1ec8f553f77525278e22a068f3c7826237baee5e8d"
+  }
+}

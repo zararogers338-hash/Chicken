@@ -1,0 +1,17 @@
+fn main() {
+    gcstep(4)
+    let a = array(int,10)
+    kfc()
+    let i = 0
+    while i < 12 {
+        a = array(int,20)
+        a[0] = i
+        i=i+1
+    }
+    println(a[0])
+    println(blocks())
+    println(swept())
+    kfc()
+    println(blocks())
+    println(swept())
+}

@@ -1,0 +1,5 @@
+lib "flock-stats" {
+    version "1.0.0"
+
+    task ci { check test build }
+}

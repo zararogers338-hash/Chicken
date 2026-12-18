@@ -1,0 +1,6 @@
+import local.readings
+import flock_stats as stats
+
+fn main() {
+    if stats.mean(readings.sample()) != 12.0 { exit(1) }
+}

@@ -1,0 +1,21 @@
+// Cooperative tasks share one Linux process and independent local state.
+import std.async
+
+async fn observe(name: string, delay: int, number: int) -> int {
+    print("开始 ")
+    println(name)
+    yield
+    await async.sleep_ms(delay)
+    print("完成 ")
+    println(name)
+    return number
+}
+
+async fn main() {
+    let slow = spawn observe("信天翁", 80, 3)
+    let quick = spawn observe("游隼", 0, 2)
+    let a = await slow
+    let b = await quick
+    print("观测总数 ")
+    println(a + b)
+}

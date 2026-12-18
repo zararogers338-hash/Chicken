@@ -1,0 +1,33 @@
+// Carry unused items across deliveries. Each row records the number of
+// full cartons from this delivery and the items carried in.
+fn pack(incoming: ints, boxes: ints, capacity: int) -> int {
+    let left = 0
+    let i = 0
+    while i < len(incoming) {
+        let available = left + incoming[i]
+        let count = available / capacity
+        left = available - count * capacity
+        boxes[i] = count
+        i = i + 1
+    }
+    return left
+}
+
+fn main() {
+    let incoming = array(int, 5)
+    incoming[0] = 13
+    incoming[1] = 7
+    incoming[2] = 6
+    incoming[3] = 21
+    incoming[4] = 11
+    let boxes = array(int, len(incoming))
+    let left = pack(incoming, boxes, 12)
+    let i = 0
+    while i < len(boxes) {
+        print(boxes[i])
+        print(" ")
+        i = i + 1
+    }
+    print("剩余 ")
+    println(left)
+}

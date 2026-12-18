@@ -1,0 +1,23 @@
+(typed)
+# Let binds the ch type inferred from hen, cock, basket and hatch.
+(fn main ()
+    (let mother (hen))
+    (let father (cock))
+    (let rule (basket))
+    (drop (teach mother 0 100))
+    (drop (teach father 0 80))
+    (drop (teach rule 0 2))
+    (let (ch child) (hatch mother father rule))
+    (if (alive child)
+        (do (print (trait child 0)) (putc 10))
+        (exit 1))
+    (set mother none)
+    (set father none)
+    (set rule none)
+    (kfc)
+    (print (live)) (putc 10)
+    (print (call kept (hen))) (putc 10))
+
+(fn kept ((ch bird)) bool
+    (kfc)
+    (return (alive bird)))

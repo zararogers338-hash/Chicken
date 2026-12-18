@@ -1,0 +1,4 @@
+{'name': 'nqueen', 'scale': '15 queens', 'kind': 'full', 'verified': True, 'note': '原规模位掩码逐行回溯，Kun 用 5 位一组的查表模拟按位或', 'rounds': 3, 'kun_ms': 4360.058115, 'v8_ms': 3911.058774, 'c_ms': 2338.303525}
+{'name': 'matmul', 'scale': '1,500×1,500', 'kind': 'adapted', 'verified': True, 'note': '原规模，250×250 块流式生成，完整 33.75 亿次乘加，核验中心及全矩阵和', 'rounds': 3, 'kun_ms': 3092.759283, 'v8_ms': 3976.431758, 'c_ms': 223.268199}
+{'name': 'sudoku', 'scale': '20 puzzles × 200', 'kind': 'adapted', 'verified': True, 'note': '原 hard20 共 4,000 局，稀疏精确覆盖求解，解摘要取代打印每局', 'rounds': 3, 'kun_ms': 5242.971798, 'v8_ms': 6806.335617, 'c_ms': 3464.704727}
+{'name': 'bedcov', 'scale': '1,000,000 × 2 intervals', 'kind': 'adapted', 'verified': True, 'note': '区间数量和分布保持原规模，按坐标分六区构建隐式树，累计覆盖量 8,195,494,005', 'rounds': 3, 'kun_ms': 1910.413862, 'v8_ms': 4213.968831, 'c_ms': 1103.954109}

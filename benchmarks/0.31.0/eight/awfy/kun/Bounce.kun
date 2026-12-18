@@ -1,0 +1,56 @@
+// Structure-of-arrays representation of the 100 balls.
+fn random16(state: ints) -> int {
+    state[0] = (state[0] * 1309 + 13849) % 65536
+    return state[0]
+}
+
+fn bench(size: int) -> int {
+    let state = array(int, 1)
+    state[0] = 74755
+    let x = array(int, 100)
+    let y = array(int, 100)
+    let dx = array(int, 100)
+    let dy = array(int, 100)
+    let i = 0
+    while i < 100 {
+        x[i] = random16(state) % 500
+        y[i] = random16(state) % 500
+        dx[i] = random16(state) % 300 - 150
+        dy[i] = random16(state) % 300 - 150
+        i = i + 1
+    }
+    let count = 0
+    let j = 0
+    while j < 50 {
+        i = 0
+        while i < 100 {
+            let hit = 0
+            x[i] = x[i] + dx[i]
+            y[i] = y[i] + dy[i]
+            if x[i] > 500 {
+                x[i] = 500
+                dx[i] = 0 - dx[i]
+                hit = 1
+            }
+            if x[i] < 0 {
+                x[i] = 0
+                dx[i] = 0 - dx[i]
+                hit = 1
+            }
+            if y[i] > 500 {
+                y[i] = 500
+                dy[i] = 0 - dy[i]
+                hit = 1
+            }
+            if y[i] < 0 {
+                y[i] = 0
+                dy[i] = 0 - dy[i]
+                hit = 1
+            }
+            count = count + hit
+            i = i + 1
+        }
+        j = j + 1
+    }
+    return count
+}

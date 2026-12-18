@@ -1,0 +1,19 @@
+// Compute sum(i * i) for i = 1, ..., 1,000,000.
+import std.num
+
+fn main() {
+    let lanes = num.simd(true)
+    let limit = num.threads(4)
+    let a = num.arange(1000000, 1, 1.0, 1.0)
+    if a < 1 { println(num.error()); exit(1) }
+    let total = num.dot(a, a)
+    print("SIMD 通道数 ")
+    println(lanes)
+    print("实际线程数 ")
+    println(num.workers())
+    num.close(a)
+    match total {
+        Ok(v) => { print("平方和 "); println(v) }
+        Err(e) => { println(e); exit(1) }
+    }
+}

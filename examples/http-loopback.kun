@@ -1,0 +1,66 @@
+// One POST exchange on a temporary port. Use Run rather than the debugger.
+import std.net
+import std.task
+import std.http
+
+fn answer(peer: int) -> int {
+    match http.read_request(peer) {
+        Err(reason) => {
+            println(reason)
+            return 1
+        }
+        Ok(request) => {
+            if request.method != "POST" || request.path != "/bird" || request.body != "游隼" {
+                return 2
+            }
+            if http.header(request, "content-type") != "text/plain" {
+                return 3
+            }
+            print("查询鸟种 ")
+            println(request.body)
+            if http.reply(peer, 200, "application/json", "{\"count\":5}") != 0 {
+                return 4
+            }
+        }
+    }
+    return 0
+}
+
+fn main() {
+    let listener = net.listen(0)
+    if listener < 0 {
+        exit(5)
+    }
+    let port = net.port(listener)
+    let pid = task.fork()
+    if pid == 0 {
+        let peer = net.accept(listener)
+        net.close(listener)
+        if peer < 0 {
+            exit(6)
+        }
+        let rc = answer(peer)
+        net.close(peer)
+        exit(rc)
+    }
+    net.close(listener)
+    if pid < 0 {
+        println("请用普通运行模式启动示例")
+        exit(7)
+    }
+    let result = http.post("localhost", port, "/bird", "text/plain", "游隼")
+    if task.join(pid) != 0 {
+        exit(8)
+    }
+    match result {
+        Err(reason) => {
+            println(reason)
+            exit(9)
+        }
+        Ok(response) => {
+            print("HTTP ")
+            println(response.status)
+            println(response.body)
+        }
+    }
+}

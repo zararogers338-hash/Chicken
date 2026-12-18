@@ -1,0 +1,13 @@
+import std.json
+
+fn main() {
+    let source = "{\"data\":[{\"name\":\"白鹭\",\"count\":3},{\"name\":\"游隼\",\"count\":5}]}"
+    match json.select_text(source, "/data/1/name") {
+        Ok(bird) => println(bird)
+        Err(e) => println(e)
+    }
+    match json.select_int(source, "/data/1/count") {
+        Ok(n) => println(n)
+        Err(reason) => println(reason)
+    }
+}

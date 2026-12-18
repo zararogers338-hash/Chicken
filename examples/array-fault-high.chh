@@ -1,0 +1,3 @@
+(fn main ()
+    (let values (array 3))
+    (store values 3 255))

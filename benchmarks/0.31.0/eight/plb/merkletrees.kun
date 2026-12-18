@@ -1,0 +1,79 @@
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+// Complete tree indexed from one. Sibling pairs share one integer.
+fn power(n: int) -> int {
+    let y = 1
+    while n>0 {
+        y=y*2
+        n=n-1
+    }
+    return y
+}
+fn build(a: ints, i: int, limit: int) {
+    if i < limit {
+        a[i]=0
+        build(a,i*2,limit)
+        build(a,i*2+1,limit)
+    }
+}
+fn maketree(depth: int) -> ints {
+    let size = power(depth)
+    let a = array(int,size)
+    build(a,1,size)
+    return a
+}
+fn hashnode(a: ints, i: int) -> int {
+    let value=1
+    if i < len(a) {
+        let left=hashnode(a,i*2)
+        let right=hashnode(a,i*2+1)
+        a[i]=left*1048576+right
+        value=left+right
+    }
+    return value
+}
+fn digest(a: ints) -> int {
+    a[0]=hashnode(a,1)
+    return a[0]
+}
+fn check(a: ints, i: int, expected: int) -> bool {
+    if i >= len(a) { return expected == 1 }
+    let left=a[i]/1048576
+    let right=a[i]%1048576
+    return left+right==expected && check(a,i*2,left) && check(a,i*2+1,right)
+}
+fn show(a: ints) {
+    println(digest(a))
+    if !check(a,1,a[0]) { exit(65) }
+    println("true")
+}
+fn main() {
+    let d=num(0)
+    show(maketree(d+1))
+    let persistent=maketree(d)
+    let level=4
+    while level<=d {
+        let times=power(d-level+4)
+        let i=0
+        let total=0
+        while i<times {
+            total=total+digest(maketree(level))
+            i=i+1
+        }
+        print(times)
+        print(" ")
+        println(total)
+        level=level+2
+    }
+    show(persistent)
+}

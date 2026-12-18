@@ -1,0 +1,12 @@
+fn main() {
+    let i = 0
+    let sign = 1.0
+    let s = 0.0
+    while i < @N@ {
+        s = s + sign/float(i*2+1)
+        sign = 0.0-sign
+        i = i+1
+    }
+    println(s*4.0)
+    println(float.bits(s*4.0))
+}

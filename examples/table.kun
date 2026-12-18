@@ -1,0 +1,51 @@
+// Count sightings by station, then pass the grouped column to std.num.
+import std.table
+import std.num
+
+fn check_handle(h: int) -> int {
+    if h < 1 {
+        println(table.error())
+        exit(1)
+    }
+    return h
+}
+
+fn main() {
+    let observations = "站点,鸟名,数量\n海滨,白鹭,2\n湖心,游隼,4\n海滨,白鹭,3\n林地,喜鹊,1"
+    let birds = check_handle(table.parse_csv(observations))
+    let selected = check_handle(table.filter_ge(birds, "数量", 2.0))
+    table.close(birds)
+    let groups = check_handle(table.group_sum(selected, "站点", "数量"))
+    table.close(selected)
+
+    let i = 0
+    while i < table.rows(groups) {
+        match table.cell(groups, i, "站点") {
+            Ok(site) => print(site)
+            Err(e) => {
+                println(e)
+                exit(1)
+            }
+        }
+        print(" ")
+        match table.cell(groups, i, "数量") {
+            Ok(count) => println(count)
+            Err(e) => {
+                println(e)
+                exit(1)
+            }
+        }
+        i = i + 1
+    }
+    let counts = check_handle(table.column(groups, "数量"))
+    table.close(groups)
+    print("合计 ")
+    match num.sum(counts) {
+        Ok(total) => println(total)
+        Err(e) => {
+            println(e)
+            exit(1)
+        }
+    }
+    num.close(counts)
+}

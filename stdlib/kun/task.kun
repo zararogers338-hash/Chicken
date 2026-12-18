@@ -1,0 +1,93 @@
+// Linux process workers and full-duplex message channels.
+// Both endpoints are opaque handles. A failed pair carries the same negative
+// error in a and b. The VM copies the endpoint table when a worker starts.
+struct task_channel {
+    a: int
+    b: int
+}
+
+fn task_call(op: int, handle: int, buf: bytes) -> int {
+    if op < 32 || op > 38 {
+        return -22
+    }
+    if handle < 0 || handle > 65535 {
+        return -9
+    }
+    if len(buf) > 65536 {
+        return -90
+    }
+    let addr = 1263861760u + uint(op) * 65536u + uint(handle)
+    let raw = readn(addr, buf)
+    if raw > 9223372036854775807u {
+        return -1 - int(18446744073709551615u - raw)
+    }
+    return int(raw)
+}
+
+fn task_fork() -> int {
+    return task_call(32, 0, array(byte, 1))
+}
+
+fn task_wait(op: int, pid: int) -> int {
+    if pid <= 0 || pid > 2147483647 {
+        return -22
+    }
+    let arg = array(byte, 4)
+    let k = pid
+    let i = 0
+    while i < 4 {
+        arg[i] = byte(k % 256)
+        k = k / 256
+        i = i + 1
+    }
+    return task_call(op, 0, arg)
+}
+
+fn task_join(pid: int) -> int {
+    return task_wait(33, pid)
+}
+
+fn task_try_join(pid: int) -> int {
+    return task_wait(34, pid)
+}
+
+fn task_pair() -> task_channel {
+    let pair = task_call(35, 0, array(byte, 1))
+    if pair < 0 {
+        return new task_channel(pair, pair)
+    }
+    return new task_channel(pair % 65536, pair / 65536)
+}
+
+fn task_send(fd: int, message: string) -> int {
+    let size = len(message)
+    if size == 0 {
+        return -22
+    }
+    if size > 65536 {
+        return -90
+    }
+    let buf = array(byte, size)
+    let i = 0
+    while i < size {
+        buf[i] = message[i]
+        i = i + 1
+    }
+    return task_call(36, fd, buf)
+}
+
+fn task_recv(fd: int) -> Result<string, string> {
+    let buf = array(byte, 65536)
+    let n = task_call(37, fd, buf)
+    if n == -9 {
+        return Err("invalid or closed channel")
+    }
+    if n < 0 {
+        return Err("channel receive failed")
+    }
+    return Ok(freeze(buf, n))
+}
+
+fn task_close(fd: int) -> int {
+    return task_call(38, fd, array(byte, 1))
+}

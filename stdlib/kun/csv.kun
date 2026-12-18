@@ -1,0 +1,297 @@
+// CSV records include any header row. The table is row-major.
+struct csv_table {
+    rows: int
+    cols: int
+    data: strs
+}
+
+struct csv_scanner {
+    t: csv_table
+    buf: bytes
+    size: int
+    total: int
+    width: int
+    mode: int
+    prefix: int
+    status: int
+    reason: string
+}
+
+struct csv_sink {
+    fd: uint
+    buf: bytes
+    size: int
+}
+
+fn csv_message(text: string) {
+    let i = 0
+    while i < len(text) {
+        send(2u, text[i])
+        i = i + 1
+    }
+}
+
+fn csv_number(n: int) {
+    if n >= 10 { csv_number(n / 10) }
+    send(2u, byte(48 + n % 10))
+}
+
+fn csv_fail(reason: string, status: int) {
+    csv_message("CSV: ")
+    csv_message(reason)
+    send(2u, byte(10))
+    exit(status)
+}
+
+fn csv_bad(s: csv_scanner, reason: string) {
+    csv_message("CSV: record ")
+    csv_number(s.t.rows + 1)
+    csv_message(", field ")
+    csv_number(s.width + 1)
+    csv_message(": ")
+    csv_message(reason)
+    send(2u, byte(10))
+    exit(65)
+}
+
+// Check complete fields, including sequences split across file reads.
+// Restrict the second byte to exclude overlong forms, surrogates and > U+10FFFF.
+fn csv_utf8(value: string) -> bool {
+    let i = 0
+    let need = 0
+    let lo = 128
+    let hi = 191
+    while i < len(value) {
+        let c = int(value[i])
+        if need != 0 {
+            if c < lo || c > hi { return false }
+            need = need - 1
+            lo = 128
+            hi = 191
+        } else if c >= 128 {
+            if c < 194 || c > 244 { return false }
+            if c < 224 { need = 1 }
+            else if c < 240 { need = 2 }
+            else { need = 3 }
+            if c == 224 { lo = 160 }
+            if c == 237 { hi = 159 }
+            if c == 240 { lo = 144 }
+            if c == 244 { hi = 143 }
+        }
+        i = i + 1
+    }
+    return need == 0
+}
+
+fn csv_begin() -> csv_scanner {
+    let table = new csv_table(0, 0, array(string, 16))
+    return new csv_scanner(table, array(byte, 64), 0, 0, 0, 0, 0, 0, "")
+}
+
+// A scanner never prints or exits. Save the first error and stop consuming
+// input immediately, so the file reader can close its descriptor first.
+fn csv_problem(s: csv_scanner, status: int, reason: string) {
+    s.status = status
+    s.reason = reason
+}
+
+fn csv_append(s: csv_scanner, c: int) {
+    if s.size >= 65536 || s.total >= 131072 { csv_problem(s, 65, "byte limit exceeded"); return }
+    if s.size == len(s.buf) { s.buf = resize(s.buf, s.size * 2) }
+    s.buf[s.size] = byte(c)
+    s.size = s.size + 1
+    s.total = s.total + 1
+}
+
+fn csv_commit(s: csv_scanner, ending: bool) {
+    let t = s.t
+    if t.rows != 0 && s.width == t.cols { csv_problem(s, 65, "too many fields"); return }
+    let index = t.rows * t.cols + s.width
+    if index >= 16384 { csv_problem(s, 65, "field count limit exceeded"); return }
+    if index == len(t.data) { t.data = resize(t.data, index * 2) }
+    let item = freeze(s.buf, s.size)
+    if !csv_utf8(item) { csv_problem(s, 65, "invalid UTF-8"); return }
+    t.data[index] = item
+    s.width = s.width + 1
+    s.size = 0
+    s.mode = 0
+    if ending {
+        if t.rows == 0 { t.cols = s.width }
+        if s.width != t.cols { csv_problem(s, 65, "too few fields"); return }
+        t.rows = t.rows + 1
+        s.width = 0
+    }
+}
+
+// Modes: 0 start, 1 unquoted, 2 quoted, 3 closing quote, 4 CR awaiting LF.
+fn csv_step(s: csv_scanner, c: int) {
+    // Consume a BOM only at the start. Replay a partial match as field data.
+    if s.prefix < 3 {
+        if s.prefix == 0 && c == 239 { s.prefix = 1; return }
+        if s.prefix == 1 && c == 187 { s.prefix = 2; return }
+        if s.prefix == 2 && c == 191 { s.prefix = 3; return }
+        if s.prefix > 0 { csv_append(s, 239); s.mode = 1 }
+        if s.prefix == 2 { csv_append(s, 187) }
+        s.prefix = 3
+    }
+    if s.mode == 4 {
+        if c != 10 { csv_problem(s, 65, "expected LF after CR"); return }
+        csv_commit(s, true)
+    } else if s.mode == 2 {
+        if c == 34 { s.mode = 3 }
+        else { csv_append(s, c) }
+    } else if c == 34 {
+        if s.mode == 1 { csv_problem(s, 65, "quote in unquoted field"); return }
+        if s.mode == 3 { csv_append(s, 34) }
+        s.mode = 2
+    } else if c == 44 || c == 10 {
+        csv_commit(s, c == 10)
+    } else if c == 13 {
+        s.mode = 4
+    } else {
+        if s.mode == 3 { csv_problem(s, 65, "text after closing quote"); return }
+        csv_append(s, c)
+        s.mode = 1
+    }
+}
+
+fn csv_finish(s: csv_scanner) {
+    if s.status != 0 { return }
+    if s.prefix == 1 || s.prefix == 2 { csv_problem(s, 65, "invalid UTF-8"); return }
+    if s.mode == 2 { csv_problem(s, 65, "unterminated quoted field"); return }
+    if s.mode == 4 { csv_problem(s, 65, "expected LF after CR"); return }
+    if s.mode != 0 || s.width != 0 { csv_commit(s, true) }
+    if s.status != 0 { return }
+    let t = s.t
+    let count = t.rows * t.cols
+    if count != len(t.data) { t.data = resize(t.data, count) }
+}
+
+fn csv_scan_text(value: string) -> csv_scanner {
+    let s = csv_begin()
+    let i = 0
+    while i < len(value) && s.status == 0 {
+        csv_step(s, int(value[i]))
+        i = i + 1
+    }
+    csv_finish(s)
+    return s
+}
+
+fn csv_scan_file(path: string) -> csv_scanner {
+    let s = csv_begin()
+    let fd = open(path)
+    if fd == 18446744073709551615u {
+        csv_problem(s, 66, "cannot open file")
+        return s
+    }
+    let buf = array(byte, 4096)
+    let count = readn(fd, buf)
+    while count != 0u && s.status == 0 {
+        if count > 4096u {
+            csv_problem(s, 74, "read failed")
+        } else {
+            let i = 0
+            while i < int(count) && s.status == 0 {
+                csv_step(s, int(buf[i]))
+                i = i + 1
+            }
+            if s.status == 0 { count = readn(fd, buf) }
+        }
+    }
+    let closed = close(fd)
+    if closed != 1u && s.status == 0 { csv_problem(s, 74, "close failed") }
+    csv_finish(s)
+    return s
+}
+
+// The original entry points still report record and field numbers and exit.
+fn csv_checked(s: csv_scanner) -> csv_table {
+    if s.status == 65 { csv_bad(s, s.reason) }
+    if s.status != 0 { csv_fail(s.reason, s.status) }
+    return s.t
+}
+
+fn csv_parse(value: string) -> csv_table {
+    return csv_checked(csv_scan_text(value))
+}
+
+fn csv_read(path: string) -> csv_table {
+    return csv_checked(csv_scan_file(path))
+}
+
+fn csv_shape(t: csv_table) {
+    if t.rows == 0 && t.cols == 0 && len(t.data) == 0 { return }
+    if t.rows < 1 || t.cols < 1 || t.rows > len(t.data) || t.cols > len(t.data) {
+        csv_fail("invalid table shape", 65)
+    }
+    if t.rows * t.cols != len(t.data) { csv_fail("invalid table shape", 65) }
+}
+
+fn csv_get(t: csv_table, row: int, col: int) -> string {
+    csv_shape(t)
+    if row < 0 || row >= t.rows || col < 0 || col >= t.cols {
+        csv_fail("index out of range", 65)
+    }
+    return t.data[row * t.cols + col]
+}
+
+fn csv_flush(dest: csv_sink) {
+    while dest.size > 0 {
+        let wrote = writen(dest.fd, dest.buf, uint(dest.size))
+        if wrote == 0u || wrote > uint(dest.size) {
+            close(dest.fd)
+            csv_fail("write failed", 74)
+        }
+        dest.size = dest.size - int(wrote)
+        let j = 0
+        while j < dest.size {
+            dest.buf[j] = dest.buf[j + int(wrote)]
+            j = j + 1
+        }
+    }
+}
+
+fn csv_emit(dest: csv_sink, c: int) {
+    dest.buf[dest.size] = byte(c)
+    dest.size = dest.size + 1
+    if dest.size == len(dest.buf) { csv_flush(dest) }
+}
+
+fn csv_write(path: string, t: csv_table) {
+    // Check caller-made tables before exclusive creation of the destination.
+    csv_shape(t)
+    if len(t.data) > 16384 { csv_fail("field count limit exceeded", 65) }
+    let i = 0
+    let size = 0
+    while i < len(t.data) {
+        size = size + len(t.data[i])
+        if size > 131072 || len(t.data[i]) > 65536 { csv_fail("byte limit exceeded", 65) }
+        if !csv_utf8(t.data[i]) { csv_fail("invalid UTF-8", 65) }
+        i = i + 1
+    }
+    let buf = array(byte, 4096)
+    let fd = create(path)
+    if fd == 18446744073709551615u { csv_fail("cannot create new file", 73) }
+    let dest = new csv_sink(fd, buf, 0)
+    i = 0
+    while i < len(t.data) {
+        let item = t.data[i]
+        csv_emit(dest, 34)
+        let j = 0
+        while j < len(item) {
+            let c = int(item[j])
+            if c == 34 { csv_emit(dest, 34) }
+            csv_emit(dest, c)
+            j = j + 1
+        }
+        csv_emit(dest, 34)
+        i = i + 1
+        if i % t.cols == 0 {
+            csv_emit(dest, 13)
+            csv_emit(dest, 10)
+        } else { csv_emit(dest, 44) }
+    }
+    csv_flush(dest)
+    if close(fd) != 1u { csv_fail("close failed", 74) }
+}

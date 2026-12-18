@@ -1,0 +1,9 @@
+# Recursive factorial with frame-local n (one slot per call).
+(fn factorial (n)
+    (if (< n 2)
+        (return 1)
+        (return (* n (call factorial (- n 1))))))
+
+(fn main ()
+    (print (call factorial 12))
+    (putc 10))

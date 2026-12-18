@@ -1,0 +1,14 @@
+# Local builds
+/build/
+/obj/
+/native-stages/
+/extended-check/
+/out/
+/.cache/
+__pycache__/
+*.pyc
+*.o
+*.vsix
+*.tmp
+*.swp
+.DS_Store

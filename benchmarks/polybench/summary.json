@@ -1,0 +1,208 @@
+{
+  "versions": {
+    "b30": "Kun 0.30.0 / Chicken 0.30.0 (Linux x86-64)",
+    "b31": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+    "node": "v24.19.0",
+    "v8": "13.6.233.17-node.51",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "cpu": 6,
+  "upstream_files": 68,
+  "source_locks": 151,
+  "verified": true,
+  "timed_batches": 4352,
+  "warmup_batches": 3712,
+  "empty_batches": 2400,
+  "groups": {
+    "small": {
+      "count": 30,
+      "same_kun_images": 30,
+      "near_overhead": 13,
+      "ratios": {
+        "b30": {
+          "faster": 16,
+          "slower": 14,
+          "ties": 0,
+          "geomean": 1.0012801477391735
+        },
+        "v8": {
+          "faster": 26,
+          "slower": 4,
+          "ties": 0,
+          "geomean": 2.102988493515936
+        },
+        "gcc": {
+          "faster": 4,
+          "slower": 26,
+          "ties": 0,
+          "geomean": 0.6090812288716426
+        }
+      }
+    },
+    "medium": {
+      "count": 4,
+      "same_kun_images": 4,
+      "near_overhead": 0,
+      "ratios": {
+        "b30": {
+          "faster": 1,
+          "slower": 3,
+          "ties": 0,
+          "geomean": 0.983103601419521
+        },
+        "v8": {
+          "faster": 4,
+          "slower": 0,
+          "ties": 0,
+          "geomean": 3.79318578699242
+        },
+        "gcc": {
+          "faster": 0,
+          "slower": 4,
+          "ties": 0,
+          "geomean": 0.492571296445858
+        }
+      }
+    },
+    "repeat-small": {
+      "count": 30,
+      "same_kun_images": 30,
+      "near_overhead": 12,
+      "ratios": {
+        "b30": {
+          "faster": 14,
+          "slower": 16,
+          "ties": 0,
+          "geomean": 0.9985493206132601
+        },
+        "v8": {
+          "faster": 25,
+          "slower": 5,
+          "ties": 0,
+          "geomean": 2.0516740703977994
+        },
+        "gcc": {
+          "faster": 4,
+          "slower": 26,
+          "ties": 0,
+          "geomean": 0.6112299151368982
+        }
+      }
+    },
+    "repeat-medium": {
+      "count": 4,
+      "same_kun_images": 4,
+      "near_overhead": 0,
+      "ratios": {
+        "b30": {
+          "faster": 2,
+          "slower": 2,
+          "ties": 0,
+          "geomean": 1.00646398453031
+        },
+        "v8": {
+          "faster": 4,
+          "slower": 0,
+          "ties": 0,
+          "geomean": 3.8694596951329445
+        },
+        "gcc": {
+          "faster": 0,
+          "slower": 4,
+          "ties": 0,
+          "geomean": 0.48574605398045684
+        }
+      }
+    },
+    "primary": {
+      "count": 34,
+      "same_kun_images": 34,
+      "near_overhead": 13,
+      "ratios": {
+        "b30": {
+          "faster": 17,
+          "slower": 17,
+          "ties": 0,
+          "geomean": 0.9991244066826688
+        },
+        "v8": {
+          "faster": 30,
+          "slower": 4,
+          "ties": 0,
+          "geomean": 2.2541053834946387
+        },
+        "gcc": {
+          "faster": 4,
+          "slower": 30,
+          "ties": 0,
+          "geomean": 0.5940560690193706
+        }
+      }
+    },
+    "repeat": {
+      "count": 34,
+      "same_kun_images": 34,
+      "near_overhead": 12,
+      "ratios": {
+        "b30": {
+          "faster": 16,
+          "slower": 18,
+          "ties": 0,
+          "geomean": 0.9994772176125117
+        },
+        "v8": {
+          "faster": 29,
+          "slower": 5,
+          "ties": 0,
+          "geomean": 2.2106758689794
+        },
+        "gcc": {
+          "faster": 4,
+          "slower": 30,
+          "ties": 0,
+          "geomean": 0.5949274059838483
+        }
+      }
+    }
+  },
+  "confirmation": {
+    "b30": {
+      "faster_in_both": 6,
+      "ranking_changed": 21
+    },
+    "v8": {
+      "faster_in_both": 29,
+      "ranking_changed": 1
+    },
+    "gcc": {
+      "faster_in_both": 4,
+      "ranking_changed": 0
+    }
+  },
+  "empty_medians_ms": {
+    "small": {
+      "b30": 0.005724,
+      "b31": 0.0058215,
+      "v8": 0.007641,
+      "gcc": 0.006154
+    },
+    "medium": {
+      "b30": 0.0058245,
+      "b31": 0.006041,
+      "v8": 0.0076815,
+      "gcc": 0.006218
+    },
+    "repeat-small": {
+      "b30": 0.0055980000000000005,
+      "b31": 0.0056865,
+      "v8": 0.007389,
+      "gcc": 0.0059955
+    },
+    "repeat-medium": {
+      "b30": 0.005911,
+      "b31": 0.005961,
+      "v8": 0.007895,
+      "gcc": 0.006392
+    }
+  }
+}

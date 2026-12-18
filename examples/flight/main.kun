@@ -1,0 +1,23 @@
+// Two samples become available at different times. Coordinates are in km.
+import local.metrics
+import std.async
+
+async fn sample(name: string, delay: int, dx: float, dy: float) -> float {
+    await async.sleep_ms(delay)
+    let metres: float = metrics.metres(dx, dy)
+    print(name)
+    print(" ")
+    print(metres)
+    println(" 米")
+    return metres
+}
+
+async fn main() {
+    let first = spawn sample("信天翁", 80, 3.0, 4.0)
+    let second = spawn sample("游隼", 0, 5.0, 12.0)
+    let a = await first
+    let b = await second
+    print("总航程 ")
+    print(a + b)
+    println(" 米")
+}

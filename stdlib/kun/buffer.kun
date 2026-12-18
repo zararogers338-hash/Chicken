@@ -1,0 +1,86 @@
+// Eight bytes per KFC-managed uint. Offsets and counts are measured in bytes.
+struct byteblock {
+    words: uints
+    size: int
+}
+fn buffer_make(n: int) -> byteblock {
+    if n<0 {return new byteblock(array(uint,0),-1)}
+    let nw=n/8
+    if n%8!=0 {nw=nw+1}
+    return new byteblock(array(uint,nw),n)
+}
+fn buffer_len(b: byteblock) -> int {
+    if b.size<0 || b.size>len(b.words)*8 {return -1}
+    return b.size
+}
+fn buffer_get(b: byteblock, pos: int) -> int {
+    if pos<0 || pos>=buffer_len(b) {return -1}
+    let scale=1u
+    let step=pos%8
+    while step>0 {scale=scale*256u; step=step-1;}
+    return int((b.words[pos/8]/scale)%256u)
+}
+fn buffer_set(b: byteblock, pos: int, value: int) -> bool {
+    if pos<0 || pos>=buffer_len(b) || value<0 || value>255 {return false}
+    let i=pos/8
+    let scale=1u
+    let step=pos%8
+    while step>0 {scale=scale*256u; step=step-1;}
+    let x=b.words[i]
+    b.words[i]=x+(uint(value)-x/scale%256u)*scale
+    return true
+}
+fn buffer_fill(b: byteblock, value: int) -> bool {
+    let n=buffer_len(b)
+    if n<0 || value<0 || value>255 {return false}
+    let mask=72340172838076673u*uint(value)
+    let i=0
+    while i<n/8 { b.words[i]=mask; i=i+1; }
+    i=i*8
+    while i<n {buffer_set(b,i,value);i=i+1;}
+    return true
+}
+fn buffer_pack(src: bytes) -> byteblock {
+    let b=buffer_make(len(src))
+    let i=0
+    let k=0
+    while i<len(src) {
+        let m=1u
+        let x=0u
+        let stop=i+8
+        while i<stop && i<len(src) {
+            x=x+uint(src[i])*m
+            m=m*256u
+            i=i+1
+        }
+        b.words[k]=x
+        k=k+1
+    }
+    return b
+}
+fn buffer_copy(b: byteblock, at: int, dst: bytes, count: int) -> bool {
+    if at<0 || count<0 || count>len(dst) || at>buffer_len(b)-count {return false}
+    let i=0
+    while i<count {
+        dst[i]=byte(buffer_get(b,at+i))
+        i=i+1
+    }
+    return true
+}
+fn buffer_write(b: byteblock, fd: uint) -> int {
+    let n=buffer_len(b)
+    if n<0 || fd>1023u {return -1}
+    let cap=n
+    if cap>16384 {cap=16384}
+    let chunk=array(byte,cap)
+    let pos=0
+    while pos<n {
+        let count=n-pos
+        if count>cap {count=cap}
+        if !buffer_copy(b,pos,chunk,count) {return -1}
+        let sent=writen(fd,chunk,uint(count))
+        if sent==0u || sent>uint(count) {return -1}
+        pos=pos+int(sent)
+    }
+    return n
+}

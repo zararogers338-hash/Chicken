@@ -1,0 +1,69 @@
+// PLB2. 1..15 queens. Kun has no infix bitwise OR.
+// The table combines three groups of five bits at a time.
+fn main() {
+    let n = int(read())
+    let unite = array(int,32768)
+    let pow2 = array(int,16)
+    let pos = 1
+    let z = 0
+    let bit = 0
+    while pos < 32768 {
+        bit = 1
+        while bit < 32 {
+            if pos/bit%2 + pos/(bit*32)%2 + pos/(bit*1024)%2 > 0 {
+                unite[pos] = unite[pos]+bit
+            }
+            bit = bit*2
+        }
+        pos = pos+1
+    }
+    pow2[0] = 1
+    let k = 1
+    while k <= n {
+        pow2[k] = 2*pow2[k-1]
+        k = k+1
+    }
+    let mask = pow2[n]-1
+    let left = array(int,n)
+    let right = array(int,n)
+    let center = array(int,n)
+    let next = array(int,n)
+    let count = 0
+    let y = 0
+    let x = 0
+    let c = 0
+    let r = 0
+    let i = 0
+    k = 0
+    while k >= 0 {
+        x = left[k]
+        c = center[k]
+        r = right[k]
+        y = unite[x%32+32*(c%32)+1024*(r%32)]
+        y = y + 32 * unite[(x/32)%32+32*((c/32)%32)+1024*((r/32)%32)]
+        y = y + 1024 * unite[x/1024+32*(c/1024)+1024*(r/1024)]
+        i = next[k]
+        y = (mask-y)/pow2[i]
+        if y > 0 {
+            while y%2 == 0 {
+                i = i+1
+                y = y/2
+            }
+            if k < n-1 {
+                z = pow2[i]
+                next[k] = i+1
+                k = k+1
+                left[k] = ((x+z)*2)%pow2[n]
+                center[k] = c+z
+                right[k] = (r+z)/2
+            } else {
+                count = count+1
+                k = k-1
+            }
+        } else {
+            next[k] = 0
+            k = k-1
+        }
+    }
+    println(count)
+}

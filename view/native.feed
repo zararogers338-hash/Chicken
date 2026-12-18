@@ -1,0 +1,676 @@
+FDREAD 3
+DUP
+LIT 127
+EQ
+JZ fail
+LABEL copyhost
+DUP
+LIT 1
+ADD
+JZ header
+WRITE
+FDREAD 3
+JMP copyhost
+LABEL header
+DROP
+LIT 3421674724
+LIT 65536
+MUL
+LIT 65536
+MUL
+LIT 2216829733
+ADD
+STORE 7
+READ
+LIT 67
+EQ
+JZ fail
+LIT 67
+CALL checked_write
+READ
+LIT 72
+EQ
+JZ fail
+LIT 72
+CALL checked_write
+READ
+LIT 86
+EQ
+JZ fail
+LIT 86
+CALL checked_write
+READ
+LIT 49
+EQ
+JZ fail
+LIT 49
+CALL checked_write
+LABEL getrec
+READ
+DUP
+LIT 1
+ADD
+JZ records_done
+STORE 1
+LOAD 0
+LIT 262144
+LT
+JZ fail
+LOAD 1
+LIT 1
+LT
+JZ opmin
+JMP fail
+LABEL opmin
+LOAD 1
+LIT 12
+LT
+JZ ophigh
+JMP opok
+LABEL ophigh
+LOAD 1
+LIT 16
+LT
+JZ op44
+JMP fail
+LABEL op44
+LOAD 1
+LIT 80
+LT
+JZ fail
+LOAD 1
+LIT 38
+EQ
+JZ not38
+JMP fail
+LABEL not38
+LOAD 1
+LIT 45
+EQ
+JZ not45
+JMP fail
+LABEL not45
+LOAD 1
+LIT 46
+EQ
+JZ opok
+JMP fail
+LABEL opok
+LOAD 1
+CALL checked_write
+LIT 0
+STORE 2
+READ
+DUP
+LIT 256
+LT
+JZ fail
+DUP
+CALL checked_write
+LIT 1
+MUL
+LOAD 2
+ADD
+STORE 2
+READ
+DUP
+LIT 256
+LT
+JZ fail
+DUP
+CALL checked_write
+LIT 256
+MUL
+LOAD 2
+ADD
+STORE 2
+READ
+DUP
+LIT 256
+LT
+JZ fail
+DUP
+CALL checked_write
+LIT 65536
+MUL
+LOAD 2
+ADD
+STORE 2
+READ
+DUP
+LIT 256
+LT
+JZ fail
+DUP
+CALL checked_write
+LIT 16777216
+MUL
+LOAD 2
+ADD
+STORE 2
+# Reject noncanonical immediates before producing CHN2 code.
+LOAD 1
+LIT 62
+LT
+JZ zero_imm
+JMP save_record
+LABEL zero_imm
+LOAD 2
+JZ save_record
+JMP fail
+LABEL save_record
+LOAD 0
+LIT 65536
+ADD
+LOAD 1
+PUT
+LOAD 0
+LIT 327680
+ADD
+LOAD 2
+PUT
+LOAD 0
+LIT 1
+ADD
+STORE 0
+JMP getrec
+LABEL records_done
+DROP
+LOAD 0
+JZ fail
+LABEL lower
+LOAD 4
+LOAD 0
+LT
+JZ footer
+LOAD 4
+LIT 65536
+ADD
+GET
+STORE 1
+LOAD 4
+LIT 327680
+ADD
+GET
+STORE 2
+LOAD 1
+LIT 28
+EQ
+JZ other28
+JMP branch
+LABEL other28
+LOAD 1
+LIT 21
+EQ
+JZ other21
+JMP inline_add
+LABEL other21
+LOAD 1
+LIT 22
+EQ
+JZ other22
+JMP inline_sub
+LABEL other22
+LOAD 1
+LIT 23
+EQ
+JZ other23
+JMP inline_mul
+LABEL other23
+LABEL generic
+LIT 65
+CALL checked_write
+LIT 186
+CALL checked_write
+LOAD 2
+CALL write32
+LIT 72
+CALL checked_write
+LIT 99
+CALL checked_write
+LIT 144
+CALL checked_write
+LOAD 1
+LIT 4
+MUL
+CALL write32
+LIT 72
+CALL checked_write
+LIT 1
+CALL checked_write
+LIT 208
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 224
+CALL checked_write
+LIT 46
+JMP pad
+LABEL branch
+LOAD 2
+LOAD 0
+LT
+JZ fail
+LIT 65
+CALL checked_write
+LIT 190
+CALL checked_write
+LOAD 2
+LIT 1
+ADD
+CALL write32
+LIT 233
+CALL checked_write
+LOAD 2
+LOAD 4
+SUB
+LIT 64
+MUL
+LIT 11
+SUB
+CALL write32
+LIT 53
+JMP pad
+LABEL inline_add
+LIT 73
+CALL checked_write
+LIT 131
+CALL checked_write
+LIT 253
+CALL checked_write
+LIT 2
+CALL checked_write
+LIT 114
+CALL checked_write
+LIT 30
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 139
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 240
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 3
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 248
+CALL checked_write
+LIT 73
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 205
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 137
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 248
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 99
+CALL checked_write
+LIT 144
+CALL checked_write
+LIT 180
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 1
+CALL checked_write
+LIT 208
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 224
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 99
+CALL checked_write
+LIT 144
+CALL checked_write
+LIT 184
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 1
+CALL checked_write
+LIT 208
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 224
+CALL checked_write
+LIT 16
+JMP pad
+LABEL inline_sub
+LIT 73
+CALL checked_write
+LIT 131
+CALL checked_write
+LIT 253
+CALL checked_write
+LIT 2
+CALL checked_write
+LIT 114
+CALL checked_write
+LIT 30
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 139
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 240
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 43
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 248
+CALL checked_write
+LIT 73
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 205
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 137
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 248
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 99
+CALL checked_write
+LIT 144
+CALL checked_write
+LIT 180
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 1
+CALL checked_write
+LIT 208
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 224
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 99
+CALL checked_write
+LIT 144
+CALL checked_write
+LIT 184
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 1
+CALL checked_write
+LIT 208
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 224
+CALL checked_write
+LIT 16
+JMP pad
+LABEL inline_mul
+LIT 73
+CALL checked_write
+LIT 131
+CALL checked_write
+LIT 253
+CALL checked_write
+LIT 2
+CALL checked_write
+LIT 114
+CALL checked_write
+LIT 31
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 139
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 240
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 15
+CALL checked_write
+LIT 175
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 248
+CALL checked_write
+LIT 73
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 205
+CALL checked_write
+LIT 74
+CALL checked_write
+LIT 137
+CALL checked_write
+LIT 76
+CALL checked_write
+LIT 235
+CALL checked_write
+LIT 248
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 99
+CALL checked_write
+LIT 144
+CALL checked_write
+LIT 180
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 1
+CALL checked_write
+LIT 208
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 224
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 99
+CALL checked_write
+LIT 144
+CALL checked_write
+LIT 184
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 0
+CALL checked_write
+LIT 72
+CALL checked_write
+LIT 1
+CALL checked_write
+LIT 208
+CALL checked_write
+LIT 255
+CALL checked_write
+LIT 224
+CALL checked_write
+LIT 15
+JMP pad
+LABEL pad
+STORE 6
+LABEL padloop
+LOAD 6
+JZ advance
+LIT 144
+CALL checked_write
+LOAD 6
+LIT 1
+SUB
+STORE 6
+JMP padloop
+LABEL advance
+LOAD 4
+LIT 1
+ADD
+STORE 4
+JMP lower
+LABEL footer
+LOAD 7
+STORE 8
+LOAD 0
+LIT 5
+MUL
+LIT 4
+ADD
+CALL write32
+LOAD 0
+LIT 64
+MUL
+CALL write32
+LOAD 8
+CALL write32
+LOAD 8
+LIT 65536
+DIV
+LIT 65536
+DIV
+CALL write32
+LIT 67
+WRITE
+LIT 72
+WRITE
+LIT 78
+WRITE
+LIT 50
+WRITE
+HALT 0
+LABEL write32
+STORE 3
+LOAD 3
+LIT 256
+MOD
+CALL checked_write
+LOAD 3
+LIT 256
+DIV
+STORE 3
+LOAD 3
+LIT 256
+MOD
+CALL checked_write
+LOAD 3
+LIT 256
+DIV
+STORE 3
+LOAD 3
+LIT 256
+MOD
+CALL checked_write
+LOAD 3
+LIT 256
+DIV
+STORE 3
+LOAD 3
+LIT 256
+MOD
+CALL checked_write
+RET
+LABEL checked_write
+DUP
+WRITE
+LOAD 7
+XOR
+LIT 256
+LIT 65536
+MUL
+LIT 65536
+MUL
+LIT 435
+ADD
+MUL
+STORE 7
+RET
+LABEL fail
+LIT 78
+ERR
+LIT 65
+ERR
+LIT 84
+ERR
+LIT 10
+ERR
+HALT 65

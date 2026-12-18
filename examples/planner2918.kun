@@ -1,0 +1,214 @@
+// CSV 排班检查。日期是班次开始日，结束早于开始表示次日。
+import std.os
+import std.dataset
+import std.datetime
+import std.string
+
+struct schedule {
+    n: int
+    staff: ints
+    start: ints
+    stop: ints
+    name: strs
+    day: strs
+    from: strs
+    until: strs
+    duty: strs
+}
+
+fn fail(row: int, reason: string) {
+    print("第 "); print(row); print(" 条记录错误："); println(reason)
+    exit(65)
+}
+
+fn field(h: int, row: int, col: int) -> string {
+    match dataset.cell(h,col) {
+        Ok(text) => {
+            if !string.valid(text) { fail(row,"不是有效的 UTF-8") }
+            let s=string.trim(text)
+            let j=0
+            while j<len(s) {
+                if int(s[j])<32 || int(s[j])==127 { fail(row,"字段含控制字符") }
+                j=j+1
+            }
+            return s
+        }
+        Err(msg) => fail(row,msg)
+    }
+    return ""
+}
+
+fn minutes(s: string) -> int {
+    if len(s)!=5 || int(s[2])!=58 { return -1 }
+    let i=0
+    while i<5 {
+        if i!=2 && (int(s[i])<48 || int(s[i])>57) { return -1 }
+        i=i+1
+    }
+    let h=(int(s[0])-48)*10+int(s[1])-48
+    let m=(int(s[3])-48)*10+int(s[4])-48
+    if h>23 || m>59 { return -1 }
+    return h*60+m
+}
+
+fn grow_shift_rows(p: schedule) {
+    let n=p.n*2
+    p.staff=resize(p.staff,n)
+    p.start=resize(p.start,n)
+    p.stop=resize(p.stop,n)
+    p.name=resize(p.name,n)
+    p.day=resize(p.day,n)
+    p.from=resize(p.from,n)
+    p.until=resize(p.until,n)
+    p.duty=resize(p.duty,n)
+}
+
+fn load_schedule(path: string) -> schedule {
+    let h=dataset.open_csv(path)
+    if h<1 {
+        print("无法打开文件："); println(path)
+        println(dataset.error())
+        exit(66)
+    }
+    let p=new schedule(0,array(int,64),array(int,64),array(int,64),
+        array(string,64),array(string,64),array(string,64),array(string,64),array(string,64))
+    let ids=Map<string,int>()
+    let row=1
+    let state=dataset.next(h)
+    if state<0 { fail(1,dataset.error()) }
+    if state==0 { fail(1,"缺少表头") }
+    if dataset.columns(h)!=5 { fail(1,"表头应有五列") }
+    let title=field(h,1,4)
+    if field(h,1,0)!="姓名" || field(h,1,1)!="日期" || field(h,1,2)!="开始" ||
+       field(h,1,3)!="结束" || (title!="岗位" && title!="地点") {
+        fail(1,"请按 姓名,日期,开始,结束,岗位 的顺序填写")
+    }
+    state=dataset.next(h)
+    while state==1 {
+        row=row+1
+        if dataset.columns(h)!=5 { fail(row,"需要五列") }
+        if p.n==len(p.staff) { grow_shift_rows(p) }
+        let i=p.n
+        let name=field(h,row,0)
+        if name=="" { fail(row,"姓名不能为空") }
+        let id=ids.get(name,0)
+        if id==0 {
+            id=ids.len()+1
+            ids.put(name,id)
+        }
+        p.name[i]=name
+        p.staff[i]=id
+        let day=field(h,row,1)
+        if len(day)!=10 { fail(row,"日期应为 YYYY-MM-DD") }
+        let base=0
+        match datetime.parse(day) {
+            Ok(stamp) => { base=stamp/60000 }
+            Err(_) => fail(row,"无效日期")
+        }
+        p.day[i]=day
+        p.from[i]=field(h,row,2)
+        p.until[i]=field(h,row,3)
+        p.duty[i]=field(h,row,4)
+        if p.duty[i]=="" { fail(row,"岗位或地点不能为空") }
+        let a=minutes(p.from[i])
+        let b=minutes(p.until[i])
+        if a<0 { fail(row,"开始时间应为 00:00 至 23:59") }
+        if b<0 { fail(row,"结束时间应为 00:00 至 23:59") }
+        if a==b { fail(row,"开始与结束不能相同") }
+        if b<a {
+            if day=="9999-12-31" { fail(row,"跨日超出日期范围") }
+            b=b+1440
+        }
+        p.start[i]=base+a
+        p.stop[i]=base+b
+        p.n=i+1
+        state=dataset.next(h)
+    }
+    if state<0 { fail(row+1,dataset.error()) }
+    dataset.close(h)
+    if p.n==0 { fail(2,"缺少班次") }
+    return p
+}
+
+// Stable merge by person and start. Equal starts keep the input order.
+fn sort_rows(p: schedule, order: ints, tmp: ints, lo: int, hi: int) {
+    if hi-lo<2 { return }
+    let mid=lo+(hi-lo)/2
+    sort_rows(p,order,tmp,lo,mid)
+    sort_rows(p,order,tmp,mid,hi)
+    let i=lo
+    let j=mid
+    let k=lo
+    while k<hi {
+        let left=j==hi
+        if i<mid && j<hi {
+            let a=order[i]
+            let b=order[j]
+            left=p.staff[a]<p.staff[b] || (p.staff[a]==p.staff[b] && p.start[a]<=p.start[b])
+        }
+        if left { tmp[k]=order[i]; i=i+1 }
+        else { tmp[k]=order[j]; j=j+1 }
+        k=k+1
+    }
+    k=lo
+    while k<hi { order[k]=tmp[k]; k=k+1 }
+}
+
+fn show(p: schedule, i: int) {
+    print("第");print(i+2);print("条 ");print(p.day[i]);print(" ")
+    print(p.from[i]);print("–")
+    if p.stop[i]-p.start[i]+minutes(p.from[i])>=1440 { print("次日") }
+    print(p.until[i]);print(" ");print(p.duty[i])
+}
+
+fn report(p: schedule) -> int {
+    let order=array(int,p.n)
+    let i=0
+    while i<p.n { order[i]=i; i=i+1 }
+    sort_rows(p,order,array(int,p.n),0,p.n)
+    i=0
+    let pairs=0
+    let people=0
+    while i<p.n {
+        let first=order[i]
+        let start=i
+        let total=0
+        let covered=0
+        let last=p.start[first]
+        while i<p.n && p.staff[order[i]]==p.staff[first] {
+            let a=order[i]
+            let j=i+1
+            while j<p.n && p.staff[order[j]]==p.staff[a] && p.start[order[j]]<p.stop[a] {
+                let b=order[j]
+                let end=p.stop[a]
+                if p.stop[b]<end { end=p.stop[b] }
+                print("冲突 | "); print(p.name[a]); print(" | "); show(p,a)
+                print(" 与 "); show(p,b); print(" | 重叠 ")
+                print(end-p.start[b]); println(" 分钟")
+                pairs=pairs+1
+                j=j+1
+            }
+            total=total+p.stop[a]-p.start[a]
+            if last<p.start[a] { last=p.start[a] }
+            if p.stop[a]>last { covered=covered+p.stop[a]-last; last=p.stop[a] }
+            i=i+1
+        }
+        print("汇总 | ");print(p.name[first]);print(" | ");print(i-start)
+        print(" 班 | 排班 ");print(total);print(" 分钟 | 去重 ");print(covered);println(" 分钟")
+        people=people+1
+    }
+    print("合计 | ");print(people);print(" 人 | ");print(p.n)
+    print(" 班 | ");print(pairs);println(" 对冲突")
+    return pairs
+}
+
+fn main() {
+    if os.argc()!=1 { println("用法：planner2918 排班.csv"); exit(64) }
+    match os.arg(0) {
+        Ok(path) => {
+            let plan=load_schedule(path)
+            if report(plan)>0 { exit(1) }
+        }
+        Err(e) => { println(e);exit(64) }
+    }
+}

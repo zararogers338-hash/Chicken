@@ -1,0 +1,166 @@
+{
+  "row": {
+    "name": "json-serde",
+    "scale": "canada 15",
+    "kind": "adapted",
+    "verified": true,
+    "rounds": 3,
+    "note": "PLB 原始文件。单个对象及 15 份数组逐次解析并序列化。Kun 分块，三方流式输出，计时外校验规范化 MD5。",
+    "kun_ms": 1729.659595,
+    "kun_kib": 6576,
+    "v8_ms": 406.581469,
+    "v8_kib": 94956,
+    "c_ms": 694.909214,
+    "c_kib": 27012
+  },
+  "cpu": 8,
+  "source_sha256": "f83b3b354030d5dd58740c68ac4fecef64cb730a0d12a90362a7f23077f50d78",
+  "source_bytes": 2251051,
+  "samples": [
+    {
+      "lang": "kun",
+      "trial": 1,
+      "elapsed_ms": 1818.791436,
+      "peak_kib": 6576,
+      "length": 36016450,
+      "sha256": "8f2af042541772cd889fd1ca58090968b1c3498b80bace363946412a53e99d32",
+      "md5": [
+        "1a3f0cd464d3ede459cb6093164b3b45",
+        "6f2db193a75d90cb016d89860c1d1b74"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "v8",
+      "trial": 1,
+      "elapsed_ms": 400.580984,
+      "peak_kib": 94956,
+      "length": 33443762,
+      "sha256": "581da61d503904ff5d22d85441dfcebfa331e473dd2d9e7b673faf7540bb06e3",
+      "md5": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "c",
+      "trial": 1,
+      "elapsed_ms": 702.297369,
+      "peak_kib": 27012,
+      "length": 36016450,
+      "sha256": "8f2af042541772cd889fd1ca58090968b1c3498b80bace363946412a53e99d32",
+      "md5": [
+        "1a3f0cd464d3ede459cb6093164b3b45",
+        "6f2db193a75d90cb016d89860c1d1b74"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "v8",
+      "trial": 2,
+      "elapsed_ms": 406.581469,
+      "peak_kib": 95072,
+      "length": 33443762,
+      "sha256": "581da61d503904ff5d22d85441dfcebfa331e473dd2d9e7b673faf7540bb06e3",
+      "md5": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "c",
+      "trial": 2,
+      "elapsed_ms": 641.86301,
+      "peak_kib": 27016,
+      "length": 36016450,
+      "sha256": "8f2af042541772cd889fd1ca58090968b1c3498b80bace363946412a53e99d32",
+      "md5": [
+        "1a3f0cd464d3ede459cb6093164b3b45",
+        "6f2db193a75d90cb016d89860c1d1b74"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "kun",
+      "trial": 2,
+      "elapsed_ms": 1644.1031,
+      "peak_kib": 6576,
+      "length": 36016450,
+      "sha256": "8f2af042541772cd889fd1ca58090968b1c3498b80bace363946412a53e99d32",
+      "md5": [
+        "1a3f0cd464d3ede459cb6093164b3b45",
+        "6f2db193a75d90cb016d89860c1d1b74"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "c",
+      "trial": 3,
+      "elapsed_ms": 694.909214,
+      "peak_kib": 27008,
+      "length": 36016450,
+      "sha256": "8f2af042541772cd889fd1ca58090968b1c3498b80bace363946412a53e99d32",
+      "md5": [
+        "1a3f0cd464d3ede459cb6093164b3b45",
+        "6f2db193a75d90cb016d89860c1d1b74"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "kun",
+      "trial": 3,
+      "elapsed_ms": 1729.659595,
+      "peak_kib": 6576,
+      "length": 36016450,
+      "sha256": "8f2af042541772cd889fd1ca58090968b1c3498b80bace363946412a53e99d32",
+      "md5": [
+        "1a3f0cd464d3ede459cb6093164b3b45",
+        "6f2db193a75d90cb016d89860c1d1b74"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    },
+    {
+      "lang": "v8",
+      "trial": 3,
+      "elapsed_ms": 411.601408,
+      "peak_kib": 94816,
+      "length": 33443762,
+      "sha256": "581da61d503904ff5d22d85441dfcebfa331e473dd2d9e7b673faf7540bb06e3",
+      "md5": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ],
+      "normalized": [
+        "07fd9a46e2a508c189b6657d6576431c",
+        "52787d05e9398dc8a207d2eef7d3c0d5"
+      ]
+    }
+  ],
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=102231 out=2835 transport=start\nKun opt: 38146 -> 18768 instructions | folded=123 identity=0 branches=33 dead_blocks=1372 jumps=25 direct_loads=5 duplicate_resets=365 inlined=0 scalar_slots=0 clean_resets=1111 forwarded=8 cfg_inline=4 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=93849 out=6365 transport=reuse\nKun pass ssa engine=kun op=number+types actions=14 typed=0 path=/tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ssa\nKun native: CHN3 18769 records, 603369 bytes; groups=4328 register_ops=13512 typed=234 fp=0 promoted_loops=1 promoted_locals=2 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=1066 collection_sites=8 map_updates=0 json_sites=8 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=13512 exact_pairs=0 stream_loops=2 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=48 ir_plans=3 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=1 memory_versions=3 memory_accesses=3 forwarded_loads=0 read_only_loops=1 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=21 adaptive=1 small_json_sites=0 barrier_sites=394 fast_barrier_sites=394 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=8 rx_values=0 decimal_values=2 json_minify=2 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=79 print_groups=0 print_fragments=0 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=11 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=1 compact_literals=0 kfc3_sites=107 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/rt310-q9a2zqkk/plb/canada/tmpjay5w4t_/canada-k\n"
+}

@@ -1,0 +1,31 @@
+struct Pair<T, U> {
+    first: T
+    second: U
+}
+
+fn identity<T>(x: T) -> T {
+    return x
+}
+
+fn pair<T, U>(a: T, b: U) -> Pair<T, U> {
+    return new Pair<T, U>(a, b)
+}
+
+fn divide(a: int, b: int) -> Result<int, string> {
+    if b == 0 { return Err("除数不能为零") }
+    if a == -9223372036854775808 && b == -1 { return Err("整数溢出") }
+    return Ok(a / b)
+}
+
+fn main() {
+    let record = pair<string, int>(identity<string>("游隼"), identity<int>(42))
+    println(record.first)
+    let i = 0
+    while i < 3 {
+        match divide(record.second, i) {
+            Ok(answer) => println(answer)
+            Err(reason) => println(reason)
+        }
+        i = i + 1
+    }
+}

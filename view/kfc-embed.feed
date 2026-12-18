@@ -1,0 +1,105 @@
+# Read ASCII runtime feed, emit the body of kfc_image in Chicken.
+# Skip whole comment lines. Pack four bytes per immediate, low byte first.
+LIT 1
+STORE 1
+LABEL ke_next
+READ
+DUP
+STORE 0
+LIT 1
+ADD
+JZ ke_done
+LOAD 0
+LIT 35
+EQ
+JZ ke_byte
+LABEL ke_comment
+READ
+DUP
+LIT 1
+ADD
+JZ ke_skip_end
+LIT 10
+EQ
+JZ ke_comment
+JMP ke_next
+LABEL ke_skip_end
+DROP
+JMP ke_done
+LABEL ke_byte
+LOAD 0
+LIT 13
+EQ
+JZ ke_keep
+JMP ke_next
+LABEL ke_keep
+LOAD 0
+LOAD 1
+MUL
+LOAD 2
+ADD
+STORE 2
+LOAD 1
+LIT 16777216
+EQ
+JZ ke_scale
+CALL ke_emit
+LIT 1
+STORE 1
+LIT 0
+STORE 2
+JMP ke_next
+LABEL ke_scale
+LOAD 1
+LIT 256
+MUL
+STORE 1
+JMP ke_next
+LABEL ke_done
+LOAD 2
+JZ ke_stop
+CALL ke_emit
+LABEL ke_stop
+HALT 0
+LABEL ke_emit
+LIT 76
+WRITE
+LIT 73
+WRITE
+LIT 84
+WRITE
+LIT 32
+WRITE
+LOAD 2
+PRINT
+LIT 10
+WRITE
+LIT 67
+WRITE
+LIT 65
+WRITE
+LIT 76
+WRITE
+LIT 76
+WRITE
+LIT 32
+WRITE
+LIT 107
+WRITE
+LIT 102
+WRITE
+LIT 99
+WRITE
+LIT 95
+WRITE
+LIT 119
+WRITE
+LIT 111
+WRITE
+LIT 114
+WRITE
+LIT 100
+WRITE
+LIT 10
+WRITE
+RET

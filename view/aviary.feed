@@ -1,0 +1,854 @@
+# Chicken Aviary module; append after a terminating main. See docs/aviary.md.
+LABEL av_resolve
+STORE 100
+LOAD 100
+LIT 2048
+MOD
+DUP
+STORE 101
+JZ av_resolve_fail
+LOAD 101
+LIT 1025
+LT
+JZ av_resolve_fail
+LOAD 101
+LIT 1024
+ADD
+GET
+JZ av_resolve_fail
+LOAD 100
+LIT 2048
+DIV
+LOAD 101
+LIT 2112
+ADD
+GET
+EQ
+JZ av_resolve_fail
+LOAD 101
+RET
+LABEL av_resolve_fail
+LIT 0
+RET
+LABEL av_alive
+CALL av_resolve
+LIT 0
+EQ
+LIT 0
+EQ
+RET
+LABEL av_role
+CALL av_resolve
+DUP
+JZ av_role_none
+LIT 1024
+ADD
+GET
+LABEL av_role_none
+RET
+LABEL av_new
+STORE 105
+LOAD 105
+LIT 1
+EQ
+JZ av_new_maybehen
+JMP av_allocate
+LABEL av_new_maybehen
+LOAD 105
+LIT 2
+EQ
+JZ av_new_maybeball
+JMP av_allocate
+LABEL av_new_maybeball
+LOAD 105
+LIT 4
+EQ
+JZ av_zero
+LABEL av_allocate
+LIT 1
+STORE 106
+LABEL av_slot_scan
+LOAD 106
+LIT 1025
+LT
+JZ av_zero
+LOAD 106
+LIT 1024
+ADD
+GET
+JZ av_slot_gens
+LABEL av_slot_next
+LOAD 106
+LIT 1
+ADD
+STORE 106
+JMP av_slot_scan
+LABEL av_slot_gens
+LOAD 106
+LIT 2112
+ADD
+GET
+LIT 4294967295
+EQ
+JZ av_slot_use
+JMP av_slot_next
+LABEL av_slot_use
+LOAD 106
+LIT 2112
+ADD
+GET
+JZ av_gen_init
+JMP av_flags_clear
+LABEL av_gen_init
+LOAD 106
+LIT 2112
+ADD
+LIT 1
+PUT
+LABEL av_flags_clear
+LIT 0
+STORE 107
+LABEL av_flags_loop
+LOAD 106
+LIT 16
+MUL
+LIT 25600
+ADD
+LOAD 107
+ADD
+LIT 0
+PUT
+LOAD 107
+LIT 1
+ADD
+DUP
+STORE 107
+LIT 16
+EQ
+JZ av_flags_loop
+LIT 0
+STORE 107
+LABEL av_links_loop
+LOAD 106
+LIT 4
+MUL
+LIT 43008
+ADD
+LOAD 107
+ADD
+LIT 0
+PUT
+LOAD 106
+LIT 4
+MUL
+LIT 47424
+ADD
+LOAD 107
+ADD
+LIT 0
+PUT
+LOAD 107
+LIT 1
+ADD
+DUP
+STORE 107
+LIT 4
+EQ
+JZ av_links_loop
+LOAD 106
+LIT 1024
+ADD
+LOAD 105
+PUT
+LIT 53264
+DUP
+GET
+LIT 1
+ADD
+PUT
+LOAD 106
+LIT 2112
+ADD
+GET
+LIT 2048
+MUL
+LOAD 106
+ADD
+RET
+LABEL av_trait_set
+STORE 110
+STORE 111
+CALL av_resolve
+DUP
+STORE 112
+JZ av_zero
+LOAD 111
+LIT 16
+LT
+JZ av_zero
+LOAD 112
+LIT 16
+MUL
+LOAD 111
+ADD
+STORE 113
+LOAD 113
+LIT 8192
+ADD
+LOAD 110
+PUT
+LOAD 113
+LIT 25600
+ADD
+LIT 1
+PUT
+LIT 1
+RET
+LABEL av_trait_get
+STORE 111
+CALL av_resolve
+DUP
+STORE 112
+JZ av_no_trait
+LOAD 111
+LIT 16
+LT
+JZ av_no_trait
+LOAD 112
+LIT 16
+MUL
+LOAD 111
+ADD
+STORE 113
+LOAD 113
+LIT 25600
+ADD
+GET
+JZ av_no_trait
+LOAD 113
+LIT 8192
+ADD
+GET
+LIT 1
+RET
+LABEL av_no_trait
+LIT 0
+LIT 0
+RET
+LABEL av_grow
+STORE 115
+CALL av_resolve
+DUP
+STORE 116
+JZ av_zero
+LOAD 116
+LIT 1024
+ADD
+GET
+LIT 3
+EQ
+JZ av_zero
+LOAD 115
+LIT 1
+EQ
+JZ av_grow_2
+JMP av_grow_ok
+LABEL av_grow_2
+LOAD 115
+LIT 2
+EQ
+JZ av_zero
+LABEL av_grow_ok
+LOAD 116
+LIT 1024
+ADD
+LOAD 115
+PUT
+LIT 1
+RET
+LABEL av_hatch
+STORE 122
+STORE 121
+STORE 120
+LIT 0
+STORE 155
+LIT 1
+STORE 156
+LOAD 120
+CALL av_resolve
+DUP
+STORE 123
+JZ av_zero
+LOAD 123
+LIT 1024
+ADD
+GET
+LIT 2
+EQ
+JZ av_zero
+LIT 2
+STORE 156
+LIT 0
+STORE 124
+LIT 0
+STORE 125
+LOAD 121
+JZ av_hatch_ball
+LOAD 121
+CALL av_resolve
+DUP
+STORE 124
+JZ av_zero
+LOAD 124
+LIT 1024
+ADD
+GET
+LIT 1
+EQ
+JZ av_zero
+LABEL av_hatch_ball
+LIT 3
+STORE 156
+LOAD 122
+JZ av_hatch_plan
+LOAD 122
+CALL av_resolve
+DUP
+STORE 125
+JZ av_zero
+LOAD 125
+LIT 1024
+ADD
+GET
+LIT 4
+EQ
+JZ av_zero
+LABEL av_hatch_plan
+LIT 4
+STORE 156
+LIT 0
+STORE 126
+LABEL av_plan_loop
+LIT 53232
+LOAD 126
+ADD
+LIT 0
+PUT
+LOAD 123
+LIT 16
+MUL
+LOAD 126
+ADD
+STORE 127
+LOAD 124
+LIT 16
+MUL
+LOAD 126
+ADD
+STORE 130
+LOAD 127
+LIT 25600
+ADD
+GET
+STORE 128
+LOAD 130
+LIT 25600
+ADD
+GET
+STORE 129
+LOAD 128
+JZ av_justfather
+LOAD 129
+JZ av_mother
+LOAD 127
+LIT 8192
+ADD
+GET
+LOAD 130
+LIT 8192
+ADD
+GET
+EQ
+JZ av_conflict
+JMP av_mother
+LABEL av_justfather
+LOAD 129
+JZ av_plan_next
+LABEL av_father
+LOAD 130
+LIT 8192
+ADD
+GET
+JMP av_save_plan
+LABEL av_mother
+LOAD 127
+LIT 8192
+ADD
+GET
+JMP av_save_plan
+LABEL av_conflict
+LOAD 125
+JZ av_mark_conflict
+LOAD 125
+LIT 16
+MUL
+LOAD 126
+ADD
+DUP
+LIT 25600
+ADD
+GET
+JZ av_conflict_missing
+LIT 8192
+ADD
+GET
+DUP
+LIT 1
+EQ
+JZ av_rule_mother
+DROP
+JMP av_father
+LABEL av_rule_mother
+DUP
+LIT 2
+EQ
+JZ av_rule_merge
+DROP
+JMP av_mother
+LABEL av_rule_merge
+LIT 3
+EQ
+JZ av_mark_conflict
+LOAD 127
+LIT 8192
+ADD
+GET
+LOAD 130
+LIT 8192
+ADD
+GET
+ADD
+JMP av_save_plan
+LABEL av_conflict_missing
+DROP
+LABEL av_mark_conflict
+LIT 1
+LOAD 126
+STORE 157
+LABEL av_conflict_power
+LOAD 157
+JZ av_conflict_add
+LIT 2
+MUL
+LOAD 157
+LIT 1
+SUB
+STORE 157
+JMP av_conflict_power
+LABEL av_conflict_add
+LOAD 155
+ADD
+STORE 155
+JMP av_plan_next
+LABEL av_save_plan
+STORE 131
+LIT 53200
+LOAD 126
+ADD
+LOAD 131
+PUT
+LIT 53232
+LOAD 126
+ADD
+LIT 1
+PUT
+LABEL av_plan_next
+LOAD 126
+LIT 1
+ADD
+DUP
+STORE 126
+LIT 16
+EQ
+JZ av_plan_loop
+LOAD 155
+JZ av_preallocated
+JMP av_zero
+LABEL av_preallocated
+LIT 5
+STORE 156
+LIT 3
+STORE 105
+CALL av_allocate
+DUP
+STORE 131
+JZ av_zero
+LIT 0
+STORE 126
+LABEL av_commit
+LIT 53232
+LOAD 126
+ADD
+GET
+JZ av_commit_next
+LOAD 131
+LOAD 126
+LIT 53200
+LOAD 126
+ADD
+GET
+CALL av_trait_set
+DROP
+LABEL av_commit_next
+LOAD 126
+LIT 1
+ADD
+DUP
+STORE 126
+LIT 16
+EQ
+JZ av_commit
+LIT 0
+STORE 156
+LOAD 131
+RET
+LABEL av_conflicts
+LOAD 155
+RET
+LABEL av_hatch_error
+LOAD 156
+RET
+LABEL av_edge
+STORE 144
+STORE 142
+STORE 141
+CALL av_resolve
+DUP
+STORE 143
+JZ av_zero
+LOAD 141
+LIT 4
+LT
+JZ av_zero
+LOAD 142
+LIT 2
+LT
+JZ av_zero
+LOAD 144
+JZ av_edge_commit
+LOAD 144
+CALL av_resolve
+JZ av_zero
+LABEL av_edge_commit
+LOAD 143
+LIT 4
+MUL
+LOAD 141
+ADD
+DUP
+LIT 43008
+ADD
+LOAD 144
+PUT
+LIT 47424
+ADD
+LOAD 142
+PUT
+LIT 1
+RET
+LABEL av_edge_get
+STORE 141
+CALL av_resolve
+DUP
+STORE 143
+JZ av_zero
+LOAD 141
+LIT 4
+LT
+JZ av_zero
+LOAD 143
+LIT 4
+MUL
+LOAD 141
+ADD
+LIT 43008
+ADD
+GET
+DUP
+CALL av_resolve
+JZ av_drop_zero
+RET
+LABEL av_drop_zero
+DROP
+JMP av_zero
+LABEL av_root
+STORE 147
+STORE 146
+LOAD 146
+LIT 64
+LT
+JZ av_zero
+LOAD 147
+JZ av_root_commit
+LOAD 147
+CALL av_resolve
+JZ av_zero
+LABEL av_root_commit
+LOAD 146
+LIT 51840
+ADD
+LOAD 147
+PUT
+LIT 1
+RET
+LABEL av_collect
+LIT 0
+STORE 158
+LIT 0
+JMP av_collect_begin
+LABEL av_collect_frames
+STORE 158
+LIT 0
+JMP av_collect_begin
+# HCL-only entry (frame pointer) -> reclaimed. Unlike the two low-level
+# entry points, include handle roots discovered by the latest heap mark.
+LABEL av_collect_kfc
+STORE 158
+LOAD 54000
+LABEL av_collect_begin
+LIT 0
+STORE 151
+LIT 1
+STORE 152
+LABEL av_unmark
+LOAD 152
+LIT 3200
+ADD
+LIT 0
+PUT
+LOAD 152
+LIT 1
+ADD
+DUP
+STORE 152
+LIT 1025
+EQ
+JZ av_unmark
+# Count is zero for av_collect and av_collect_frames. Only av_collect_kfc
+# reads [64000+i] = slot, [54000+slot] = handle. av_mark rechecks generation.
+STORE 152
+LABEL av_extra_trace
+LOAD 152
+JZ av_extra_done
+LOAD 152
+LIT 64000
+ADD
+GET
+LIT 54000
+ADD
+GET
+CALL av_mark
+LOAD 152
+LIT 1
+SUB
+STORE 152
+JMP av_extra_trace
+LABEL av_extra_done
+LIT 0
+STORE 152
+LABEL av_root_trace
+LOAD 152
+LIT 51840
+ADD
+GET
+CALL av_mark
+LOAD 152
+LIT 1
+ADD
+DUP
+STORE 152
+LIT 64
+EQ
+JZ av_root_trace
+LABEL av_scan_frame
+LOAD 158
+JZ av_work_loop
+LOAD 158
+LIT 100000
+LT
+JZ av_frame_hi
+JMP av_work_loop
+LABEL av_frame_hi
+LOAD 158
+LIT 524288
+LT
+JZ av_work_loop
+LOAD 158
+LIT 64
+ADD
+GET
+STORE 159
+LIT 1
+STORE 160
+LABEL av_scan_bits
+LOAD 159
+JZ av_previous_frame
+LOAD 159
+LIT 2
+MOD
+JZ av_shift_bits
+LOAD 158
+LOAD 160
+ADD
+GET
+CALL av_mark
+LABEL av_shift_bits
+LOAD 159
+LIT 2
+DIV
+STORE 159
+LOAD 160
+LIT 1
+ADD
+STORE 160
+JMP av_scan_bits
+LABEL av_previous_frame
+LOAD 158
+GET
+DUP
+LOAD 158
+LT
+JZ av_invalid_frame
+STORE 158
+JMP av_scan_frame
+LABEL av_invalid_frame
+DROP
+LABEL av_work_loop
+LOAD 151
+JZ av_sweep_init
+LOAD 151
+LIT 1
+SUB
+DUP
+STORE 151
+LIT 52000
+ADD
+GET
+STORE 150
+LIT 0
+STORE 153
+LABEL av_edges_trace
+LOAD 150
+LIT 4
+MUL
+LOAD 153
+ADD
+DUP
+LIT 47424
+ADD
+GET
+JZ av_trace_strong
+DROP
+JMP av_trace_next
+LABEL av_trace_strong
+LIT 43008
+ADD
+GET
+CALL av_mark
+LABEL av_trace_next
+LOAD 153
+LIT 1
+ADD
+DUP
+STORE 153
+LIT 4
+EQ
+JZ av_edges_trace
+JMP av_work_loop
+LABEL av_sweep_init
+LIT 1
+STORE 152
+LIT 0
+STORE 154
+LABEL av_sweep
+LOAD 152
+LIT 1024
+ADD
+GET
+JZ av_sweep_next
+LOAD 152
+LIT 3200
+ADD
+GET
+JZ av_reap
+JMP av_sweep_next
+LABEL av_reap
+LOAD 152
+LIT 1024
+ADD
+LIT 0
+PUT
+LOAD 152
+LIT 2112
+ADD
+DUP
+GET
+LIT 1
+ADD
+PUT
+LIT 53264
+DUP
+GET
+LIT 1
+SUB
+PUT
+LOAD 154
+LIT 1
+ADD
+STORE 154
+LABEL av_sweep_next
+LOAD 152
+LIT 1
+ADD
+DUP
+STORE 152
+LIT 1025
+EQ
+JZ av_sweep
+LOAD 154
+RET
+LABEL av_mark
+CALL av_resolve
+DUP
+STORE 145
+JZ av_mark_done
+LOAD 145
+LIT 3200
+ADD
+GET
+JZ av_mark_push
+RET
+LABEL av_mark_push
+LOAD 145
+LIT 3200
+ADD
+LIT 1
+PUT
+LOAD 151
+LIT 52000
+ADD
+LOAD 145
+PUT
+LOAD 151
+LIT 1
+ADD
+STORE 151
+LABEL av_mark_done
+RET
+LABEL av_live
+LIT 53264
+GET
+RET
+LABEL av_zero
+LIT 0
+RET

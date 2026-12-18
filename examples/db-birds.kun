@@ -1,0 +1,45 @@
+// Run from the release root. This example uses an isolated in-memory database.
+import std.db
+
+fn require(ok: bool) {
+    if !ok {
+        println(db.error())
+        exit(1)
+    }
+}
+
+fn main() {
+    let conn = db.open(":memory:")
+    require(conn > 0)
+    require(db.exec(conn, "CREATE TABLE sightings(bird TEXT, birds INTEGER)") == 0)
+    require(db.begin(conn) == 0)
+    let add = db.prepare(conn, "INSERT INTO sightings VALUES (?, ?)")
+    require(add > 0)
+    require(db.bind_text(add, 1, "信天翁") == 0)
+    require(db.bind_int(add, 2, 3) == 0)
+    require(db.step(add) == 0)
+    require(db.reset(add) == 0)
+    require(db.bind_text(add, 1, "信天翁") == 0)
+    require(db.bind_int(add, 2, 2) == 0)
+    require(db.step(add) == 0)
+    require(db.finalize(add) == 0)
+    require(db.commit(conn) == 0)
+
+    let find = db.prepare(conn, "SELECT SUM(birds) FROM sightings WHERE bird = ?")
+    require(find > 0)
+    require(db.bind_text(find, 1, "信天翁") == 0)
+    require(db.step(find) == 1)
+    match db.column_int(find, 0) {
+        Ok(n) => {
+            print("信天翁：")
+            print(n)
+            println(" 只")
+        }
+        Err(reason) => {
+            println(reason);
+            exit(1)
+        }
+    }
+    require(db.finalize(find) == 0)
+    require(db.close(conn) == 0)
+}

@@ -1,0 +1,298 @@
+// Preserve signed division, remainders, live stores, aliases and error order.
+fn split(src: ints, dst: ints, start: int, end: int, base: int, divisor: int) -> int {
+    let carry = 0
+    let i = start
+    while i < end {
+        let digit = src[i]
+        let word = carry * base + digit
+        let quotient = word / divisor
+        carry = word - quotient * divisor
+        dst[i] = quotient
+        i = i + 1
+    }
+    return carry
+}
+
+fn mix(a: ints, b: ints, start: int, end: int, base: int, d: int, q: int, sign: int) {
+    let r = 0
+    let s = 0
+    let i = start
+    while i < end {
+        let digit = a[i]
+        let left = r * base + digit
+        let right = s * base + digit
+        let u = left / d
+        let v = right / q
+        r = left - u * d
+        s = right - v * q
+        b[i] = b[i] + sign * u
+        a[i] = v
+        i = i + 1
+    }
+    println(i)
+    println(r)
+    println(s)
+}
+
+// Read a value after writing through a possibly aliased receiver.
+fn ordered(a: ints, b: ints, c: ints, n: int) {
+    let i = 0
+    while i < n {
+        let v = a[i]
+        a[i] = v + i
+        b[i] = b[i] - v
+        c[i] = a[i] + b[i]
+        i = i + 1
+    }
+}
+
+// If a and b alias, both loads after the first store must see its new value.
+fn feedback(a: ints, b: ints, end: int) {
+    let i = 0
+    while i < end {
+        let v = a[i]
+        b[i] = v * 3 - i
+        a[i] = b[i] - a[i]
+        i = i + 1
+    }
+}
+
+fn divide_fixed(a: ints, b: ints, divisor: int) -> int {
+    let rem = 0
+    let i = 0
+    while i < 37 {
+        let v = a[i]
+        let numerator = rem * 100000000 + v
+        let quotient = numerator / divisor
+        rem = numerator - quotient * divisor
+        b[i] = quotient
+        i = i + 1
+    }
+    return rem
+}
+
+fn residual(a: ints, b: ints, d: int) {
+    let i = 0
+    while i < len(a) {
+        let x = a[i]
+        let y = x / d
+        b[i] = x % d
+        a[i] = y
+        i = i + 1
+    }
+}
+
+fn show(a: ints) {
+    let i = 0
+    while i < len(a) {
+        println(a[i])
+        i = i + 1
+    }
+}
+
+fn verify(n: int, start: int, d: int, q: int, sign: int) {
+    let a = array(int, n)
+    let b = array(int, n)
+    let c = array(int, n)
+    let i = 0
+    while i < n {
+        a[i] = (i * 9983 + n * 103) % 65521
+        b[i] = 7 - i
+        i = i + 1
+    }
+    let alias = a
+    let rem = split(a, c, start, n, 65521, d)
+    println(rem)
+    show(c)
+    mix(a, b, start, n, 65521, d, q, sign)
+    show(alias)
+    show(b)
+    ordered(a, b, c, n)
+    show(c)
+    ordered(alias, a, b, n)
+    show(a)
+    show(b)
+    ordered(c, c, c, n)
+    show(c)
+    feedback(alias, b, n)
+    show(a)
+    show(b)
+    feedback(b, b, n)
+    show(b)
+    println(split(alias, a, start, n, 65521, q))
+    show(alias)
+    kfc()
+}
+
+// Remainder destination is still read between the divide and its store.
+// Reusing the hardware remainder must not change that intermediate read.
+fn deferred(a: ints, b: ints, d: int) {
+    let i = 0
+    let carry = 7
+    while i < 33 {
+        let x = a[i]
+        let q = x / d
+        b[i] = carry + q
+        carry = x - q * d
+        i = i + 1
+    }
+    println(carry)
+}
+
+// Written operands are new values. A previous quotient cannot justify
+// reusing the old remainder after a mutation, even through an array alias.
+fn changed(a: ints, b: ints, d: int) {
+    let i = 0
+    while i < 33 {
+        let x = a[i]
+        let q = x / d
+        x = x - 1
+        let left = x - q * d
+        q = q + 2
+        let right = x - q * d
+        b[i] = left - right
+        a[i] = right
+        i = i + 1
+    }
+    i = 0
+    while i < 33 {
+        let old = a[i]
+        a[i] = old / d
+        b[i] = i + 7
+        let diff = old - a[i] * d
+        a[i] = diff
+        i = i + 1
+    }
+}
+
+fn memory() {
+    print("heap ")
+    print(blocks()); print(" ")
+    print(cells()); print(" ")
+    print(arena()); print(" ")
+    print(peak()); print(" ")
+    print(swept()); print(" ")
+    print(cycles()); print(" ")
+    println(autos())
+}
+
+// Large quotients must use bounded integer arithmetic, never a rounded double.
+fn extreme(divisor: int) {
+    let a = array(int, 19)
+    let b = array(int, 19)
+    let i = 0
+    while i < len(a) {
+        a[i] = int(9223372036854775807u) - i
+        i = i + 1
+    }
+    a[1] = -9223372036854775808
+    a[3] = int(9007199254740993u)
+    a[7] = -15
+    a[9] = 0
+    a[11] = divisor
+    a[12] = divisor - 1
+    residual(a, b, divisor)
+    show(a)
+    show(b)
+}
+
+fn success() {
+    gcstep(3)
+    verify(0, 0, 0, 0, 1)
+    verify(1, 1, 0, 0, -1)
+    verify(3, 7, 0, 0, 1)
+    verify(1, 0, 1, 3, 1)
+    verify(13, 1, 41, 17, -1)
+    verify(65, 0, -19, -31, 1)
+    verify(129, 9, 57121, 25, -1)
+    verify(137, 8, 2048, 73, 1)
+    verify(1254, 11, 777, 197, -1)
+    let a = array(int, 37)
+    let b = array(int, 37)
+    let j = 0
+    while j < 37 {
+        a[j] = j * 1009 + 19
+        j = j + 1
+    }
+    println(divide_fixed(a, b, 97))
+    show(b)
+    let i = 0
+    while i < 37 {
+        a[i] = int(9223372036854775807u) - i
+        i = i + 1
+    }
+    a[3] = -9223372036854775808
+    a[9] = 0
+    a[17] = -1
+    a[20] = int(9007199254740993u)
+    residual(a, b, 17)
+    show(a)
+    show(b)
+    residual(a, b, -7)
+    show(a)
+    show(b)
+    residual(a, b, -9223372036854775808)
+    show(a)
+    show(b)
+    extreme(1)
+    extreme(2)
+    extreme(3)
+    extreme(256)
+    extreme(2147483647)
+    extreme(int(4294967297u))
+    extreme(int(9007199254740993u))
+    extreme(int(9223372036854775807u))
+    let src = array(int, 33)
+    let dst = array(int, 33)
+    let k = 0
+    while k < 33 {
+        src[k] = k * 13 + 20
+        k = k + 1
+    }
+    deferred(src, dst, 17)
+    show(dst)
+    changed(src, dst, 11)
+    show(src)
+    show(dst)
+    changed(src, src, 9)
+    show(src)
+    memory()
+    println("OK")
+}
+
+fn main() {
+    let mode = read()
+    if mode == 65u {
+        success()
+        return
+    }
+    let a = array(int, 31)
+    let b = array(int, 31)
+    let small = array(int, 19)
+    a[0] = 4
+    a[13] = -9223372036854775808
+    let big = int(9223372036854775807u)
+    println("before")
+    if mode == 66u { println(split(a, b, 0, 31, 7, 0)) }
+    if mode == 67u { println(split(a, b, -1, 31, 7, 0)) }
+    if mode == 68u { println(split(a, b, 0, 31, 1, -1)) }
+    if mode == 69u { println(split(a, b, 0, 31, big, 9)) }
+    if mode == 70u { println(split(a, b, 0, 32, 1, 7)) }
+    if mode == 71u { println(split(a, small, 0, 31, 1, 1)) }
+    if mode == 72u { println(split(a, b, -1, 10, 100, 43)) }
+    if mode == 73u { residual(a, b, 0) }
+    if mode == 74u {
+        b[12] = big
+        a[12] = 1
+        mix(a, b, 0, 31, 1, 1, 1, 1)
+    }
+    if mode == 75u {
+        a[10] = big
+        ordered(a, b, small, 19)
+    }
+    if mode == 76u {
+        // A late divisor fault must not preempt a previous bounds error.
+        println(split(small, b, 21, 29, 19, 0))
+    }
+    exit(44)
+}

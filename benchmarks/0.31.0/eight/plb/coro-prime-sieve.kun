@@ -1,0 +1,80 @@
+import std.async
+import std.os
+import std.string
+
+fn arg(i: int) -> string {
+    match os.arg(i) {
+        Ok(s) => return s
+        Err(e) => exit(64)
+    }
+    return ""
+}
+fn num(i: int) -> int { return string.int(arg(i)) }
+
+// One coroutine owns 128 consecutive prime filters. The mailbox has one slot.
+fn extend(s: string,x: int) -> string {
+    let buf=array(byte,len(s)+2)
+    let j=0
+    while j<len(s) {
+        buf[j]=s[j]
+        j=j+1
+    }
+    buf[j]=byte(x/256)
+    buf[j+1]=byte(x%256)
+    return freeze(buf,j+2)
+}
+fn passes(primes: string,x: int) -> bool {
+    let i=0
+    while i<len(primes) {
+        let p=256*int(primes[i])+int(primes[i+1])
+        if x%p==0 { return false }
+        i=i+2
+    }
+    return true
+}
+fn mailbox() -> ch {
+    let slot=hen()
+    teach(slot,0,0)
+    return slot
+}
+async fn filter_stage(inbox: ch,outbox: ch,stop: ch,n: int) {
+    let primes=""
+    let x=0
+    while trait(stop,0)==0 {
+        x=trait(inbox,0)
+        if x!=0 && trait(outbox,0)==0 {
+            teach(inbox,0,0)
+            if passes(primes,x) {
+                if len(primes)<256 {
+                    primes=extend(primes,x)
+                    println(x)
+                    if len(primes)==n*2 { teach(stop,0,1) }
+                } else {
+                    teach(outbox,0,x)
+                }
+            }
+        }
+        yield
+    }
+}
+async fn main() {
+    let n=num(0)
+    let source: ch=mailbox()
+    let input_slot: ch=source
+    let output_slot: ch=source
+    let stop: ch=mailbox()
+    while n>0 {
+        output_slot=mailbox()
+        spawn filter_stage(input_slot,output_slot,stop,n)
+        input_slot=output_slot
+        n=n-128
+    }
+    let x=2
+    while trait(stop,0)==0 {
+        if trait(source,0)==0 {
+            teach(source,0,x)
+            x=x+1
+        }
+        yield
+    }
+}

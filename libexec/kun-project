@@ -1,0 +1,267 @@
+#!/usr/bin/env bash
+# Kun module graph driver. The Kun frontend produces interface records;
+# kun-bind lowers them to typed extern/export, and Chicken links real CHO1s.
+set -euo pipefail
+export LC_ALL=C
+unset CDPATH
+root=$(cd -P -- "$(dirname -- "$0")/.." && pwd)
+[[ $# == 4 || $# == 5 ]] || exit 64
+src=$1 tmp=$2 high=$3 cmd=$4 opt=${5:-off}
+[[ $opt == off || $opt == on || $opt == stats ]] || exit 64
+tmp=$(realpath -e -- "$tmp")
+work=$tmp/graph
+staging=$work/discovery
+mkdir "$work" "$staging"
+entry=$(realpath -e -- "$src")
+manifest=$root/libexec/egg-manifest
+project=${EGG_DRIVER_ROOT:-}
+mode=${EGG_ENTRY_KIND:-auto}
+cache=${EGG_OBJECT_CACHE:-}
+error() { printf 'Kun: %s\n' "$*" >&2; exit 65; }
+at() { printf '%s:%s:%s: Kun E%s: %s\n' "$1" "$2" "$3" "$4" "$5" >&2; exit 65; }
+file_hash() { sha256sum <"$1" | cut -d' ' -f1; }
+if [[ -z $project ]]; then
+    search=${entry%/*}
+    while [[ -n $search ]]; do
+        if [[ -f "$search/Egg.toml" || -f "$search/Eggfile" ]]; then project=$search; break; fi
+        search=${search%/*}
+    done
+fi
+if [[ -n $project ]]; then
+    project=$(realpath -e -- "$project")
+    source_root=$project/src
+    [[ -d $source_root && ! -L $source_root ]] || error "missing or unsafe source directory: $source_root"
+    if [[ -z ${EGG_DRIVER_ROOT:-} ]]; then
+        "$manifest" "$project/Egg.toml" >"$work/root.meta"
+        if grep -q '^dep[[:space:]]' "$work/root.meta"; then
+            [[ -f $project/Egg.lock ]] || error "dependencies not installed; run egg install in $project"
+            (cd "$project"; "$root/bin/egg" install --locked >/dev/null)
+        fi
+    fi
+else
+    source_root=${entry%/*}
+    [[ -n $source_root ]] || source_root=/
+fi
+[[ $entry != *$'\n'* && $entry != *$'\t'* ]] || error 'unsupported control character in module path'
+[[ $mode == bin || $mode == lib || $mode == auto ]] || error 'unknown target kind'
+
+# Discovery ids are private to this walk. They never become source offsets,
+# exported symbol numbers, link order or part of a cache key.
+declare -a files=() keys=() states=() names=() order=(0)
+declare -A packages=()
+declare -A edge=() exports=() sig=() exported=()
+count=0
+: >"$tmp/modules.list"
+# Graph discovery never reads source text. Only records emitted by the Kun
+# parser may become a filesystem lookup. Dots are translated to subdirectories.
+discover() {
+    local path=$1 base=$2 tag=$3 chain=$4 idx i t a b line col tail child childbase rel mod depkey depname requirement spec rc
+    local -A deps=()
+    local pkg
+    for i in "${!files[@]}"; do
+        if [[ ${files[i]} == "$path" ]]; then
+            [[ ${states[i]} != busy ]] || error "module cycle: $chain -> ${names[i]}"
+            found=$i
+            return
+        fi
+    done
+    idx=${#files[@]}
+    (( idx < 128 )) || error 'more than 128 modules in one program'
+    files[idx]=$path; states[idx]=busy; names[idx]=$tag
+    if (( idx == 0 )); then
+        cp -- "$tmp/kun.chh" "$staging/$idx.lower"
+    else
+        rc=0
+        (cd "$root" && exec ./bin/kun-front) <"$path" >"$staging/$idx.lower" 2>"$work/diag" || rc=$?
+        if (( rc )); then
+            CHICKEN_SOURCE="$path" awk -f "$root/bin/hcl-report.awk" "$work/diag" "$path" >&2
+            exit "$rc"
+        fi
+    fi
+    awk '/^@(import|export|ref) /' "$staging/$idx.lower" >"$staging/$idx.meta"
+    if [[ -n $project ]]; then
+        # One manifest parse per package, even for many local modules.
+        if [[ ! ${packages[$base]+x} ]]; then
+            packages[$base]=$staging/$idx.pkg
+            "$manifest" "${base%/*}/Egg.toml" >"${packages[$base]}"
+        fi
+        pkg=${packages[$base]}
+        while IFS=$'\t' read -r t depname requirement; do
+            if [[ $t == dep ]]; then
+                depkey=${depname//-/_}
+                deps[$depkey]=$depname
+            fi
+        done <"$pkg"
+    fi
+    while read -r t a b line col tail; do
+        [[ $t == @import ]] || continue
+        [[ $a =~ ^[a-z_][a-z0-9_]*$ && $b =~ ^[a-z_][a-z0-9_]*([.][a-z_][a-z0-9_]*)*$ ]] || error 'invalid import record'
+        [[ ! ${edge[$idx:$a]+x} ]] || at "$path" "$line" "$col" 0701 "duplicate module alias '$a'"
+        childbase=$base
+        mod=${b%%.*}
+        if [[ $mod == local ]]; then
+            rel=${b#local.}
+        elif [[ ${deps[$mod]+x} ]]; then
+            # Dependencies expose only their public src/lib.kun interface.
+            [[ $b == "$mod" ]] || at "$path" "$line" "$col" 0702 "import package '$mod' through its public entry point"
+            childbase=$project/.egg/deps/${deps[$mod]}/src
+            rel=lib
+        else
+            rel=$b
+        fi
+        child=$childbase/${rel//.//}.kun
+        if [[ ! -f $child || -L $child || $(realpath -e -- "$child") != "$child" ]]; then
+            at "$path" "$line" "$col" 0702 "cannot resolve '$b'; check the local module or Egg.toml dependency"
+        fi
+        discover "$child" "$childbase" "$b" "${chain:+$chain -> }$tag"
+        edge[$idx:$a]=$found
+    done <"$staging/$idx.meta"
+    states[idx]=done
+    found=$idx
+}
+
+discover "$entry" "$source_root" "${entry##*/}" ""
+
+# The entry stays at ordinal 0. Sort the remaining canonical paths bytewise
+# (LC_ALL=C) so merely moving imports cannot renumber unrelated objects.
+# Check errors on the pipeline, not through a process substitution.
+{
+    for idx in "${!files[@]}"; do
+        if (( idx )); then printf '%s\t%d\n' "${files[idx]}" "$idx"; fi
+    done
+} | sort -t $'\t' -k1,1 >"$work/order"
+while IFS=$'\t' read -r path idx; do
+    order+=("$idx")
+done <"$work/order"
+
+# Assign graph-local symbols only after the module order is fixed. Keep
+# source order within each interface for reproducible duplicate diagnostics.
+declare -a module_id=(0)
+for ordinal in "${!order[@]}"; do
+    idx=${order[ordinal]}
+    path=${files[idx]}
+    if (( ordinal )); then
+        module_id[ordinal]=$((ordinal+32))
+        printf '%s\t%s\n' "${module_id[ordinal]}" "$path" >>"$tmp/modules.list"
+    fi
+    : >"$staging/$idx.exports"
+    while read -r t a b line col tail; do
+        [[ $t == @export ]] || continue
+        [[ ! ${exported[$idx:$a]+x} ]] || at "$path" "$b" "$line" 0704 "duplicate export '$a'"
+        (( count < 128 )) || at "$path" "$b" "$line" 0705 'more than 128 exported functions in one graph'
+        exported[$idx:$a]=1
+        exports[$idx:$a]=$count
+        sig[$idx:$a]="$col${tail:+ $tail}"
+        printf 'x %s %s %s %s\n' "$a" "$count" "$b" "$line" >>"$staging/$idx.exports"
+        count=$((count+1))
+    done <"$staging/$idx.meta"
+done
+if [[ $mode == auto ]]; then
+    mode=bin
+    if [[ -s $staging/0.exports ]] && ! awk '/^#/ {next} prev=="fn" && $0=="main" {found=1} {prev=$0} END {exit !found}' "$staging/0.lower"; then mode=lib; fi
+fi
+if [[ $mode == lib ]]; then
+    [[ -s $staging/0.exports ]] || error 'library entry must declare at least one pub fn'
+    [[ $cmd != run && $cmd != trace && $cmd != build ]] || error 'a library cannot run by itself; use check or object'
+fi
+if [[ -n $cache ]]; then
+    [[ -d $cache && ! -L $cache ]] || error 'invalid object cache'
+    compiler_inputs=("bin/$high" bin/kun-bind bin/kun-front bin/kun-front-core tools/kun_expand.py tools/kun_async.py bin/chicken-feed bin/chicken-object view/aviary.feed)
+    if [[ $opt != off ]]; then compiler_inputs+=(tools/kun_opt.py tools/kun_ir.py tools/kfc_abi.py); fi
+    compiler_key=$(cd "$root" && sha256sum "${compiler_inputs[@]}" | sha256sum | cut -d' ' -f1)
+fi
+: >"$work/all.cho"
+: >"$tmp/core.feed"
+declare -A seen_ref=()
+# Use graph ordinals for debug artifacts and linked objects. Metadata and
+# edge lookups continue to use the original private discovery ids.
+for ordinal in "${!order[@]}"; do
+    i=${order[ordinal]}
+    path=${files[i]}
+    kind=lib; offset=$((module_id[ordinal]*1000000))
+    if (( !ordinal )); then kind=$mode; fi
+    plan=$work/$ordinal.plan
+    printf '%d %s\n' "$offset" "$kind" >"$plan"
+    cat "$staging/$i.exports" >>"$plan"
+    while read -r t alias name line col; do
+        [[ $t == @ref ]] || continue
+        [[ ${edge[$i:$alias]+x} ]] || at "$path" "$line" "$col" 0702 "unknown alias '$alias'"
+        dep=${edge[$i:$alias]}
+        [[ ${exports[$dep:$name]+x} ]] || at "$path" "$line" "$col" 0703 "module '$alias' does not export '$name'"
+        [[ ! ${seen_ref[$i:$alias:$name]+x} ]] || continue
+        seen_ref[$i:$alias:$name]=1
+        printf 'i %s %s %s %s\n' "$alias" "$name" "${exports[$dep:$name]}" "${sig[$dep:$name]}" >>"$plan"
+    done <"$staging/$i.meta"
+    printf 'end\n' >>"$plan"
+    key=
+    unit=$work/$ordinal.cho
+    if [[ -n $cache && $cmd != trace && $cmd != format && $cmd != ir ]]; then
+        key=$({ printf '%s\n' "$compiler_key"; cat "$plan" "$staging/$i.lower"; } | sha256sum | cut -d' ' -f1)
+        if [[ $opt != stats && -f $cache/$key.cho && ! -L $cache/$key.cho && -f $cache/$key.sum && ! -L $cache/$key.sum ]] &&
+            [[ $(file_hash "$cache/$key.cho") == "$(<"$cache/$key.sum")" ]]; then
+            cat "$cache/$key.cho" >"$unit"
+            [[ ${EGG_VERBOSE:-} != 1 ]] || printf 'cached %s\n' "$path" >&2
+        fi
+    fi
+    if [[ ! -f $unit ]]; then
+        [[ ${EGG_VERBOSE:-} != 1 ]] || printf 'compile %s\n' "$path" >&2
+        cat "$plan" "$staging/$i.lower" | "$root/bin/kun-bind" >"$work/$ordinal.hcl" || error "binding failed for $path"
+        if (( !ordinal )); then cp "$work/$ordinal.hcl" "$tmp/kun.chh"; fi
+        rc=0
+        "$root/bin/$high" <"$work/$ordinal.hcl" >"$work/$ordinal.feed" 2>"$work/diag" || rc=$?
+        if (( rc )); then
+            # Restore the user's alias rather than exposing generated extern IDs.
+            awk 'FILENAME==ARGV[1] {if ($1=="i") subname["__egg_"$4]=$2"."$3;next}
+                {if (match($0,/__egg_[0-9]+/)) {k=substr($0,RSTART,RLENGTH);if(k in subname) sub(k,subname[k])}; print}' "$plan" "$work/diag" >"$work/report"
+            CHICKEN_SOURCE="$path" CHICKEN_LIB="$root/stdlib/kun" CHICKEN_MODULES="$tmp/modules.list" \
+                awk -f "$root/bin/hcl-report.awk" "$work/report" "$path" >&2
+            exit "$rc"
+        fi
+        cat "$root/view/aviary.feed" >>"$work/$ordinal.feed"
+        if [[ $opt != off || $cmd == ir ]]; then
+            options=(--unit="$path")
+            if [[ $opt == off ]]; then options+=(--no-opt); fi
+            if [[ $opt == stats ]]; then options+=(--stats); fi
+            if [[ $cmd == ir ]]; then options+=(--listing "$work/$ordinal.ir"); fi
+            if [[ $high == kun-high-checked ]]; then options+=(--checked); fi
+            python3 -I -B "$root/tools/kun_opt.py" "${options[@]}" <"$work/$ordinal.feed" >"$work/opt.feed"
+            mv -f -- "$work/opt.feed" "$work/$ordinal.feed"
+            if [[ $cmd == ir ]]; then cat "$work/$ordinal.ir" >>"$tmp/ir"; fi
+        fi
+        "$root/bin/chicken-feed" <"$work/$ordinal.feed" >"$work/$ordinal.ch"
+        "$root/bin/chicken-object" <"$work/$ordinal.ch" >"$unit"
+        if [[ $cmd == trace ]]; then
+            cat "$work/$ordinal.feed" >>"$tmp/core.feed"
+            printf '#@ 0 0 -\nHALT 0\n' >>"$tmp/core.feed"
+        fi
+        if [[ -n $key ]]; then
+            dest=$(mktemp "$cache/cho.XXXXXXXX")
+            cat "$unit" >"$dest"
+            mv -fT -- "$dest" "$cache/$key.cho"
+            digest=$(mktemp "$cache/sum.XXXXXXXX")
+            file_hash "$unit" >"$digest"
+            mv -fT -- "$digest" "$cache/$key.sum"
+        fi
+    fi
+    keys[ordinal]=$key
+    cat "$unit" >>"$work/all.cho"
+done
+# Validate all linked symbols and signatures, including in library checks.
+"$root/bin/chicken-link" <"$work/all.cho" >"$work/linked.cvm"
+case "$cmd" in
+    object) cp "$work/0.cho" "$tmp/result" ;;
+    *) cp "$work/linked.cvm" "$tmp/result" ;;
+esac
+if [[ -n ${EGG_OBJECT_LIST:-} && -n $cache && $EGG_OBJECT_LIST == "$project"/.egg/command.*/objects ]]; then
+    [[ $cache == "$project"/.egg/cache || $cache == "$project"/.egg/cache/* ]] || error 'object cache outside project'
+    cache_rel=${cache#"$project/"}
+    for ordinal in "${!order[@]}"; do
+        i=${order[ordinal]}
+        printf '%s\t%s/%s.cho\t%s\n' "$(file_hash "$work/$ordinal.cho")" "$cache_rel" "${keys[ordinal]}" "${files[i]#"$project/"}"
+    done >"$EGG_OBJECT_LIST"
+fi
+# Egg owns fd 8 only for a private run/test snapshot. This copy carries
+# the exact same ids as compile-time diagnostics, including on cache hits.
+if [[ $cmd == bytecode && ${EGG_CAPTURE_MODULES:-0} == 1 && -n ${EGG_DRIVER_ROOT:-} ]]; then
+    cat "$tmp/modules.list" >&8
+fi

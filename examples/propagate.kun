@@ -1,0 +1,17 @@
+import std.json
+
+fn read_count(source: string) -> Result<int, string> {
+    let doc = json.parse(source)?
+    let count = json.int(doc, json.get(doc, 0, "count"))?
+    if count < 0 { return Err("数量不能为负") }
+    return Ok(count)
+}
+
+fn main() {
+    for item in ["{\"count\":5}", "{\"count\":-1}", "{\"count\":2}"] {
+        match read_count(item) {
+            Ok(n) => println(n)
+            Err(why) => println(why)
+        }
+    }
+}

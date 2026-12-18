@@ -1,0 +1,24 @@
+# Euclid: gcd(1071,462). One function, argument/result via the operand stack.
+LIT 1071
+LIT 462
+CALL gcd
+PRINT
+LIT 10
+WRITE
+HALT 0
+LABEL gcd
+STORE 1
+STORE 0
+LABEL again
+LOAD 1
+JZ result
+LOAD 0
+LOAD 1
+MOD
+LOAD 1
+STORE 0
+STORE 1
+JMP again
+LABEL result
+LOAD 0
+RET

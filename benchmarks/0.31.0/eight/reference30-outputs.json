@@ -1,0 +1,167 @@
+{
+  "game/raw/spectral-norm-2000.json": {
+    "kun": "f87624bd2b031cddad9bb5ef5b209eed444e9e566b7e4441aba4a46809a65e60",
+    "v8": "237efb1cb7cefed58d169e1a3bef021ddf461eed34b06d5390e8c760280208b2",
+    "c": "af85056abc8de1cab8a2ff33c3c1f6c7e7417492f691ee1bb83245d56ef8005c"
+  },
+  "game/raw/pidigits-4000.json": {
+    "kun": "27cfdce04bb8d48cdc6133337cb5419e8223a3dccd9c114ec548ac2c712a357f",
+    "v8": "27cfdce04bb8d48cdc6133337cb5419e8223a3dccd9c114ec548ac2c712a357f",
+    "c": "27cfdce04bb8d48cdc6133337cb5419e8223a3dccd9c114ec548ac2c712a357f"
+  },
+  "game/raw/fannkuch-redux-11.json": {
+    "kun": "0e68af796fed83775d3d272cca6196f47d1590fd2da29ecbfea51c1002db3a0d",
+    "v8": "0e68af796fed83775d3d272cca6196f47d1590fd2da29ecbfea51c1002db3a0d",
+    "c": "0e68af796fed83775d3d272cca6196f47d1590fd2da29ecbfea51c1002db3a0d"
+  },
+  "game/raw/knucleotide-2500000.json": {
+    "kun": "ff3230b3920669d6f08b7becd611ab96412e5cb6715bdc64af1ca0ead03f1e2d",
+    "v8": "ff3230b3920669d6f08b7becd611ab96412e5cb6715bdc64af1ca0ead03f1e2d",
+    "c": "ff3230b3920669d6f08b7becd611ab96412e5cb6715bdc64af1ca0ead03f1e2d"
+  },
+  "game/raw/nbody-500000.json": {
+    "kun": "81854ab29ae00515928c5c88dc00bb256bc2411f67bad422bde514a51acab2ea",
+    "v8": "92709999c458bc1d565dbb6adc05a5bb0adb106ceff67f5adff52cf0534b6dff",
+    "c": "042d2574b4aa19fd8fb6cad50767a838ae33e671914b8201127b41c89190a185"
+  },
+  "game/raw/fasta-5000000.json": {
+    "kun": "97197f5957a12f8a859ba7edff6d97994daa18afacd77db21fa68c6f2e447e38",
+    "v8": "97197f5957a12f8a859ba7edff6d97994daa18afacd77db21fa68c6f2e447e38",
+    "c": "97197f5957a12f8a859ba7edff6d97994daa18afacd77db21fa68c6f2e447e38"
+  },
+  "game/raw/reverse-complement-25000000.json": {
+    "kun": "e5730d4fd55c464f276e5c6062c80f46e0a735281de15d8c957e2731a9baf70e",
+    "v8": "e5730d4fd55c464f276e5c6062c80f46e0a735281de15d8c957e2731a9baf70e",
+    "c": "e5730d4fd55c464f276e5c6062c80f46e0a735281de15d8c957e2731a9baf70e"
+  },
+  "game/raw/binarytrees-21.json": {
+    "kun": "bf676b03beb8117fc1e5b1da0ca937e7e4b7954a48dc29f7a7a269e7b4589bd4",
+    "v8": "bf676b03beb8117fc1e5b1da0ca937e7e4b7954a48dc29f7a7a269e7b4589bd4",
+    "c": "bf676b03beb8117fc1e5b1da0ca937e7e4b7954a48dc29f7a7a269e7b4589bd4"
+  },
+  "game/raw/pidigits-10000.json": {
+    "kun": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+    "v8": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309",
+    "c": "2a32257c1b63c17b152835a29b8f832c1beb4d04d1594e18632104cf29243309"
+  },
+  "game/raw/pidigits-8000.json": {
+    "kun": "c4ce66847b2f1d43b3598e89c1048a43f7584aa5bed34a3c79c6a34b42022d88",
+    "v8": "c4ce66847b2f1d43b3598e89c1048a43f7584aa5bed34a3c79c6a34b42022d88",
+    "c": "c4ce66847b2f1d43b3598e89c1048a43f7584aa5bed34a3c79c6a34b42022d88"
+  },
+  "game/raw/knucleotide-25000000.json": {
+    "kun": "80028c261bf855efcef6a57a4b133f0e50fc117818ad8bf34ecd51cd5a5f0542",
+    "v8": "80028c261bf855efcef6a57a4b133f0e50fc117818ad8bf34ecd51cd5a5f0542",
+    "c": "80028c261bf855efcef6a57a4b133f0e50fc117818ad8bf34ecd51cd5a5f0542"
+  },
+  "game/raw/mandelbrot-1000.json": {
+    "kun": "66b74292639771ac7a6d9307c2a1985b0be22b09f28159cc142f0af988532789",
+    "v8": "66b74292639771ac7a6d9307c2a1985b0be22b09f28159cc142f0af988532789",
+    "c": "66b74292639771ac7a6d9307c2a1985b0be22b09f28159cc142f0af988532789"
+  },
+  "game/raw/spectral-norm-8000.json": {
+    "kun": "bf44e52b0905b17d7b87e5290f6e6fecd6a85c14baa088db1082de848fd1c1ff",
+    "v8": "87b470ff1d343e08a0f015639778851fb6067b166bdf0f6529a79cbd4a066120",
+    "c": "87b470ff1d343e08a0f015639778851fb6067b166bdf0f6529a79cbd4a066120"
+  },
+  "game/raw/spectral-norm-5500.json": {
+    "kun": "ca4aadce4c5bd18de1a8fd7c88d2e22f2b40f0a1d9ae02c7d70ef0e12f3c12df",
+    "v8": "81ce916d59074ea0d3a43ca474bc72bbd3f20860bf4c079031e8f834c32e3ed4",
+    "c": "81ce916d59074ea0d3a43ca474bc72bbd3f20860bf4c079031e8f834c32e3ed4"
+  },
+  "game/raw/mandelbrot-5000.json": {
+    "kun": "00159ae70df29c1dc77a6a9ceef9164154c16cc5c2f7dc714ea3a2314db0cf15",
+    "v8": "00159ae70df29c1dc77a6a9ceef9164154c16cc5c2f7dc714ea3a2314db0cf15",
+    "c": "00159ae70df29c1dc77a6a9ceef9164154c16cc5c2f7dc714ea3a2314db0cf15"
+  },
+  "game/raw/fasta-25000000.json": {
+    "kun": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+    "v8": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa",
+    "c": "3fcf4f78104c8a65ef210fe1d469f4e473456c791225f2f1f9114f4986aa09fa"
+  },
+  "game/raw/binarytrees-15.json": {
+    "kun": "afe24a41f2cac20693b1a04e12b3916f3bf98eeae1f887f2e2b3e2eb37e1ab0f",
+    "v8": "afe24a41f2cac20693b1a04e12b3916f3bf98eeae1f887f2e2b3e2eb37e1ab0f",
+    "c": "afe24a41f2cac20693b1a04e12b3916f3bf98eeae1f887f2e2b3e2eb37e1ab0f"
+  },
+  "game/raw/fannkuch-redux-10.json": {
+    "kun": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+    "v8": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6",
+    "c": "c98c2e46262c46bd09f216efc9d6458bef3ef1b3a352beb2c2a201f1a6246cd6"
+  },
+  "game/raw/fasta-2500000.json": {
+    "kun": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72",
+    "v8": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72",
+    "c": "e3600e481ef68b6cd9ac155f93f40ff06a4094128f62895eb37b28ebad7cab72"
+  },
+  "game/raw/knucleotide-250000.json": {
+    "kun": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+    "v8": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24",
+    "c": "c496513e7118be7dc8a14d4fc04cce0303b45eab5efd7bf4ec99bfa044aa6f24"
+  },
+  "game/raw/mandelbrot-16000.json": {
+    "kun": "609262469ee6a0262ccd03932e557f745c9e7b997ad17835a02a0232a64807be",
+    "v8": "609262469ee6a0262ccd03932e557f745c9e7b997ad17835a02a0232a64807be",
+    "c": "609262469ee6a0262ccd03932e557f745c9e7b997ad17835a02a0232a64807be"
+  },
+  "game/raw/binarytrees-18.json": {
+    "kun": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+    "v8": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d",
+    "c": "7e150d0d1c8b55ccc7ec0400dcf041c452b51cf2eac2a6240aad8a823eaffb0d"
+  },
+  "game/raw/fasta-250000.json": {
+    "kun": "c79f4de8054a37bd3f114db149fdd548d25dbeeebe91bdf26049b08b68dbcafe",
+    "v8": "c79f4de8054a37bd3f114db149fdd548d25dbeeebe91bdf26049b08b68dbcafe",
+    "c": "c79f4de8054a37bd3f114db149fdd548d25dbeeebe91bdf26049b08b68dbcafe"
+  },
+  "game/raw/nbody-50000000.json": {
+    "kun": "a03d96e9faaf15c77ae4667f87f9fbdebceea517f27df0c69fb6b5432c38adc3",
+    "v8": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71",
+    "c": "3181d9e1174b10e0cfe0499e0d3ef04a4691dd1c1121ef51984944360733ca71"
+  },
+  "game/raw/spectral-norm-4000.json": {
+    "kun": "0a4cef47eba8e44251baf485849b51a26bb4eece75f8a79e03327685fdd654b9",
+    "v8": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622",
+    "c": "3911ecfdb54099dbda04ff15793fa844cdf8dd1f883c78dcd83ab6ec2c359622"
+  },
+  "game/raw/fannkuch-redux-repeat-12.json": {
+    "kun": "e24da21de4edd46e43aaf23e31bc8a6cb3de7da7f324f919b2897b488223df12",
+    "v8": "e24da21de4edd46e43aaf23e31bc8a6cb3de7da7f324f919b2897b488223df12",
+    "c": "e24da21de4edd46e43aaf23e31bc8a6cb3de7da7f324f919b2897b488223df12"
+  },
+  "game/raw/nbody-5000000.json": {
+    "kun": "1e3b8cdf4f1c375cadfd3d6edb5ea22de27c592a202795016b88a5554130d4d1",
+    "v8": "700494b7b82dd452d7a3f86515cc89abacd6f41f8badfb4f93d03db7bb0f4990",
+    "c": "700494b7b82dd452d7a3f86515cc89abacd6f41f8badfb4f93d03db7bb0f4990"
+  },
+  "kostya/raw/mandel.b.json": {
+    "kun": "eef2819ef3061dabc53acc8e5bbe85a3b94906de34d076bbe57bec134a5d82d2",
+    "v8": "eef2819ef3061dabc53acc8e5bbe85a3b94906de34d076bbe57bec134a5d82d2",
+    "c": "eef2819ef3061dabc53acc8e5bbe85a3b94906de34d076bbe57bec134a5d82d2"
+  },
+  "kostya/raw/matmul.json": {
+    "kun": "fe457b68e58d4fd1c0e642bcd1eb539829b2d6661aaba656b7f4ef0b95c9454a",
+    "v8": "70a513fcfce6926201542985a768ccb69f8117784c023dd7a96cc962392ba619",
+    "c": "92ac7f7ee0582dbf48359dfa2d26c6a68dcf465627227a3f4c7c70c7334574aa"
+  },
+  "kostya/raw/fresh.json": {
+    "kun": "5073ad23d5f1c15502bc0d59105ed2ff7058ca75023d39c07302d4b0b3041841",
+    "v8": "5073ad23d5f1c15502bc0d59105ed2ff7058ca75023d39c07302d4b0b3041841",
+    "c": "5073ad23d5f1c15502bc0d59105ed2ff7058ca75023d39c07302d4b0b3041841"
+  },
+  "kostya/raw/bench.b.json": {
+    "kun": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+    "v8": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4",
+    "c": "8db34126ad1e3feecab97b3138c21b8d9af3a967ee23467703a080a67d109ba4"
+  },
+  "speed/raw/leibniz.json": {
+    "kun": "acf664986974ca980a0c9547d5d05f4247a8306e9c6ef291c3c11a15afb61143",
+    "v8": "8982583d60ba6c6bdeffdf37b4364fd685e85836f226e9539f7d8573e5123241",
+    "c": "8982583d60ba6c6bdeffdf37b4364fd685e85836f226e9539f7d8573e5123241"
+  },
+  "primes/raw/sieve.json": {
+    "kun": "e48bc2a7c2adf6e93e0171f191370c57eeb2fa50cd1a2b041525a6f32852be66",
+    "v8": "82572823c7f6da4a76ea77ad5f87251d2a6a51cd299bf72b76d1c787ed2fe946",
+    "c": "76a7bb35a8af65dfed20e93aa43f726842a238fe07228ca3577f45547f6f7e9e"
+  }
+}

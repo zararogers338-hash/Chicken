@@ -1,0 +1,297 @@
+# Main test scenarios are kept separate from the library to permit user programs.
+LIT 1
+CALL av_new
+STORE 0
+LIT 2
+CALL av_new
+STORE 1
+LIT 4
+CALL av_new
+STORE 2
+LIT 3
+CALL av_new
+JZ disallow_chick
+JMP fail
+LABEL disallow_chick
+
+# Three overlapping traits. Key 0 differs, key 1 father-only, 2 mother-only, 3 differs.
+LOAD 0
+LIT 0
+LIT 80
+CALL av_trait_set
+JZ fail
+LOAD 0
+LIT 1
+LIT 100
+CALL av_trait_set
+JZ fail
+LOAD 1
+LIT 0
+LIT 100
+CALL av_trait_set
+JZ fail
+LOAD 1
+LIT 2
+LIT 90
+CALL av_trait_set
+JZ fail
+LOAD 1
+LIT 3
+LIT 2
+CALL av_trait_set
+JZ fail
+LOAD 0
+LIT 3
+LIT 1
+CALL av_trait_set
+JZ fail
+
+# Rooster cannot be the mother, or replace the basketball.
+LOAD 0
+LIT 0
+LIT 0
+CALL av_hatch
+JZ wrong_parent_ok
+JMP fail
+LABEL wrong_parent_ok
+LOAD 1
+LOAD 0
+LOAD 0
+CALL av_hatch
+JZ wrong_arbiter_ok
+JMP fail
+LABEL wrong_arbiter_ok
+
+# Unresolved and partially resolved conflicts must not leak even one slot.
+CALL av_live
+LIT 3
+EQ
+JZ fail
+LOAD 1
+LOAD 0
+LIT 0
+CALL av_hatch
+JZ rejected
+JMP fail
+LABEL rejected
+CALL av_conflicts
+LIT 9
+EQ
+JZ fail
+CALL av_hatch_error
+LIT 4
+EQ
+JZ fail
+LOAD 2
+LIT 0
+LIT 2
+CALL av_trait_set
+JZ fail
+LOAD 1
+LOAD 0
+LOAD 2
+CALL av_hatch
+JZ rejected_partial
+JMP fail
+LABEL rejected_partial
+CALL av_conflicts
+LIT 8
+EQ
+JZ fail
+CALL av_live
+LIT 3
+EQ
+JZ fail
+
+# Dual parent child: 100 from mother, 100 inherited from father, 90 from mother,
+# overlapping key 3 merges to 3.
+LOAD 2
+LIT 3
+LIT 3
+CALL av_trait_set
+JZ fail
+LOAD 1
+LOAD 0
+LOAD 2
+CALL av_hatch
+DUP
+STORE 3
+JZ fail
+LOAD 3
+CALL av_role
+LIT 3
+EQ
+JZ fail
+LOAD 3
+LIT 0
+CALL av_trait_get
+JZ fail
+LIT 100
+EQ
+JZ fail
+LOAD 3
+LIT 1
+CALL av_trait_get
+JZ fail
+LIT 100
+EQ
+JZ fail
+LOAD 3
+LIT 2
+CALL av_trait_get
+JZ fail
+LIT 90
+EQ
+JZ fail
+LOAD 3
+LIT 3
+CALL av_trait_get
+JZ fail
+LIT 3
+EQ
+JZ fail
+
+# Single mother copies her traits; child cannot reproduce while immature.
+LOAD 1
+LIT 0
+LIT 0
+CALL av_hatch
+DUP
+STORE 4
+JZ fail
+LOAD 4
+LIT 1
+CALL av_trait_get
+JZ single_ok
+JMP fail
+LABEL single_ok
+DROP
+LOAD 1
+LOAD 4
+LIT 0
+CALL av_hatch
+JZ immature_ok
+JMP fail
+LABEL immature_ok
+LOAD 4
+LIT 2
+CALL av_trait_get
+JZ fail
+LIT 90
+EQ
+JZ fail
+
+# Both aliases see the same role change; adulthood may not switch again.
+LOAD 3
+STORE 5
+LOAD 3
+LIT 1
+CALL av_grow
+JZ fail
+LOAD 5
+CALL av_role
+LIT 1
+EQ
+JZ fail
+LOAD 5
+LIT 2
+CALL av_grow
+JZ no_switch
+JMP fail
+LABEL no_switch
+
+# Roots 0: keep child/mother cycle; child has weak reference to father.
+LIT 0
+LOAD 3
+CALL av_root
+JZ fail
+LOAD 3
+LIT 0
+LIT 0
+LOAD 1
+CALL av_edge
+JZ fail
+LOAD 1
+LIT 0
+LIT 0
+LOAD 3
+CALL av_edge
+JZ fail
+LOAD 3
+LIT 1
+LIT 1
+LOAD 0
+CALL av_edge
+JZ fail
+
+CALL av_collect
+LIT 3
+EQ
+JZ fail
+CALL av_live
+LIT 2
+EQ
+JZ fail
+LOAD 3
+LIT 1
+CALL av_edge_get
+JZ weak_expired
+JMP fail
+LABEL weak_expired
+LOAD 0
+CALL av_alive
+JZ stale_ok
+JMP fail
+LABEL stale_ok
+LIT 1
+CALL av_new
+STORE 6
+LOAD 6
+LIT 2048
+MOD
+LOAD 0
+LIT 2048
+MOD
+EQ
+JZ fail
+LOAD 6
+LOAD 0
+EQ
+JZ generation_ok
+JMP fail
+LABEL generation_ok
+LOAD 0
+LIT 0
+LIT 77
+CALL av_trait_set
+JZ stale_write_rejected
+JMP fail
+LABEL stale_write_rejected
+LOAD 3
+LIT 1
+CALL av_trait_get
+JZ fail
+LIT 100
+EQ
+JZ fail
+
+# Remove a root: cycle and fresh unrooted occupant are reclaimed.
+LIT 0
+LIT 0
+CALL av_root
+JZ fail
+CALL av_collect
+LIT 3
+EQ
+JZ fail
+CALL av_live
+JZ cycles_reclaimed
+JMP fail
+LABEL cycles_reclaimed
+LIT 1
+PRINT
+LIT 10
+WRITE
+HALT 0
+LABEL fail
+HALT 70

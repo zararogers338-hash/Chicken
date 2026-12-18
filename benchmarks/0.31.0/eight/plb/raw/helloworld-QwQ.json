@@ -1,0 +1,101 @@
+[
+  {
+    "lang": "kun",
+    "round": 1,
+    "ms": 2.780249,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "v8",
+    "round": 1,
+    "ms": 27.512726999999998,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "c",
+    "round": 1,
+    "ms": 2.902862,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "v8",
+    "round": 2,
+    "ms": 24.167053,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "c",
+    "round": 2,
+    "ms": 1.902834,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "kun",
+    "round": 2,
+    "ms": 2.3498889999999997,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "c",
+    "round": 3,
+    "ms": 1.9045509999999999,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "kun",
+    "round": 3,
+    "ms": 2.5624819999999997,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  },
+  {
+    "lang": "v8",
+    "round": 3,
+    "ms": 29.367372,
+    "returncode": 0,
+    "bytes": 17,
+    "sha256": "9cb3cbc400f8b45689149c475c6a3d339147e807c0f8a6f37efd85983f90156e",
+    "first": "Hello world QwQ!\n",
+    "last": "Hello world QwQ!\n",
+    "stderr": ""
+  }
+]

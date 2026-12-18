@@ -1,0 +1,20 @@
+// A complete Chicken object lifecycle in Kun.
+fn main() {
+    let mother = hen()
+    let father = cock()
+    let rule = basket()
+
+    teach(mother, 0, 100)
+    teach(father, 0, 80)
+    teach(rule, 0, 2)
+
+    let child = hatch(mother, father, rule)
+    kfc()
+    if alive(child) {
+        println("小鸡出生了！")
+        println(trait(child, 0))
+    } else {
+        println("孵化失败")
+        exit(1)
+    }
+}

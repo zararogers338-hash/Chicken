@@ -1,0 +1,17 @@
+Egg 0.31.0 (Kun / Chicken projects)
+PASS: immutable local Egg registry, validated manifests, exclusive names, safe paths, pinned HTTPS via offline curl fixture.
+PASS: Egg semver, global backtracking, deterministic lock, path and registry integrity, offline recovery and rollback.
+PASS: Egg CLI package lifecycle, lock/update, build cache, failed test and add, local source refresh.
+PASS: Chicken / Kun / Egg 0.31.0 including reproducible two-package example.
+PASS: Eggfile grammar, read-only plans, isolated tasks, canonical pack, reversible edits and path locks.
+PASS: Eggfile diagnostics, name collisions, UTF-8 path edits and stop-on-error tasks.
+PASS: Eggfile two-project demo.
+PASS: offline VSIX manifest, embedded files, Kun/Egg doctors, execution, formatter and debugger.
+PASS: std.os PID, argument forwarding, empty values, UTF-8, cwd, clocks, sleep, channel bounds, Egg, VM, nested and native.
+PASS: optimized CHO1 public signatures, module IR/trace, Egg cache separation and Eggfile tasks.
+PASS: Egg B-29 aliases, module graph, object cache isolation, task options, checked builds and failed publication.
+PASS: split integer loops, relocation and cold/warm Egg cache produce matching B-29 binaries and all 10000 decimals.
+PASS: Egg run/test unlock before guest execution, preserve stdin, exit codes, source excerpts and test images.
+PASS: Egg preserves all 20 library objects across reversed imports and rebuilds only main.
+PASS egg-system: 10000 rows, 470036 bytes, 7.948216 s median, 1,258 shifts/s
+PASS: Chicken / Kun / Egg 0.31.0 complete.

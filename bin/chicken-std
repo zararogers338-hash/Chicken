@@ -1,0 +1,49 @@
+#!/bin/sh
+# List installed modules or assemble a typed HCL library prefix. Only trusted
+# module names are accepted; no registry or arbitrary file resolution.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ "$#" = 0 ]; then
+    printf '%s\n' std.math std.random std.string std.collections std.csv chicken.ml std.os std.fs std.net std.task std.json std.http std.regex std.datetime std.db std.async std.ffi std.dataset std.num std.table std.bits std.buffer
+    exit 0
+fi
+wanted=' '
+for mod do
+    case "$mod" in
+        std.json|json) wanted="$wanted string json " ;;
+        std.http|http) wanted="$wanted net http " ;;
+        std.datetime|datetime) wanted="$wanted os datetime " ;;
+        std.regex|regex|std.db|db|std.ffi|ffi|std.dataset|dataset|std.num|num|std.table|table|std.bits|bits|std.buffer|buffer) wanted="$wanted ${mod#std.} " ;;
+        std.async|async) wanted="$wanted os async " ;;
+        std.random|random) wanted="$wanted math random " ;;
+        std.math|math|std.string|string|std.collections|collections|std.csv|csv|std.os|os|std.fs|fs|std.net|net|std.task|task) wanted="$wanted ${mod#std.} " ;;
+        chicken.ml|ml) wanted="$wanted ml " ;;
+        *) printf 'Chicken: unknown bundled module %s\n' "$mod" >&2; exit 64 ;;
+    esac
+done
+printf '(typed)\n'
+case "$wanted" in
+    *" num "*|*" table "*|*" os "*|*" fs "*|*" net "*|*" task "*|*" json "*|*" regex "*|*" db "*|*" ffi "*|*" dataset "*) sed '/^#[0-9][0-9]*:[0-9][0-9]*$/d' "$root/stdlib/hcl/system-text.types" ;;
+esac
+case "$wanted" in
+    *" string "*) ;;
+    *" fs "*|*" http "*|*" regex "*|*" datetime "*|*" db "*|*" ffi "*|*" dataset "*) sed '/^#[0-9][0-9]*:[0-9][0-9]*$/d' "$root/stdlib/hcl/system-int.types" ;;
+esac
+case "$wanted" in
+    *" string "*) ;;
+    *" num "*|*" table "*|*" db "*|*" ffi "*) sed '/^#[0-9][0-9]*:[0-9][0-9]*$/d' "$root/stdlib/hcl/system-float.types" ;;
+esac
+for part in types body; do
+    for mod in math random string collections csv ml os fs net task json http regex datetime db async ffi dataset num table bits buffer; do
+        case "$wanted" in
+            *" $mod "*) [ -r "$root/stdlib/hcl/$mod.$part" ] || exit 66 ;;
+        esac
+    done
+done
+for part in types body; do
+    for mod in math random string collections csv ml os fs net task json http regex datetime db async ffi dataset num table bits buffer; do
+        case "$wanted" in
+            *" $mod "*) sed '/^#[0-9][0-9]*:[0-9][0-9]*$/d' "$root/stdlib/hcl/$mod.$part" ;;
+        esac
+    done
+done

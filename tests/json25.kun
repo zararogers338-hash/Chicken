@@ -1,0 +1,69 @@
+import std.json
+
+fn memory() {
+    print(blocks()); print(" ")
+    print(cells()); print(" ")
+    print(arena()); print(" ")
+    print(peak()); print(" ")
+    print(swept()); print(" ")
+    print(cycles()); print(" ")
+    println(autos())
+}
+
+fn read_value(d: json_doc) -> int {
+    let member = json.get(d, 0, "n")
+    match json.int(d, member) {
+        Ok(value) => return value
+        Err(reason) => { println(reason); exit(42) }
+    }
+    return 0
+}
+
+fn stress(kept: json_doc, pace: int, count: int) {
+    let samples = array(string, 6)
+    samples[0] = "{\"n\":-3,\"a\":null}"
+    samples[1] = "{\"x\":[1,2,3],\"n\":4,\"labels\":[\"鸡\",\"🐔\"]}"
+    samples[2] = "{\"a\":{\"n\":0},\"n\":12,\"s\":\"\\ud83d\\udc14\\u0000\"}"
+    samples[3] = "{\"a\":[true,false],\"n\":14,\"empty\":\"\",\"\":3}"
+    samples[4] = "{\"n\":21,\"note\":\"abcdefghijklmnopqrstuvwxyz0123456789\"}"
+    samples[5] = "{\"n\":-17}"
+    gcstep(pace)
+    let total = 0
+    let i = 0
+    while i < count {
+        let s = samples[i % 6]
+        if !json.valid(s) { exit(30) }
+        match json.parse(s) {
+            Ok(d) => {
+                total = total + read_value(d)
+                if i % 47 == 0 {
+                    if json.get(d, 0, "absent") != -1 { exit(31) }
+                    if json.stringify(d) != s { exit(32) }
+                    memory()
+                }
+                if i % 59 == 0 { kfc() }
+                if read_value(kept) != 25 { exit(33) }
+            }
+            Err(why) => { println(why); exit(44) }
+        }
+        i = i + 1
+    }
+    if total != count / 6 * 31 { exit(35) }
+    memory()
+}
+
+fn main() {
+    match json.parse("{\"n\":25,\"x\":[\"\\u9e21\",null]}") {
+        Ok(kept) => {
+            stress(kept, 0, 1500)
+            stress(kept, 67, 120)
+            stress(kept, 1, 6)
+            gcstep(0)
+            kfc()
+            if read_value(kept) != 25 { exit(43) }
+            memory()
+        }
+        Err(_) => exit(55)
+    }
+    println("OK")
+}

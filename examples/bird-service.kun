@@ -1,0 +1,194 @@
+// A one-query TCP service. Run from the distribution root.
+// kun run examples/bird-service.kun -- 信天翁 examples/survey.csv
+import std.os
+import std.fs
+import std.net
+import std.task
+import std.string
+import std.csv
+
+fn argument(index: int, fallback: string) -> string {
+    if os.argc() <= index {
+        return fallback
+    }
+    match os.arg(index) {
+        Ok(value) => return value
+        Err(reason) => {
+            println(reason);
+            exit(2)
+        }
+    }
+    return fallback
+}
+
+// TCP may split a UTF-8 character across reads. Accumulate before validating.
+// Each peer finishes its message by closing the write half of the connection.
+fn receive(fd: int) -> Result<string, string> {
+    let data = array(byte, 256)
+    let used = 0
+    while used <= 256 {
+        match net.recv(fd, 64) {
+            Err(reason) => return Err(reason)
+            Ok(piece) => {
+                if len(piece) == 0 {
+                    let text_value = freeze(data, used)
+                    if !string.valid(text_value) {
+                        return Err("invalid UTF-8")
+                    }
+                    return Ok(text_value)
+                }
+                if used + len(piece) > 256 {
+                    return Err("message exceeds 256 bytes")
+                }
+                let i = 0
+                while i < len(piece) {
+                    data[used] = piece[i]
+                    used = used + 1
+                    i = i + 1
+                }
+            }
+        }
+    }
+    return Err("message exceeds 256 bytes")
+}
+
+fn lookup(t: csv_table, species: string) -> string {
+    let total = 0
+    let matched = false
+    let counted = false
+    let row = 1
+    while row < t.rows {
+        if csv.get(t, row, 0) == species {
+            matched = true
+            let cell = string.trim(csv.get(t, row, 1))
+            match string.try_int(cell) {
+                Ok(n) => {
+                    if n >= 0 {
+                        if total > int(9223372036854775807u) - n {
+                            return "数量溢出"
+                        }
+                        total = total + n
+                        counted = true
+                    }
+                }
+                Err(_) => {}
+            }
+        }
+        row = row + 1
+    }
+    if !matched {
+        return "没有这个鸟种"
+    }
+    if !counted {
+        return "没有有效数量"
+    }
+    return string.concat(string.from_int(total), " 只")
+}
+
+fn serve(listener: int, table: csv_table) -> int {
+    let peer = net.accept(listener)
+    net.close(listener)
+    if peer < 0 {
+        return 11
+    }
+    let sent = -1
+    match receive(peer) {
+        Ok(name) => {
+            sent = net.send(peer, lookup(table, name))
+        }
+        Err(why) => {
+            println(why)
+        }
+    }
+    net.close(peer)
+    if sent < 0 {
+        return 12
+    }
+    return 0
+}
+
+fn query(port: int, species: string) -> Result<string, string> {
+    let client = net.connect("localhost", port)
+    if client < 0 {
+        return Err("无法连接本机服务")
+    }
+    if net.send(client, species) != len(species) || net.shutdown_write(client) != 0 {
+        net.close(client)
+        return Err("发送查询失败")
+    }
+    let result: Result<string, string> = receive(client)
+    net.close(client)
+    return result
+}
+
+fn run_query(table: csv_table, species: string) -> int {
+    if table.cols != 2 || table.rows < 1 {
+        println("需要鸟种和数量两列");
+        return 2
+    }
+    let listener = net.listen(0)
+    if listener < 0 {
+        println("无法启动本机服务");
+        return 3
+    }
+    let port = net.port(listener)
+    if port < 1 {
+        net.close(listener);
+        return 3
+    }
+    let child = task.fork()
+    if child == 0 {
+        exit(serve(listener, table))
+    }
+    net.close(listener)
+    if child < 0 {
+        println("无法创建子进程，请在普通运行模式启动");
+        return 4
+    }
+    let response: Result<string, string> = query(port, species)
+    let status = task.join(child)
+    if status != 0 {
+        println("查询服务异常退出");
+        return 5
+    }
+    match response {
+        Err(why) => {
+            println(why);
+            return 6
+        }
+        Ok(reply) => {
+            print(species)
+            print("：")
+            println(reply)
+        }
+    }
+    return 0
+}
+
+fn main() {
+    let species = argument(0, "信天翁")
+    let path = argument(1, "examples/survey.csv")
+    if os.argc() > 2 || len(species) == 0 || len(species) > 256 || !string.valid(species) {
+        println("请提供鸟种名和可选的 CSV 路径")
+        exit(2)
+    }
+    match fs.read_text(path) {
+        Err(why) => {
+            print("读取失败：");
+            println(why);
+            exit(2)
+        }
+        Ok(source) => {
+            match csv.try_parse(source) {
+                Err(why) => {
+                    print("表格错误：");
+                    println(why);
+                    exit(2)
+                }
+                Ok(table) => {
+                    exit(run_query(table, species))
+                }
+            }
+        }
+    }
+}

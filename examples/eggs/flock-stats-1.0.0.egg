@@ -1,0 +1,40 @@
+EGG1 af112dbe20591d223de08d96236f73c9f3a0acb49ff71e281505c0f3481e179e
+78 Egg.toml
+[package]
+name = "flock-stats"
+version = "1.0.0"
+kind = "lib"
+
+[dependencies]
+
+220 src/lib.kun
+import local.parts as helper
+
+// Mean of a non-empty vector of finite floating point values.
+pub fn mean(data: floats) -> float {
+    let n = len(data)
+    if n == 0 { exit(65) }
+    return helper.sum(data) / float(n)
+}
+
+171 src/parts.kun
+pub fn sum(data: floats) -> float {
+    let total = 0.0
+    let i = 0
+    while i < len(data) {
+        total = total + data[i]
+        i = i + 1
+    }
+    return total
+}
+
+151 tests/smoke.kun
+import local.lib as stats
+fn main() {
+    let data = array(float, 2)
+    data[0] = -1.0
+    data[1] = 3.0
+    if stats.mean(data) != 1.0 { exit(1) }
+}
+
+END

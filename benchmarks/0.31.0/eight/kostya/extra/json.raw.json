@@ -1,0 +1,107 @@
+{
+  "cpu": 8,
+  "row": {
+    "name": "json",
+    "scale": "524,288 coordinates",
+    "kind": "adapted",
+    "verified": true,
+    "rounds": 3,
+    "note": "同一份完整的嵌套 JSON，Kun 逐对象解析，V8 与 C/json-c 整体解析，逐项核对坐标均值。",
+    "kun_ms": 4653.868227,
+    "kun_kib": 6576,
+    "v8_ms": 881.114231,
+    "v8_kib": 455768,
+    "c_ms": 2435.678575,
+    "c_kib": 1354860
+  },
+  "oracle": {
+    "n": 524288,
+    "bytes": 115076321,
+    "sha256": "846ba8c1373ff724406b6b010a816596f27e40d6ca9d879f31600cb0985f6342",
+    "seed": 2913,
+    "mean": [
+      -5.007599915059537e-30,
+      5.00338842209908e+30,
+      0.4995421793325732
+    ],
+    "python": "3.12.3"
+  },
+  "build_log": [
+    "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=101428 out=2817 transport=start\nKun opt: 37728 -> 22147 instructions | folded=126 identity=0 branches=36 dead_blocks=1163 jumps=27 direct_loads=5 duplicate_resets=382 inlined=0 scalar_slots=0 clean_resets=1125 forwarded=9 cfg_inline=4 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=110744 out=7037 transport=reuse\nKun pass ssa engine=kun op=number+types actions=14 typed=0 path=/tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ssa\nKun pass ssa engine=kun op=number+types actions=12 typed=0 path=/tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ssa\nKun native: CHN3 22148 records, 712808 bytes; groups=5025 register_ops=16046 typed=290 fp=15 promoted_loops=2 promoted_locals=4 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=1232 collection_sites=7 map_updates=0 json_sites=8 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=16046 exact_pairs=0 stream_loops=1 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=48 ir_plans=3 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=1 memory_accesses=1 forwarded_loads=0 read_only_loops=1 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=12 adaptive=1 small_json_sites=0 barrier_sites=444 fast_barrier_sites=444 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=11 rx_values=0 decimal_values=8 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=89 print_groups=1 print_fragments=2 ic_sites=0 jit_candidates=0 tiered_regions=0 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=0 layout_sites=0 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=0 native_bits=0 text_blocks=5 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=0 strided_loops=0 short_circuits=0 bit_ops=0 num_regions=0 pinned_fp=0 fission=0 nest_loops=0 nest_depth=0 nest_phi=0 nest_defs=0 range_hoists=0 checked_indices=0 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=0 num_versions=0 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=1 compact_literals=0 kfc3_sites=124 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/rt310-q9a2zqkk/kostya/extra/tmpn2_pn4_e/json.bin\n",
+    ""
+  ],
+  "samples": [
+    {
+      "lang": "kun",
+      "trial": 1,
+      "elapsed_ms": 5401.809229,
+      "peak_kib": 6576,
+      "stdout": "524288\n-5.00759991505954e-30\n5.00338842209908e+30\n0.499542179332573\n",
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "trial": 1,
+      "elapsed_ms": 1010.833063,
+      "peak_kib": 455768,
+      "stdout": "524288\n-5.007599915059537e-30\n5.00338842209908e+30\n0.4995421793325732\n",
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "trial": 1,
+      "elapsed_ms": 2721.842945,
+      "peak_kib": 1354860,
+      "stdout": "524288\n-5.0075999150595371e-30\n5.00338842209908e+30\n0.49954217933257322\n",
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "trial": 2,
+      "elapsed_ms": 881.114231,
+      "peak_kib": 455876,
+      "stdout": "524288\n-5.007599915059537e-30\n5.00338842209908e+30\n0.4995421793325732\n",
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "trial": 2,
+      "elapsed_ms": 2093.615874,
+      "peak_kib": 1354860,
+      "stdout": "524288\n-5.0075999150595371e-30\n5.00338842209908e+30\n0.49954217933257322\n",
+      "stderr": ""
+    },
+    {
+      "lang": "kun",
+      "trial": 2,
+      "elapsed_ms": 4626.22659,
+      "peak_kib": 6576,
+      "stdout": "524288\n-5.00759991505954e-30\n5.00338842209908e+30\n0.499542179332573\n",
+      "stderr": ""
+    },
+    {
+      "lang": "c",
+      "trial": 3,
+      "elapsed_ms": 2435.678575,
+      "peak_kib": 1354856,
+      "stdout": "524288\n-5.0075999150595371e-30\n5.00338842209908e+30\n0.49954217933257322\n",
+      "stderr": ""
+    },
+    {
+      "lang": "kun",
+      "trial": 3,
+      "elapsed_ms": 4653.868227,
+      "peak_kib": 6576,
+      "stdout": "524288\n-5.00759991505954e-30\n5.00338842209908e+30\n0.499542179332573\n",
+      "stderr": ""
+    },
+    {
+      "lang": "v8",
+      "trial": 3,
+      "elapsed_ms": 873.891968,
+      "peak_kib": 455608,
+      "stdout": "524288\n-5.007599915059537e-30\n5.00338842209908e+30\n0.4995421793325732\n",
+      "stderr": ""
+    }
+  ]
+}

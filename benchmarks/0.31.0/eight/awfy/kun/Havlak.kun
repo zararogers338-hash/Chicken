@@ -1,0 +1,234 @@
+// Directed edges retain insertion order. Logical block ids start at zero,
+// while link offsets and DFS preorder numbers start at one.
+struct graph {
+    first: ints
+    tail: ints
+    dst: ints
+    link: ints
+    count: int
+    nodes: int
+}
+
+struct preds {
+    incoming: ints
+    val: ints
+    link: ints
+    count: int
+}
+
+fn connect(g: graph, src: int, dst: int) {
+    let e = g.count + 1
+    g.count = e
+    if g.first[src] == 0 { g.first[src] = e }
+    else { g.link[g.tail[src]] = e }
+    g.tail[src] = e
+    g.dst[e] = dst
+    if dst >= g.nodes { g.nodes = dst+1 }
+}
+
+fn diamond(g: graph, a: int) {
+    connect(g,a,a+1)
+    connect(g,a,a+2)
+    connect(g,a+1,a+3)
+    connect(g,a+2,a+3)
+}
+
+fn base_loop(g: graph, a: int) {
+    connect(g,a,a+1)
+    diamond(g,a+1)
+    connect(g,a+4,a+5)
+    diamond(g,a+5)
+    connect(g,a+8,a+9)
+    connect(g,a+8,a+5)
+    connect(g,a+4,a+1)
+    connect(g,a+9,a)
+    connect(g,a+9,a+10)
+}
+
+fn populate(g: graph) {
+    let v = 2
+    let i = 0
+    while i < 10 {
+        connect(g,2,v+1)
+        v = v+1
+        let j = 0
+        while j < 10 {
+            let top = v
+            connect(g,v,v+1)
+            v = v+1
+            let k = 0
+            while k < 5 {
+                base_loop(g,v)
+                v = v+10
+                k = k+1
+            }
+            connect(g,v,v+1)
+            connect(g,v,top)
+            v = v+1
+            j = j+1
+        }
+        connect(g,v,1)
+        i = i+1
+    }
+}
+
+fn dfs(g: graph, order: ints, last: ints) {
+    // Use explicit continuation stacks to avoid dependence on call depth.
+    let next_edge = array(int,g.nodes+1)
+    let root = array(int,g.nodes+1)
+    let depth = 1
+    let seen = 1
+    order[0] = 1
+    root[depth] = 1
+    next_edge[depth] = g.first[0]
+    while depth > 0 {
+        let e = next_edge[depth]
+        if e == 0 {
+            last[root[depth]] = seen
+            depth = depth-1
+        } else {
+            next_edge[depth] = g.link[e]
+            let v = g.dst[e]
+            if order[v] == 0 {
+                depth = depth+1
+                seen = seen+1
+                order[v] = seen
+                root[depth] = seen
+                next_edge[depth] = g.first[v]
+            }
+        }
+    }
+}
+
+fn add_pred(p: preds, w: int, v: int) {
+    let curr = p.incoming[w]
+    while curr > 0 {
+        if p.val[curr] == v { return }
+        curr = p.link[curr]
+    }
+    let e = p.count+1
+    p.count = e
+    p.val[e] = v
+    p.link[e] = p.incoming[w]
+    p.incoming[w] = e
+}
+
+fn find_root(parent: ints, v: int) -> int {
+    let i = v
+    while parent[i] != i {
+        parent[i] = parent[parent[i]]
+        i = parent[i]
+    }
+    return i
+}
+
+fn recognize(g: graph, forest: ints, offset: int) -> int {
+    let n = g.nodes+1
+    let order = array(int,n)
+    let last = array(int,n)
+    dfs(g,order,last)
+    let parent = array(int,n)
+    let back = new preds(array(int,n),array(int,g.count+1),array(int,g.count+1),0)
+    let other = new preds(array(int,n),array(int,g.count+n),array(int,g.count+n),0)
+    let u = 0
+    while u < g.nodes {
+        let v = order[u]
+        let e = g.first[u]
+        if v > 0 {
+            parent[v] = v
+            while e > 0 {
+                let to = order[g.dst[e]]
+                if to <= v && v <= last[to] { add_pred(back,to,v) }
+                else { add_pred(other,to,v) }
+                e = g.link[e]
+            }
+        }
+        u = u+1
+    }
+    let queue = array(int,n)
+    let seen = array(int,n)
+    let loops = array(int,n)
+    let irreducible = array(bool,n)
+    let total = offset
+    let w = g.nodes
+    while w > 0 {
+        let b = back.incoming[w]
+        let selfloop = false
+        let tail = 0
+        while b != 0 {
+            let src = back.val[b]
+            if src == w { selfloop = true }
+            else {
+                let h = find_root(parent,src)
+                if seen[h] != w {
+                    queue[tail] = h
+                    seen[h] = w
+                    tail = tail+1
+                }
+            }
+            b = back.link[b]
+        }
+        let i = 0
+        while i < tail {
+            let p = other.incoming[queue[i]]
+            while p > 0 {
+                let y = find_root(parent,other.val[p])
+                if y < w || y > last[w] {
+                    irreducible[w] = true
+                    add_pred(other,w,y)
+                } else if y != w && seen[y] != w {
+                    queue[tail] = y
+                    seen[y] = w
+                    tail = tail+1
+                }
+                p = other.link[p]
+            }
+            i = i+1
+        }
+        if tail > 0 || selfloop {
+            total = total+1
+            loops[w] = total
+            i = 0
+            while i < tail {
+                let child = queue[i]
+                parent[child] = w
+                if loops[child] > 0 { forest[loops[child]] = total }
+                i = i+1
+            }
+        }
+        w = w-1
+    }
+    return total
+}
+
+fn bench(size: int) -> int {
+    let g = new graph(array(int,5300),array(int,5300),array(int,9000),array(int,9000),0,1)
+    let forest = array(int,5300+size*4)
+    base_loop(g,0)
+    connect(g,0,2)
+    let count = 1
+    let i = 0
+    while i < size {
+        count = recognize(g,forest,count)
+        i = i+1
+    }
+    populate(g)
+    count = recognize(g,forest,count)
+    i = 0
+    while i < 50 {
+        let test = recognize(g,array(int,5300),1)
+        if test < 2 { exit(72) }
+        i = i+1
+    }
+    // Child loops were created before their enclosing parents.
+    let nesting = array(int,len(forest))
+    i = 2
+    while i <= count {
+        let p = forest[i]
+        if p == 0 { p = 1 }
+        if nesting[i]+1 > nesting[p] { nesting[p] = nesting[i]+1 }
+        i = i+1
+    }
+    if nesting[1] < 1 { exit(71) }
+    return count*10000 + g.nodes
+}

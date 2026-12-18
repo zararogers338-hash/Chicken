@@ -1,0 +1,9 @@
+pub fn sum(data: floats) -> float {
+    let total = 0.0
+    let i = 0
+    while i < len(data) {
+        total = total + data[i]
+        i = i + 1
+    }
+    return total
+}

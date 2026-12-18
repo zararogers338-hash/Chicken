@@ -1,0 +1,31 @@
+{
+  "recursion_fibonacci": [
+    6765000
+  ],
+  "parse_integers": [
+    214786792678288
+  ],
+  "print_to_file": {
+    "bytes": 1177795,
+    "sha256": "4d7473befa4e99ff5943720b5d265f0c7572c26840dbda1a0c683d768408a808"
+  },
+  "userfunc_mandelbrot": [
+    14791000
+  ],
+  "recursion_quicksort": [
+    0,
+    833128649.6181346
+  ],
+  "iteration_pi_sum": [
+    1.6448340718480599,
+    822.41703592403
+  ],
+  "matrix_statistics": [
+    0.7414335964643742,
+    0.7900102655677328
+  ],
+  "matrix_multiply": [
+    243.81878247744092,
+    249733420.73453552
+  ]
+}

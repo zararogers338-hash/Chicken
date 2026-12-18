@@ -1,0 +1,304 @@
+// std.string. A public index counts Unicode scalar values; internal offsets
+// and Kun's built-in len(s) count bytes. No normalization or case folding.
+fn string_error(message: string) {
+    let i = 0
+    while i < len(message) {
+        send(2u, message[i])
+        i = i + 1
+    }
+    send(2u, byte(10))
+    exit(65)
+}
+
+fn string_next(s: string, pos: int) -> int {
+    let lead = int(s[pos])
+    if lead < 128 { return pos + 1 }
+    let end = pos + 2
+    if lead >= 224 { end = end + 1 }
+    if lead >= 240 { end = end + 1 }
+    if lead < 194 || lead > 244 || end > len(s) {
+        return -1
+    }
+    let second = int(s[pos + 1])
+    if ((lead == 224 && second < 160) || (lead == 237 && second > 159) ||
+        (lead == 240 && second < 144) || (lead == 244 && second > 143)) {
+        return -1
+    }
+    let i = pos + 1
+    while i < end {
+        let tail = int(s[i])
+        if tail < 128 || tail > 191 { return -1 }
+        i = i + 1
+    }
+    return end
+}
+
+fn string_valid(s: string) -> bool {
+    let i = 0
+    while i < len(s) {
+        i = string_next(s, i)
+        if i < 0 { return false }
+    }
+    return true
+}
+
+fn string_len(s: string) -> int {
+    let i = 0
+    let n = 0
+    while i < len(s) {
+        i = string_next(s, i)
+        if i < 0 { string_error("std.string: invalid UTF-8") }
+        n = n + 1
+    }
+    return n
+}
+
+fn string_copy(buf: bytes, at: int, s: string, lo: int, hi: int) -> int {
+    let i = lo
+    let p = at
+    while i < hi {
+        buf[p] = s[i]
+        i = i + 1
+        p = p + 1
+    }
+    return p
+}
+
+fn string_part(s: string, lo: int, hi: int) -> string {
+    if lo == 0 && hi == len(s) { return s }
+    if lo == hi { return "" }
+    let buf = array(byte, hi - lo)
+    string_copy(buf, 0, s, lo, hi)
+    return freeze(buf, hi - lo)
+}
+
+fn string_slice(s: string, start: int, end: int) -> string {
+    if start < 0 || end < start { string_error("std.string: invalid slice") }
+    let i = 0
+    let n = 0
+    let lo = 0
+    let hi = 0
+    while i < len(s) {
+        i = string_next(s, i)
+        if i < 0 { string_error("std.string: invalid UTF-8") }
+        n = n + 1
+        if n == start { lo = i }
+        if n == end { hi = i }
+    }
+    if end > n { string_error("std.string: invalid slice") }
+    return string_part(s, lo, hi)
+}
+
+fn string_space(c: byte) -> bool {
+    return int(c) == 32 || (int(c) >= 9 && int(c) <= 13)
+}
+
+fn string_trim(s: string) -> string {
+    string_len(s)
+    let lo = 0
+    let hi = len(s)
+    while lo < hi && string_space(s[lo]) { lo = lo + 1 }
+    while lo < hi && string_space(s[hi - 1]) { hi = hi - 1 }
+    return string_part(s, lo, hi)
+}
+
+// KMP over validated UTF-8 bytes. A match always begins on a scalar boundary.
+fn string_prefix(pat: string) -> ints {
+    let table = array(int, len(pat))
+    let i = 1
+    let j = 0
+    while i < len(pat) {
+        while j > 0 && pat[i] != pat[j] { j = table[j - 1] }
+        if pat[i] == pat[j] { j = j + 1 }
+        table[i] = j
+        i = i + 1
+    }
+    return table
+}
+
+fn string_seek(s: string, pat: string, table: ints, start: int) -> int {
+    let i = start
+    let j = 0
+    while i < len(s) {
+        while j > 0 && s[i] != pat[j] { j = table[j - 1] }
+        if s[i] == pat[j] { j = j + 1 }
+        i = i + 1
+        if j == len(pat) { return i - j }
+    }
+    return -1
+}
+
+fn string_find(s: string, needle: string) -> int {
+    string_len(s)
+    string_len(needle)
+    if len(needle) == 0 { return 0 }
+    if len(needle) > len(s) { return -1 }
+    let pos = string_seek(s, needle, string_prefix(needle), 0)
+    if pos < 0 { return -1 }
+    let i = 0
+    let index = 0
+    while i < pos {
+        i = string_next(s, i)
+        index = index + 1
+    }
+    return index
+}
+
+fn string_contains(s: string, needle: string) -> bool {
+    return string_find(s, needle) >= 0
+}
+
+fn string_split(s: string, sep: string) -> strs {
+    if len(sep) == 0 { string_error("std.string: empty separator") }
+    string_len(s)
+    string_len(sep)
+    if len(sep) > len(s) {
+        let single = array(string, 1)
+        single[0] = s
+        return single
+    }
+    let table = string_prefix(sep)
+    let count = 1
+    let hit = string_seek(s, sep, table, 0)
+    while hit >= 0 {
+        count = count + 1
+        hit = string_seek(s, sep, table, hit + len(sep))
+    }
+    let parts = array(string, count)
+    let i = 0
+    let start = 0
+    while i < count - 1 {
+        hit = string_seek(s, sep, table, start)
+        // Empty fields retain the shared empty string of a fresh strs array.
+        if hit > start { parts[i] = string_part(s, start, hit) }
+        start = hit + len(sep)
+        i = i + 1
+    }
+    if start < len(s) { parts[i] = string_part(s, start, len(s)) }
+    return parts
+}
+
+fn string_join(parts: strs, sep: string) -> string {
+    string_len(sep)
+    if len(parts) == 0 { return "" }
+    let size = (len(parts) - 1) * len(sep)
+    let i = 0
+    while i < len(parts) {
+        string_len(parts[i])
+        size = size + len(parts[i])
+        i = i + 1
+    }
+    if len(parts) == 1 { return parts[0] }
+    let buf = array(byte, size)
+    let pos = 0
+    i = 0
+    while i < len(parts) {
+        if i != 0 { pos = string_copy(buf, pos, sep, 0, len(sep)) }
+        pos = string_copy(buf, pos, parts[i], 0, len(parts[i]))
+        i = i + 1
+    }
+    return freeze(buf, pos)
+}
+
+fn string_concat(a: string, b: string) -> string {
+    let parts = array(string, 2)
+    parts[0] = a
+    parts[1] = b
+    return string_join(parts, "")
+}
+
+fn string_replace(s: string, old: string, replacement: string) -> string {
+    return string_join(string_split(s, old), replacement)
+}
+
+fn string_start(value: string) -> int {
+    if len(value) == 0 { string_error("std.string: empty number") }
+    let first = int(value[0])
+    if first == 43 || first == 45 {
+        if len(value) == 1 { string_error("std.string: missing digits") }
+        return 1
+    }
+    return 0
+}
+
+// Accumulate negative values so INT64_MIN is representable throughout.
+fn string_int(value: string) -> int {
+    let i = string_start(value)
+    let negative = int(value[0]) == 45
+    let last = 7
+    if negative { last = 8 }
+    let n = 0
+    while i < len(value) {
+        let d = int(value[i]) - 48
+        if d < 0 || d > 9 { string_error("std.string: invalid integer") }
+        if n < -922337203685477580 || (n == -922337203685477580 && d > last) {
+            string_error("std.string: integer out of range")
+        }
+        n = n * 10 - d
+        i = i + 1
+    }
+    if negative { return n }
+    return 0 - n
+}
+
+fn string_from_int(value: int) -> string {
+    let n = value
+    let width = 1
+    if n < 0 { width = 2 } else { n = 0 - n }
+    let work = n
+    while work <= -10 {
+        work = work / 10
+        width = width + 1
+    }
+    let buf = array(byte, width)
+    let i = width - 1
+    while i >= 0 {
+        buf[i] = byte(48 - n % 10)
+        n = n / 10
+        i = i - 1
+    }
+    if value < 0 { buf[0] = byte(45) }
+    return freeze(buf, width)
+}
+
+// Decimal coefficient <= 18 digits. Limit the net power to avoid overflow.
+fn string_float(value: string) -> float {
+    let i = string_start(value)
+    let coeff = 0
+    let point = false
+    let digits = 0
+    let places = 0
+    while i < len(value) && int(value[i]) != 69 && int(value[i]) != 101 {
+        let c = int(value[i])
+        if c == 46 && !point {
+            point = true
+        } else {
+            if c < 48 || c > 57 { string_error("std.string: invalid decimal") }
+            if coeff >= 100000000000000000i { string_error("std.string: decimal too long") }
+            coeff = coeff * 10 + c - 48
+            digits = digits + 1
+            if point { places = places + 1 }
+        }
+        i = i + 1
+    }
+    if digits == 0 { string_error("std.string: missing digits") }
+    let power = 0
+    if i < len(value) {
+        power = string_int(string_part(value, i + 1, len(value)))
+    }
+    if power < places - 288 || power > places + 288 {
+        string_error("std.string: decimal exponent out of range")
+    }
+    power = power - places
+    let result = float(coeff)
+    let scale = 1.0
+    let remaining = power
+    if remaining < 0 { remaining = 0 - remaining }
+    while remaining > 0 {
+        scale = scale * 10.0
+        remaining = remaining - 1
+    }
+    if power < 0 { result = result / scale } else { result = result * scale }
+    if int(value[0]) == 45 { return -1.0 * result }
+    return result
+}

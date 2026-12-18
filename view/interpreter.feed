@@ -1,0 +1,1235 @@
+FDREAD 9
+LIT 67
+EQ
+JZ malformed
+FDREAD 9
+LIT 72
+EQ
+JZ malformed
+FDREAD 9
+LIT 86
+EQ
+JZ malformed
+FDREAD 9
+LIT 49
+EQ
+JZ malformed
+LIT 524288
+STORE 7
+LABEL fetch_binary
+FDREAD 9
+DUP
+LIT 1
+ADD
+JZ loadcomplete
+STORE 1
+LOAD 0
+LIT 65536
+LT
+JZ malformed
+LOAD 1
+LIT 1
+LT
+JZ minok
+JMP malformed
+LABEL minok
+LOAD 1
+LIT 80
+LT
+JZ malformed
+LOAD 1
+LIT 12
+LT
+JZ ext_range
+JMP guest_opcode_ok
+LABEL ext_range
+LOAD 1
+LIT 16
+LT
+JZ nonholes
+JMP malformed
+LABEL nonholes
+LOAD 1
+LIT 38
+EQ
+JZ hole_38
+JMP malformed
+LABEL hole_38
+LOAD 1
+LIT 45
+EQ
+JZ hole_45
+JMP malformed
+LABEL hole_45
+LOAD 1
+LIT 46
+EQ
+JZ hole_46
+JMP malformed
+LABEL hole_46
+LABEL guest_opcode_ok
+LIT 0
+STORE 2
+FDREAD 9
+DUP
+LIT 256
+LT
+JZ malformed
+LIT 1
+MUL
+LOAD 2
+ADD
+STORE 2
+FDREAD 9
+DUP
+LIT 256
+LT
+JZ malformed
+LIT 256
+MUL
+LOAD 2
+ADD
+STORE 2
+FDREAD 9
+DUP
+LIT 256
+LT
+JZ malformed
+LIT 65536
+MUL
+LOAD 2
+ADD
+STORE 2
+FDREAD 9
+DUP
+LIT 256
+LT
+JZ malformed
+LIT 16777216
+MUL
+LOAD 2
+ADD
+STORE 2
+LOAD 0
+LIT 65536
+ADD
+LOAD 1
+PUT
+LOAD 0
+LIT 131072
+ADD
+LOAD 2
+PUT
+LOAD 1
+LIT 7
+EQ
+JZ testclose
+LOAD 8
+LIT 262144
+ADD
+LOAD 0
+PUT
+LOAD 8
+LIT 1
+ADD
+STORE 8
+JMP loadnext
+LABEL testclose
+LOAD 1
+LIT 8
+EQ
+JZ loadnext
+LOAD 8
+JZ malformed
+LOAD 8
+LIT 1
+SUB
+DUP
+STORE 8
+LIT 262144
+ADD
+GET
+STORE 3
+LOAD 3
+LIT 196608
+ADD
+LOAD 0
+PUT
+LOAD 0
+LIT 196608
+ADD
+LOAD 3
+PUT
+LABEL loadnext
+LOAD 0
+LIT 1
+ADD
+STORE 0
+JMP fetch_binary
+LABEL loadcomplete
+DROP
+LOAD 0
+JZ malformed
+LOAD 8
+JZ verify_guest
+JMP malformed
+LABEL verify_guest
+# Low registers 12/13 hold the guest ceiling and relocation, 14 selects
+# the wide, tape-free Kun address space. Legacy core keeps its separate tape.
+LIT 1048576
+STORE 12
+LIT 524288
+STORE 13
+LOAD 0
+LIT 6
+LT
+JZ guest_header
+JMP guest_ready
+LABEL guest_header
+LIT 131072
+GET
+LIT 100000
+EQ
+JZ guest_ready
+LIT 131074
+GET
+LIT 524289
+EQ
+JZ guest_ready
+LIT 65541
+GET
+LIT 16
+EQ
+JZ guest_ready
+LIT 131077
+GET
+LIT 1262895925
+EQ
+JZ guest_p15
+JMP guest_wide
+LABEL guest_p15
+LIT 131077
+GET
+LIT 1262895924
+EQ
+JZ guest_large
+JMP guest_wide
+LABEL guest_large
+LIT 131077
+GET
+LIT 1262895923
+EQ
+JZ guest_ready
+LABEL guest_wide
+# Code, loop links and verifier occupy the first 327680 cells. Wide
+# heap + trailing bitmap end at 4046848, before both relocated stacks.
+LIT 3719168
+STORE 12
+LIT 327680
+STORE 13
+LIT 1
+STORE 14
+LABEL guest_ready
+LIT 0
+STORE 3
+LABEL guest_nextcheck
+LOAD 3
+LOAD 0
+LT
+JZ step
+LOAD 3
+LIT 65536
+ADD
+GET
+STORE 1
+LOAD 3
+LIT 131072
+ADD
+GET
+STORE 2
+LOAD 1
+LIT 17
+EQ
+JZ checkst
+JMP checkaddr
+LABEL checkst
+LOAD 1
+LIT 18
+EQ
+JZ checkbr
+LABEL checkaddr
+LOAD 2
+LOAD 12
+LT
+JZ malformed
+JMP checknext
+LABEL checkbr
+LOAD 1
+LIT 28
+LT
+JZ branchhi
+JMP checkfd
+LABEL branchhi
+LOAD 1
+LIT 31
+LT
+JZ checkfd
+LOAD 2
+LOAD 0
+LT
+JZ malformed
+JMP checknext
+LABEL checkfd
+LOAD 1
+LIT 40
+EQ
+JZ check_numeric
+LOAD 2
+LIT 1024
+LT
+JZ malformed
+JMP checknext
+LABEL check_numeric
+LOAD 1
+LIT 62
+LT
+JZ zero_imm
+JMP checknext
+LABEL zero_imm
+LOAD 2
+JZ checknext
+JMP malformed
+LABEL checknext
+LOAD 3
+LIT 1
+ADD
+STORE 3
+JMP guest_nextcheck
+LABEL step
+LOAD 4
+LOAD 0
+LT
+JZ finish
+LOAD 4
+LIT 65536
+ADD
+GET
+STORE 1
+LOAD 4
+LIT 131072
+ADD
+GET
+STORE 2
+LOAD 4
+LIT 1
+ADD
+STORE 4
+LOAD 1
+LIT 1
+EQ
+JZ no1
+JMP do_inc
+LABEL no1
+LOAD 1
+LIT 2
+EQ
+JZ no2
+JMP do_dbl
+LABEL no2
+LOAD 1
+LIT 3
+EQ
+JZ no3
+JMP do_count_t
+LABEL no3
+LOAD 1
+LIT 4
+EQ
+JZ no4
+JMP do_sing
+LABEL no4
+LOAD 1
+LIT 5
+EQ
+JZ no5
+JMP do_dec
+LABEL no5
+LOAD 1
+LIT 6
+EQ
+JZ no6
+JMP do_zero
+LABEL no6
+LOAD 1
+LIT 7
+EQ
+JZ no7
+JMP do_begin
+LABEL no7
+LOAD 1
+LIT 8
+EQ
+JZ no8
+JMP do_end
+LABEL no8
+LOAD 1
+LIT 9
+EQ
+JZ no9
+JMP do_right
+LABEL no9
+LOAD 1
+LIT 10
+EQ
+JZ no10
+JMP do_left
+LABEL no10
+LOAD 1
+LIT 11
+EQ
+JZ no11
+JMP do_listen
+LABEL no11
+LOAD 1
+LIT 16
+EQ
+JZ no16
+JMP do_lit
+LABEL no16
+LOAD 1
+LIT 17
+EQ
+JZ no17
+JMP do_load
+LABEL no17
+LOAD 1
+LIT 18
+EQ
+JZ no18
+JMP do_store
+LABEL no18
+LOAD 1
+LIT 19
+EQ
+JZ no19
+JMP do_get
+LABEL no19
+LOAD 1
+LIT 20
+EQ
+JZ no20
+JMP do_put
+LABEL no20
+LOAD 1
+LIT 21
+EQ
+JZ no21
+JMP do_add
+LABEL no21
+LOAD 1
+LIT 22
+EQ
+JZ no22
+JMP do_sub
+LABEL no22
+LOAD 1
+LIT 23
+EQ
+JZ no23
+JMP do_mul
+LABEL no23
+LOAD 1
+LIT 24
+EQ
+JZ no24
+JMP do_div
+LABEL no24
+LOAD 1
+LIT 25
+EQ
+JZ no25
+JMP do_mod
+LABEL no25
+LOAD 1
+LIT 26
+EQ
+JZ no26
+JMP do_eq
+LABEL no26
+LOAD 1
+LIT 27
+EQ
+JZ no27
+JMP do_lt
+LABEL no27
+LOAD 1
+LIT 28
+EQ
+JZ no28
+JMP do_jump
+LABEL no28
+LOAD 1
+LIT 29
+EQ
+JZ no29
+JMP do_jz
+LABEL no29
+LOAD 1
+LIT 30
+EQ
+JZ no30
+JMP do_call
+LABEL no30
+LOAD 1
+LIT 31
+EQ
+JZ no31
+JMP do_ret
+LABEL no31
+LOAD 1
+LIT 32
+EQ
+JZ no32
+JMP do_read
+LABEL no32
+LOAD 1
+LIT 33
+EQ
+JZ no33
+JMP do_write
+LABEL no33
+LOAD 1
+LIT 34
+EQ
+JZ no34
+JMP do_dup
+LABEL no34
+LOAD 1
+LIT 35
+EQ
+JZ no35
+JMP do_drop
+LABEL no35
+LOAD 1
+LIT 36
+EQ
+JZ no36
+JMP do_print
+LABEL no36
+LOAD 1
+LIT 37
+EQ
+JZ no37
+JMP do_halt
+LABEL no37
+LOAD 1
+LIT 39
+EQ
+JZ no39
+JMP do_err
+LABEL no39
+LOAD 1
+LIT 40
+EQ
+JZ no40
+JMP do_fdconst
+LABEL no40
+LOAD 1
+LIT 41
+EQ
+JZ no41
+JMP do_tl
+LABEL no41
+LOAD 1
+LIT 42
+EQ
+JZ no42
+JMP do_ts
+LABEL no42
+LOAD 1
+LIT 43
+EQ
+JZ no43
+JMP do_fddyn
+LABEL no43
+LOAD 1
+LIT 44
+EQ
+JZ no44
+JMP do_dynhalt
+LABEL no44
+LOAD 1
+LIT 55
+EQ
+JZ no55
+JMP do_fopen
+LABEL no55
+LOAD 1
+LIT 56
+EQ
+JZ no56
+JMP do_fnew
+LABEL no56
+LOAD 1
+LIT 57
+EQ
+JZ no57
+JMP do_fwrite
+LABEL no57
+LOAD 1
+LIT 58
+EQ
+JZ no58
+JMP do_fclose
+LABEL no58
+LOAD 1
+LIT 59
+EQ
+JZ no59
+JMP do_freadn
+LABEL no59
+LOAD 1
+LIT 60
+EQ
+JZ no60
+JMP do_fwritn
+LABEL no60
+LOAD 1
+LIT 61
+EQ
+JZ no61
+JMP do_xor
+LABEL no61
+LOAD 1
+LIT 62
+EQ
+JZ no62
+JMP do_iadd
+LABEL no62
+LOAD 1
+LIT 63
+EQ
+JZ no63
+JMP do_isub
+LABEL no63
+LOAD 1
+LIT 64
+EQ
+JZ no64
+JMP do_imul
+LABEL no64
+LOAD 1
+LIT 65
+EQ
+JZ no65
+JMP do_idiv
+LABEL no65
+LOAD 1
+LIT 66
+EQ
+JZ no66
+JMP do_imod
+LABEL no66
+LOAD 1
+LIT 67
+EQ
+JZ no67
+JMP do_ilt
+LABEL no67
+LOAD 1
+LIT 68
+EQ
+JZ no68
+JMP do_iprint
+LABEL no68
+LOAD 1
+LIT 69
+EQ
+JZ no69
+JMP do_fadd
+LABEL no69
+LOAD 1
+LIT 70
+EQ
+JZ no70
+JMP do_fsub
+LABEL no70
+LOAD 1
+LIT 71
+EQ
+JZ no71
+JMP do_fmul
+LABEL no71
+LOAD 1
+LIT 72
+EQ
+JZ no72
+JMP do_fdiv
+LABEL no72
+LOAD 1
+LIT 73
+EQ
+JZ no73
+JMP do_flt
+LABEL no73
+LOAD 1
+LIT 74
+EQ
+JZ no74
+JMP do_feq
+LABEL no74
+LOAD 1
+LIT 75
+EQ
+JZ no75
+JMP do_fprint
+LABEL no75
+LOAD 1
+LIT 76
+EQ
+JZ no76
+JMP do_itof
+LABEL no76
+LOAD 1
+LIT 77
+EQ
+JZ no77
+JMP do_ftoi
+LABEL no77
+LOAD 1
+LIT 78
+EQ
+JZ no78
+JMP do_utof
+LABEL no78
+LOAD 1
+LIT 79
+EQ
+JZ no79
+JMP do_ftou
+LABEL no79
+JMP failure
+LABEL do_inc
+CALL tget
+DUP
+LIT 1
+ADD
+DUP
+JZ failure
+STORE 9
+DROP
+LOAD 9
+CALL tput
+JMP step
+LABEL do_dbl
+CALL tget
+DUP
+LIT 2147483648
+LIT 4294967295
+LIT 1
+ADD
+MUL
+LT
+JZ failure
+LIT 2
+MUL
+CALL tput
+JMP step
+LABEL do_count_t
+CALL tget
+PRINT
+JMP step
+LABEL do_sing
+CALL tget
+TSTORE
+SING
+JMP step
+LABEL do_dec
+CALL tget
+DUP
+JZ decclean
+LIT 1
+SUB
+CALL tput
+JMP step
+LABEL decclean
+DROP
+JMP step
+LABEL do_zero
+LIT 0
+CALL tput
+JMP step
+LABEL do_begin
+CALL tget
+JZ jump_loop
+JMP step
+LABEL do_end
+CALL tget
+JZ step
+JMP jump_loop
+LABEL jump_loop
+LOAD 4
+LIT 1
+SUB
+LIT 196608
+ADD
+GET
+LIT 1
+ADD
+STORE 4
+JMP step
+LABEL do_right
+LOAD 7
+LIT 1
+ADD
+DUP
+LIT 1048576
+LT
+JZ failure
+STORE 7
+JMP step
+LABEL do_left
+LOAD 7
+JZ failure
+LOAD 7
+LIT 1
+SUB
+STORE 7
+JMP step
+LABEL do_listen
+LISTEN
+TLOAD
+CALL tput
+JMP step
+LABEL do_lit
+LOAD 2
+CALL push
+JMP step
+LABEL do_load
+LOAD 2
+CALL addr
+GET
+CALL push
+JMP step
+LABEL do_store
+LOAD 2
+CALL addr
+CALL pop
+PUT
+JMP step
+LABEL do_get
+CALL pop
+CALL addr
+GET
+CALL push
+JMP step
+LABEL do_put
+CALL pop
+STORE 9
+CALL pop
+CALL addr
+LOAD 9
+PUT
+JMP step
+LABEL do_add
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+ADD
+CALL push
+JMP step
+LABEL do_sub
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+SUB
+CALL push
+JMP step
+LABEL do_mul
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+MUL
+CALL push
+JMP step
+LABEL do_div
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+DIV
+CALL push
+JMP step
+LABEL do_mod
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+MOD
+CALL push
+JMP step
+LABEL do_eq
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+EQ
+CALL push
+JMP step
+LABEL do_lt
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+LT
+CALL push
+JMP step
+LABEL do_xor
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+XOR
+CALL push
+JMP step
+# Pop the right-hand operand first. Checked arithmetic and conversion
+# use the same typed instruction on the host stack as in the guest.
+LABEL pop_pair
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+RET
+LABEL do_iadd
+CALL pop_pair
+IADD
+CALL push
+JMP step
+LABEL do_isub
+CALL pop_pair
+ISUB
+CALL push
+JMP step
+LABEL do_imul
+CALL pop_pair
+IMUL
+CALL push
+JMP step
+LABEL do_idiv
+CALL pop_pair
+IDIV
+CALL push
+JMP step
+LABEL do_imod
+CALL pop_pair
+IMOD
+CALL push
+JMP step
+LABEL do_ilt
+CALL pop_pair
+ILT
+CALL push
+JMP step
+LABEL do_iprint
+CALL pop
+IPRINT
+JMP step
+LABEL do_fadd
+CALL pop_pair
+FADD
+CALL push
+JMP step
+LABEL do_fsub
+CALL pop_pair
+FSUB
+CALL push
+JMP step
+LABEL do_fmul
+CALL pop_pair
+FMUL
+CALL push
+JMP step
+LABEL do_fdiv
+CALL pop_pair
+FDIV
+CALL push
+JMP step
+LABEL do_flt
+CALL pop_pair
+FLT
+CALL push
+JMP step
+LABEL do_feq
+CALL pop_pair
+FEQ
+CALL push
+JMP step
+LABEL do_fprint
+CALL pop
+FPRINT
+JMP step
+LABEL do_itof
+CALL pop
+ITOF
+CALL push
+JMP step
+LABEL do_ftoi
+CALL pop
+FTOI
+CALL push
+JMP step
+LABEL do_utof
+CALL pop
+UTOF
+CALL push
+JMP step
+LABEL do_ftou
+CALL pop
+FTOU
+CALL push
+JMP step
+LABEL do_jump
+CALL goto
+JMP step
+LABEL do_jz
+CALL pop
+JZ do_jump
+JMP step
+LABEL do_call
+LOAD 6
+LIT 65536
+LT
+JZ failure
+LOAD 6
+LIT 4128768
+ADD
+LOAD 4
+PUT
+LOAD 6
+LIT 1
+ADD
+STORE 6
+JMP do_jump
+LABEL do_ret
+LOAD 6
+JZ failure
+LOAD 6
+LIT 1
+SUB
+DUP
+STORE 6
+LIT 4128768
+ADD
+GET
+STORE 4
+JMP step
+LABEL do_read
+READ
+CALL push
+JMP step
+LABEL do_write
+CALL pop
+WRITE
+JMP step
+LABEL do_dup
+CALL pop
+DUP
+CALL push
+CALL push
+JMP step
+LABEL do_drop
+CALL pop
+DROP
+JMP step
+LABEL do_print
+CALL pop
+PRINT
+JMP step
+LABEL do_halt
+LOAD 2
+HALTV
+LABEL do_dynhalt
+CALL pop
+HALTV
+LABEL do_err
+CALL pop
+ERR
+JMP step
+LABEL do_fdconst
+LOAD 2
+JMP fdread
+LABEL do_fddyn
+CALL pop
+JMP fdread
+LABEL fdread
+DUP
+LIT 9
+EQ
+JZ fdok
+JMP failure
+LABEL fdok
+FDR
+CALL push
+JMP step
+LABEL do_tl
+CALL tget
+CALL push
+JMP step
+LABEL do_ts
+CALL pop
+CALL tput
+JMP step
+LABEL do_fopen
+CALL guestpath
+FOPENR
+CALL push
+JMP step
+LABEL do_fnew
+CALL guestpath
+FNEW
+CALL push
+JMP step
+LABEL do_fwrite
+CALL pop
+STORE 11
+CALL pop
+LOAD 11
+FWRITE
+CALL push
+JMP step
+LABEL do_fclose
+CALL pop
+DUP
+LIT 9
+EQ
+JZ fdcloseok
+JMP failure
+LABEL fdcloseok
+FCLOSE
+CALL push
+JMP step
+LABEL guestpath
+CALL pop
+DUP
+CALL addr
+GET
+DUP
+LIT 4096
+LT
+JZ failure
+STORE 11
+DUP
+LOAD 11
+ADD
+LOAD 12
+LT
+JZ failure
+CALL addr
+RET
+LABEL do_freadn
+CALL blockargs
+FREADN
+CALL push
+JMP step
+LABEL do_fwritn
+CALL blockargs
+FWRITN
+CALL push
+JMP step
+LABEL blockargs
+CALL pop
+STORE 11
+CALL pop
+DUP
+LOAD 11
+ADD
+LOAD 12
+LT
+JZ failure
+CALL addr
+STORE 9
+CALL pop
+DUP
+LIT 9
+EQ
+JZ good_block_fd
+JMP failure
+LABEL good_block_fd
+LOAD 9
+LOAD 11
+RET
+LABEL addr
+DUP
+LOAD 12
+LT
+JZ failure
+LOAD 13
+ADD
+RET
+LABEL tget
+LOAD 14
+JZ tget_ok
+JMP failure
+LABEL tget_ok
+LOAD 7
+LIT 1572864
+ADD
+GET
+RET
+LABEL tput
+LOAD 14
+JZ tput_ok
+JMP failure
+LABEL tput_ok
+STORE 10
+LOAD 7
+LIT 1572864
+ADD
+LOAD 10
+PUT
+RET
+LABEL goto
+LOAD 2
+LOAD 0
+LT
+JZ failure
+LOAD 2
+STORE 4
+RET
+LABEL push
+STORE 10
+LOAD 5
+LIT 65536
+LT
+JZ failure
+LOAD 5
+LIT 4063232
+ADD
+LOAD 10
+PUT
+LOAD 5
+LIT 1
+ADD
+STORE 5
+RET
+LABEL pop
+LOAD 5
+JZ failure
+LOAD 5
+LIT 1
+SUB
+DUP
+STORE 5
+LIT 4063232
+ADD
+GET
+RET
+LABEL finish
+HALT 0
+LABEL failure
+HALT 70
+LABEL malformed
+HALT 65

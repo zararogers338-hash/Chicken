@@ -1,0 +1,106 @@
+import std.json
+
+// Split the first top-level array of a coordinates document into complete objects.
+// Preserve quoted braces, escapes, inner objects, and the root wrapper for parsing.
+fn addcoord(src: string, sums: floats) {
+    match json.parse(src) {
+        Err(why) => { println(why); exit(2) }
+        Ok(doc) => {
+            match json.float(doc,json.get(doc,0,"x")) {
+                Ok(x) => { sums[0] = sums[0]+x }
+                Err(ex) => { println(ex); exit(3) }
+            }
+            match json.float(doc,json.get(doc,0,"y")) {
+                Ok(y) => { sums[1] = sums[1]+y }
+                Err(ey) => { println(ey); exit(4) }
+            }
+            match json.float(doc,json.get(doc,0,"z")) {
+                Ok(z) => { sums[2] = sums[2]+z }
+                Err(ez) => { println(ez); exit(5) }
+            }
+        }
+    }
+}
+fn main() {
+    let fd = open("coords.json")
+    let chunk = array(byte,16384)
+    let record = array(byte,4096)
+    let outer = array(byte,4096)
+    let sums = array(float,3)
+    let phase = 0
+    let depth = 0
+    let quoted = false
+    let escaped = false
+    let needcomma = false
+    let i = 0
+    let c = 0
+    let n = 0
+    let used = 0
+    let saved = 0
+    let got = readn(fd,chunk)
+    while got != 0u {
+        if got > 16384u { exit(6) }
+        i = 0
+        while i < int(got) {
+            c = int(chunk[i])
+            if phase==1 && depth==0 {
+                if c==93 {
+                    if n==0 || !needcomma { exit(7) }
+                    phase = 2
+                } else if c==44 {
+                    if !needcomma { exit(8) }
+                    needcomma = false
+                } else if c==123 {
+                    if needcomma { exit(9) }
+                    used = 0
+                } else if c!=32 && c!=9 && c!=10 && c!=13 {
+                    exit(10)
+                }
+            }
+            if phase==1 {
+                if depth > 0 || c==123 {
+                    record[used] = chunk[i]
+                    used = used+1
+                }
+            } else {
+                outer[saved] = chunk[i]
+                saved = saved+1
+            }
+            if escaped {
+                escaped = false
+            } else if quoted && c==92 {
+                escaped = true
+            } else if c==34 {
+                quoted = !quoted
+            } else if !quoted {
+                if phase==0 && c==91 {
+                    phase = 1
+                } else if phase==1 {
+                    if c==123 {
+                        depth = depth+1
+                    } else if c==125 {
+                        depth = depth-1
+                        if depth==0 {
+                            addcoord(freeze(record,used),sums)
+                            n = n+1
+                            needcomma = true
+                        }
+                    }
+                }
+            }
+            i = i+1
+        }
+        got = readn(fd,chunk)
+    }
+    if close(fd)!=1u || phase!=2 { exit(11) }
+    match json.parse(freeze(outer,saved)) {
+        Err(msg) => { println(msg); exit(12) }
+        Ok(root) => {
+            if json.kind(root,json.get(root,0,"coordinates"))!="array" { exit(13) }
+        }
+    }
+    println(n)
+    println(sums[0]/float(n))
+    println(sums[1]/float(n))
+    println(sums[2]/float(n))
+}

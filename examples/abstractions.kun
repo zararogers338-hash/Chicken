@@ -1,0 +1,66 @@
+interface Animal {
+    fn speak(self) -> string
+}
+
+struct Chicken {
+    name: string
+    eggs: int
+}
+
+struct Duck {
+    name: string
+}
+
+impl Chicken {
+    fn hatch(name: string) -> Chicken {
+        return new Chicken(name, 0)
+    }
+
+    fn lay(self) {
+        self.eggs = self.eggs + 1
+    }
+}
+
+impl Animal for Chicken {
+    fn speak(self) -> string {
+        return "咯咯咯"
+    }
+}
+
+impl Animal for Duck {
+    fn speak(self) -> string {
+        return "嘎嘎嘎"
+    }
+}
+
+fn ask(x: Animal) {
+    println(x.speak())
+}
+
+fn announce<T: Animal>(x: T) -> string {
+    return x.speak()
+}
+
+fn offset(delta: int) -> Fn<int, int> {
+    return (x: int) => x + delta
+}
+
+fn main() {
+    let bird = Chicken.hatch("小黑子")
+    let duck = new Duck("绿头鸭")
+    for i in 0..3 {
+        bird.lay()
+    }
+    print(bird.name)
+    print(" 产蛋数 ")
+    println(bird.eggs)
+    ask(bird)
+    ask(duck)
+    println(announce(duck))
+    let plus = offset(1)
+    let scores = [72, 85, 93, 60, 98]
+    let excellent = scores.filter(x => x >= 90).map(plus)
+    for score in excellent {
+        println(score)
+    }
+}

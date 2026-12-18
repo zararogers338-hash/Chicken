@@ -1,0 +1,69 @@
+// Nonfatal syntax and range checks. Keep the actual conversions in
+// string_int and string_float so accepted values use the same rounding.
+fn string_sign_at(value: string, i: int) -> int {
+    if i < len(value) && (int(value[i]) == 43 || int(value[i]) == 45) { return i + 1 }
+    return i
+}
+
+fn string_try_int(value: string) -> Result<int,string> {
+    let start = string_sign_at(value, 0)
+    if start == len(value) { return Err("missing digits") }
+    while start < len(value) && int(value[start]) == 48 { start = start + 1 }
+    // Compare the magnitude as digits; INT64_MIN has no positive int counterpart.
+    let bound = "9223372036854775807"
+    if int(value[0]) == 45 { bound = "9223372036854775808" }
+    let count = len(value) - start
+    if count > 19 { return Err("integer out of range") }
+    let tied = count == 19
+    let j = 0
+    while j < count {
+        let c = value[start + j]
+        if int(c) < 48 || int(c) > 57 { return Err("invalid integer") }
+        if tied {
+            if bound[j] < c { return Err("integer out of range") }
+            tied = bound[j] == c
+        }
+        j = j + 1
+    }
+    return Ok(string_int(value))
+}
+
+fn string_try_float(value: string) -> Result<float,string> {
+    let i = string_sign_at(value, 0)
+    let seen = false
+    let point = false
+    let places = 0
+    let significant = 0
+    while i < len(value) && int(value[i]) != 69 && int(value[i]) != 101 {
+        let c = int(value[i])
+        if c == 46 && !point {
+            point = true
+        } else {
+            if c < 48 || c > 57 { return Err("invalid decimal") }
+            seen = true
+            if c != 48 || significant > 0 { significant = significant + 1 }
+            if significant > 18 { return Err("decimal too long") }
+            if point { places = places + 1 }
+        }
+        i = i + 1
+    }
+    if !seen { return Err("missing digits") }
+    let power = 0
+    if i < len(value) {
+        i = i + 1
+        let negative = i < len(value) && int(value[i]) == 45
+        i = string_sign_at(value, i)
+        if i == len(value) { return Err("missing exponent digits") }
+        while i < len(value) {
+            let d = int(value[i]) - 48
+            if d < 0 || d > 9 { return Err("invalid exponent") }
+            // Reject before a long exponent could overflow the accumulator.
+            power = power * 10 + d
+            if power > places + 288 { return Err("decimal exponent out of range") }
+            i = i + 1
+        }
+        if negative { power = 0 - power }
+    }
+    if power < places - 288 { return Err("decimal exponent out of range") }
+    return Ok(string_float(value))
+}

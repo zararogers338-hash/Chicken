@@ -1,0 +1,5 @@
+(lib)
+(export twice 17)
+
+(fn twice (n)
+    (return (+ n n)))

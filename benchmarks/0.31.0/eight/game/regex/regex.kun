@@ -1,0 +1,120 @@
+import std.regex
+import std.os
+import std.string
+
+// Every fixed pattern is eight bases wide. Uppercase A is absent in them.
+// cg|a is another safe cut (see check.py). No initial replacement crosses either cut.
+fn boundary(s: string) -> int {
+    let k=len(s)-1
+    while k>=2 {
+        if int(s[k-1])==65 { return k }
+        if int(s[k-2])==99 && int(s[k-1])==103 && int(s[k])==97 { return k }
+        k=k-1
+    }
+    exit(65)
+    return 0
+}
+fn sub(pattern: string,s: string,r: string) -> string {
+    match regex.replace_all(pattern,s,r) {
+        Ok(out) => return out
+        Err(e) => {
+            println(e)
+            exit(66)
+        }
+    }
+    return ""
+}
+fn consume(s: string, patterns: strs, totals: ints, pending: string) -> string {
+    let j=0
+    while j<9 {
+        match regex.count(patterns[j],s) {
+            Ok(n) => { totals[j]=totals[j]+n }
+            Err(problem) => {
+                println(problem)
+                exit(67)
+            }
+        }
+        j=j+1
+    }
+    let a=sub("tHa[Nt]",s,"<4>")
+    let b=sub("aND|caN|Ha[DS]|WaS",a,"<3>")
+    let c=sub("a[NSt]|BY",b,"<2>")
+    let d=sub("<[^>]*>",c,"|")
+    let output=sub("\\|[^|][^|]*\\|",string.concat(pending,d),"-")
+    // A dash marks a completed match. Only a final unmatched bar can cross the cut.
+    let i=len(output)
+    while i>0 && int(output[i-1])!=45 && int(output[i-1])!=124 {
+        i=i-1
+    }
+    if i>0 && int(output[i-1])==124 {
+        totals[11]=totals[11]+i-1
+        return string.slice(output,i-1,len(output))
+    }
+    totals[11]=totals[11]+len(output)
+    return ""
+}
+fn process(fd: uint) {
+    let patterns=array(string,9)
+    patterns[0]="agggtaaa|tttaccct"
+    patterns[1]="[cgt]gggtaaa|tttaccc[acg]"
+    patterns[2]="a[act]ggtaaa|tttacc[agt]t"
+    patterns[3]="ag[act]gtaaa|tttac[agt]ct"
+    patterns[4]="agg[act]taaa|ttta[agt]cct"
+    patterns[5]="aggg[acg]aaa|ttt[cgt]ccct"
+    patterns[6]="agggt[cgt]aa|tt[acg]accct"
+    patterns[7]="agggta[cgt]a|t[acg]taccct"
+    patterns[8]="agggtaa[cgt]|[acg]ttaccct"
+    let totals=array(int,12)
+    let buf=array(byte,20000)
+    let tail=""
+    let newline_tail=""
+    let pending=""
+    let n=readn(fd,buf)
+    while n!=0u {
+        if n>20000u { exit(68) }
+        totals[9]=totals[9]+int(n)
+        let raw=string.concat(newline_tail,freeze(buf,int(n)))
+        let end=len(raw)
+        while end>0 && int(raw[end-1])!=10 { end=end-1 }
+        newline_tail=string.slice(raw,end,len(raw))
+        let linegroup=string.slice(raw,0,end)
+        let dna=string.concat(tail,sub(">.*\n|\n",linegroup,""))
+        if len(dna)>1000 {
+            let cut=boundary(dna)
+            let prefix=string.slice(dna,0,cut)
+            tail=string.slice(dna,cut,len(dna))
+            totals[10]=totals[10]+cut
+            pending=consume(prefix,patterns,totals,pending)
+        } else {
+            tail=dna
+        }
+        n=readn(fd,buf)
+    }
+    if len(newline_tail)>0 { exit(69) }
+    if len(tail)>0 {
+        totals[10]=totals[10]+len(tail)
+        pending=consume(tail,patterns,totals,pending)
+    }
+    totals[11]=totals[11]+len(pending)
+    let i=0
+    while i<9 {
+        print(patterns[i])
+        print(" ")
+        println(totals[i])
+        i=i+1
+    }
+    println()
+    println(totals[9])
+    println(totals[10])
+    println(totals[11])
+}
+fn main() {
+    match os.arg(0) {
+        Ok(path) => {
+            let fd=open(path)
+            process(fd)
+            close(fd)
+        }
+        Err(why) => exit(64)
+    }
+}

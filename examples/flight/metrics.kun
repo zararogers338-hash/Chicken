@@ -1,0 +1,55 @@
+// The C library stays inside this module. Publish only a typed Kun function.
+import std.ffi
+
+interface Distance {
+    fn length(self) -> Result<float, string>
+}
+
+struct Track {
+    east: float
+    north: float
+}
+
+impl Distance for Track {
+    fn length(self) -> Result<float, string> {
+        let lib = ffi.open("libm.so.6")
+        if lib < 1 {
+            return Err(ffi.error())
+        }
+        let f = ffi.bind(lib, "hypot", "(f64,f64)->f64")
+        if f < 1 {
+            let message = ffi.error()
+            ffi.close(lib)
+            return Err(message)
+        }
+        if ffi.arg_float(f, 1, self.east) != 0 || ffi.arg_float(f, 2, self.north) != 0 {
+            let reason = ffi.error()
+            ffi.release(f)
+            ffi.close(lib)
+            return Err(reason)
+        }
+        let value: Result<float, string> = ffi.call_float(f)
+        ffi.release(f)
+        ffi.close(lib)
+        return value
+    }
+}
+
+fn measure<T: Distance>(segment: T) -> Result<float, string> {
+    let km = segment.length()?
+    let factor = 1000.0
+    let metres: Fn<float, float> = x => x * factor
+    return Ok(metres(km))
+}
+
+pub fn metres(dx: float, dy: float) -> float {
+    let segment = new Track(dx, dy)
+    match measure(segment) {
+        Ok(value) => return value
+        Err(reason) => {
+            println(reason);
+            exit(1)
+        }
+    }
+    return 0.0
+}

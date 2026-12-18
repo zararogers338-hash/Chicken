@@ -1,0 +1,106 @@
+struct tree0 { tag: int }
+struct tree1 { left:tree0
+ right:tree0 }
+struct tree2 { left:tree1
+ right:tree1 }
+struct tree3 { left:tree2
+ right:tree2 }
+struct tree4 { left:tree3
+ right:tree3 }
+struct tree5 { left:tree4
+ right:tree4 }
+struct tree6 { left:tree5
+ right:tree5 }
+struct tree7 { left:tree6
+ right:tree6 }
+struct tree8 { left:tree7
+ right:tree7 }
+struct tree9 { left:tree8
+ right:tree8 }
+struct tree10 { left:tree9
+ right:tree9 }
+struct tree11 { left:tree10
+ right:tree10 }
+struct joinnode {l:int
+ r:int}
+
+fn make0()->tree0 {return new tree0(1)}
+fn score0(a:tree0)->int {return a.tag}
+
+fn make1()->tree1 {return new tree1(make0(),make0())}
+fn score1(a:tree1)->int {return 1+score0(a.left)+score0(a.right)}
+
+fn make2()->tree2 {return new tree2(make1(),make1())}
+fn score2(a:tree2)->int {return 1+score1(a.left)+score1(a.right)}
+
+fn make3()->tree3 {return new tree3(make2(),make2())}
+fn score3(a:tree3)->int {return 1+score2(a.left)+score2(a.right)}
+
+fn make4()->tree4 {return new tree4(make3(),make3())}
+fn score4(a:tree4)->int {return 1+score3(a.left)+score3(a.right)}
+
+fn make5()->tree5 {return new tree5(make4(),make4())}
+fn score5(a:tree5)->int {return 1+score4(a.left)+score4(a.right)}
+
+fn make6()->tree6 {return new tree6(make5(),make5())}
+fn score6(a:tree6)->int {return 1+score5(a.left)+score5(a.right)}
+
+fn make7()->tree7 {return new tree7(make6(),make6())}
+fn score7(a:tree7)->int {return 1+score6(a.left)+score6(a.right)}
+
+fn make8()->tree8 {return new tree8(make7(),make7())}
+fn score8(a:tree8)->int {return 1+score7(a.left)+score7(a.right)}
+
+fn make9()->tree9 {return new tree9(make8(),make8())}
+fn score9(a:tree9)->int {return 1+score8(a.left)+score8(a.right)}
+
+fn make10()->tree10 {return new tree10(make9(),make9())}
+fn score10(a:tree10)->int {return 1+score9(a.left)+score9(a.right)}
+
+fn make11()->tree11 {return new tree11(make10(),make10())}
+fn score11(a:tree11)->int {return 1+score10(a.left)+score10(a.right)}
+
+fn folded(d:int)->int {
+ if d==0 {return score0(make0())}
+ if d==1 {return score1(make1())}
+ if d==2 {return score2(make2())}
+ if d==3 {return score3(make3())}
+ if d==4 {return score4(make4())}
+ if d==5 {return score5(make5())}
+ if d==6 {return score6(make6())}
+ if d==7 {return score7(make7())}
+ if d==8 {return score8(make8())}
+ if d==9 {return score9(make9())}
+ if d==10 {return score10(make10())}
+ if d==11 {return score11(make11())}
+ let a=new joinnode(folded(d-1),folded(d-1))
+ return 1+a.l+a.r
+}
+fn main(){
+ let n=@N@
+ println(folded(n+1))
+ let d=4
+ let keep=make11()
+ let i=0
+ let v=0
+ let count=0
+ while d<=n {
+    i=0
+    count=1
+    while i<n-d+4 {count=count*2;i=i+1;}
+    v=0
+    i=0
+    while i<count {v=v+folded(d);i=i+1;}
+    println(count)
+    println(d)
+    println(v)
+    d=d+2
+ }
+ let total=score11(keep)
+ i=11
+ v=1
+ while i<n {v=v*2;i=i+1;}
+ i=1
+ while i<v {total=total+1+folded(11);i=i+1;}
+ println(total)
+}

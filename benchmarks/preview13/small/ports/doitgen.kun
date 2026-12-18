@@ -1,0 +1,78 @@
+// PolyBench/C 4.2.1 beta independent Kun port, SMALL. See ../LICENSE.txt.
+// Hash every output word outside the timed interval.
+fn digest(values: floats) {
+    let h = 1469598103934665603u
+    let g = 7809847782465536322u
+    let j = 0
+    j = 0
+    while j < len(values) {
+        let v = float.bits(values[j])
+        h = h*1099511628211u + v
+        g = g*11400714819323198485u + v
+        j = j+1
+    }
+    println(h)
+    println(g)
+}
+
+fn main() {
+    let a = array(float,25*20*30)
+    let c = array(float,30*30)
+    let acc = array(float,30)
+    let r = 0
+    let q = 0
+    let p = 0
+    let s = 0
+    while read() < 255u {
+        r = 0
+        while r < 25 {
+            q = 0
+            while q < 20 {
+                p = 0
+                while p < 30 {
+                    a[r*600+q*30+p] = float((r*q+p)%30)/30.0
+                    p = p+1
+                }
+                q = q+1
+            }
+            r = r+1
+        }
+        r = 0
+        while r < 30 {
+            q = 0
+            while q < 30 {
+                c[r*30+q] = float(r*q%30)/30.0
+                q = q+1
+            }
+            r = r+1
+        }
+        println(1)
+        if read() != 2u { exit(62) }
+        r = 0
+        while r < 25 {
+            q = 0
+            while q < 20 {
+                p = 0
+                while p < 30 {
+                    acc[p] = 0.0
+                    s = 0
+                    while s < 30 {
+                        acc[p] = acc[p] + a[r*600+q*30+s] * c[s*30+p]
+                        s = s+1
+                    }
+                    p = p+1
+                }
+                p = 0
+                while p < 30 {
+                    a[r*600+q*30+p] = acc[p]
+                    p = p+1
+                }
+                q = q+1
+            }
+            r = r+1
+        }
+        println(2)
+        if read() != 3u { exit(63) }
+        digest(a)
+    }
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "json-serde",
+    "scale": "canada 15",
+    "kind": "adapted",
+    "verified": true,
+    "rounds": 3,
+    "note": "PLB 原始文件。单个对象及 15 份数组逐次解析并序列化。Kun 分块，三方流式输出，计时外校验规范化 MD5。",
+    "kun_ms": 1729.659595,
+    "kun_kib": 6576,
+    "v8_ms": 406.581469,
+    "v8_kib": 94956,
+    "c_ms": 694.909214,
+    "c_kib": 27012
+  }
+]

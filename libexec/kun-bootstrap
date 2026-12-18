@@ -1,0 +1,155 @@
+#!/bin/sh
+# Seed -> CHN2 workers -> two generations of the native Kun compiler.
+# --full reconstructs the host bridge and a standalone tree without Python.
+# --extended also checks the optional Python-coordinated optimization passes.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+mode=native
+case ${1:-} in --full) mode=full;shift;; --extended) mode=extended;shift;; esac
+if [ "$#" != 1 ] || [ -z "$1" ]; then echo 'usage: kun bootstrap [--full|--extended] NEW_DIRECTORY' >&2;exit 64;fi
+mkdir -- "$1" || exit 73
+out=$(CDPATH= cd -- "$1" && pwd)
+cd "$root"
+export LC_ALL=C
+unset KUN_REFERENCE KUN_NO_CACHE KUN_BOOTSTRAP_ROOT KUN_NATIVE_PASSES EGG_DRIVER_ROOT KUN_B29_BACKEND
+export KUN_PASS_TRACE=1
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+export TMPDIR="$tmp" KUN_CACHE_DIR="$tmp/cache"
+names="kun-feed-opt kun-chn3 kun-ir kun-egraph kun-ssa"
+front="kun-front-core kun-high kun-high-checked"
+home="$out/toolchain"
+set +e
+(
+set -e
+mkdir "$tmp/path"
+host_tools='as objcopy sh dirname cat cmp chmod mv mkdir cp mktemp rm ln wc grep sed sha256sum awk'
+if [ "$mode" != native ];then host_tools="$host_tools cc gcc ld";fi
+for tool in $host_tools;do
+    command -v "$tool" >/dev/null || { echo "Missing $tool" >&2;exit 69; }
+    ln -s "$(command -v "$tool")" "$tmp/path/$tool"
+done
+PATH=$tmp/path
+export PATH
+if command -v python3 >/dev/null || command -v python >/dev/null; then exit 70;fi
+echo 'No Python in the native compiler PATH'
+mkdir "$home" "$out/stage0" "$out/stage1" "$out/stage2"
+mkdir "$home/bin" "$home/seed" "$home/tools" "$home/libexec"
+cp -R src stdlib view "$home/"
+cp bin/chicken bin/kun bin/kun-front bin/chicken-std bin/hcl-report.awk "$home/bin/"
+cp libexec/kun-chn3-link libexec/kun-bootstrap "$home/libexec/"
+cp seed/egg seed/compiler.cvm seed/*.c seed/*.h seed/*.s seed/*.inc "$home/seed/"
+cp tools/kun_feed25.c tools/kun_unit26.c tools/launch26.c "$home/tools/"
+cp build-system.sh "$home/"
+mkdir "$home/examples"
+cp examples/add.kun examples/egraph.kun "$home/examples/"
+if [ "$mode" != native ];then
+    sh "$home/build-system.sh" --refresh
+else
+    cp seed/egg-app seed/egg-tool seed/egg-system "$home/seed/"
+    cp bin/kun-feed25 bin/kun-launch bin/kun-unit "$home/bin/"
+fi
+cd "$home"
+# Only the VM and its initial compiler bytecode are trusted executables
+# in the full seed, in addition to host utilities and the host C toolchain.
+seed/egg seed/compiler.cvm <src/compiler.ch >"$tmp/compiler.cvm"
+cmp seed/compiler.cvm "$tmp/compiler.cvm"
+for t in pack feed native object link high high-encode map; do
+    seed/egg "$tmp/compiler.cvm" <"src/$t.ch" >"$tmp/$t.cvm"
+done
+seed/egg "$tmp/pack.cvm" 3<seed/egg <"$tmp/compiler.cvm" >bin/chickenc
+for t in pack feed native object link high high-encode map; do
+    seed/egg "$tmp/pack.cvm" 3<seed/egg <"$tmp/$t.cvm" >"bin/chicken-$t"
+done
+chmod +x bin/chickenc bin/chicken-*
+bin/chickenc <src/compiler.ch >"$tmp/check.cvm"
+cmp "$tmp/compiler.cvm" "$tmp/check.cvm"
+for t in high-debug high-checked; do
+    cat "src/$t.ch" src/high.ch >"$tmp/high.ch"
+    bin/chickenc <"$tmp/high.ch" >"$tmp/high.cvm"
+    bin/chicken-pack 3<seed/egg <"$tmp/high.cvm" >"bin/chicken-$t"
+    chmod +x "bin/chicken-$t"
+done
+echo 'PASS seed/compiler.cvm = Chicken reconstruction from glyphs'
+sed '/^LABEL nt_comment$/,/^LABEL eatcomment$/ {
+    /^JZ tokstart$/r view/kun-locations.feed
+}' view/kun-elastic.feed >"$tmp/derived.feed"
+grep -Fxq 'LABEL kun_coordinate' "$tmp/derived.feed"
+bin/chicken-high-debug <src/kun-front.chh4 >"$tmp/front.feed"
+cat "$tmp/front.feed" view/aviary.feed >"$tmp/kun-front-core.feed"
+cat view/high-debug.feed "$tmp/derived.feed" >"$tmp/kun-high.feed"
+cat view/high-checked.feed "$tmp/derived.feed" >"$tmp/kun-high-checked.feed"
+for name in $front;do
+    bin/kun-feed25 <"$tmp/$name.feed" >"$tmp/result"
+    bin/chicken-native 3<seed/egg-tool <"$tmp/result" >"$out/stage0/$name"
+    chmod +x "$out/stage0/$name"
+done
+for name in $names;do
+    "$out/stage0/kun-front-core" <"src/$name.kun" >"$tmp/unit.chh"
+    "$out/stage0/kun-high" <"$tmp/unit.chh" >"$tmp/unit.feed"
+    cat "$tmp/unit.feed" view/aviary.feed >"$tmp/all.feed"
+    bin/kun-feed25 <"$tmp/all.feed" >"$tmp/result"
+    bin/chicken-native 3<seed/egg-app <"$tmp/result" >"$out/stage0/$name"
+    chmod +x "$out/stage0/$name"
+done
+for generation in 1 2; do
+    prev="$out/stage$((generation-1))"
+    dest="$out/stage$generation"
+    echo "stage$generation using stage$((generation-1))"
+    for name in $front;do
+        bin/kun-feed25 <"$tmp/$name.feed" >"$tmp/result"
+        libexec/kun-chn3-link "$home" "$prev" "$tmp" egg-tool
+        mv "$tmp/native" "$dest/$name"
+        chmod +x "$dest/$name"
+    done
+    for name in $names kun-bind;do
+        echo "stage$generation $name"
+        "$dest/kun-front-core" <"src/$name.kun" >"$tmp/unit.chh"
+        "$dest/kun-high" <"$tmp/unit.chh" >"$tmp/unit.feed"
+        cat "$tmp/unit.feed" view/aviary.feed >"$tmp/all.feed"
+        "$prev/kun-feed-opt" <"$tmp/all.feed" >"$tmp/reduced.feed"
+        bin/kun-feed25 <"$tmp/reduced.feed" >"$tmp/result"
+        "$prev/kun-ir" <"$tmp/result" >"$dest/$name.flow"
+        libexec/kun-chn3-link "$home" "$prev" "$tmp"
+        mv "$tmp/native" "$dest/$name"
+        chmod +x "$dest/$name"
+    done
+done
+for name in $front $names kun-bind;do
+    cmp "$out/stage1/$name" "$out/stage2/$name"
+    cp "$out/stage2/$name" bin/
+done
+for name in $names kun-bind;do cmp "$out/stage1/$name.flow" "$out/stage2/$name.flow";done
+bin/kun build --b29 --force examples/add.kun "$tmp/demo"
+test "$("$tmp/demo")" = 42
+# Have the installed tool tree compile itself through its public entry point.
+mkdir "$out/public"
+for name in $names kun-bind;do
+    bin/kun build --b29 "src/$name.kun" "$out/public/$name"
+    cmp "$out/public/$name" "bin/$name"
+done
+echo 'PASS native stage1 = stage2, public compiler regenerates all Kun tools; demo = 42'
+) >"$out/native.log" 2>&1
+rc=$?
+set -e
+if [ "$rc" != 0 ];then tail -20 "$out/native.log" >&2;exit "$rc";fi
+cat "$out/native.log"
+if [ "$mode" = extended ];then
+    [ -f "$root/tools/kun_native.py" ] && command -v python3 >/dev/null || {
+        echo 'Extended verifier requires the development distribution and Python 3' >&2;exit 69;
+    }
+    export KUN_NATIVE_PASSES=required KUN_BOOTSTRAP_ROOT="$out/stage2" KUN_B29_BACKEND=extended
+    for n in 3 4;do
+        dest="$out/stage$n";mkdir "$dest"
+        for name in $names;do
+            bin/kun build --b29 --opt-stats "src/$name.kun" "$dest/$name" >"$dest/$name.log" 2>&1 || { cat "$dest/$name.log" >&2;exit 1; }
+            grep -q 'Kun pass kun-ir .*native' "$dest/$name.log"
+        done
+        grep -q 'Kun pass egraph engine=kun status=REDUCED' "$dest/kun-egraph.log"
+        grep -q 'Kun pass ssa engine=kun' "$dest/kun-egraph.log"
+        KUN_BOOTSTRAP_ROOT=$dest
+    done
+    for name in $names;do cmp "$out/stage3/$name" "$out/stage4/$name";done
+    echo 'PASS extended stage3 = stage4 with native workers required'
+fi
+(cd "$out" && sha256sum stage*/* public/* toolchain/bin/* >SHA256SUMS)

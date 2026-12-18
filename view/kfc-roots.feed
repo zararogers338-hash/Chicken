@@ -1,0 +1,459 @@
+# KFC 2.0 runtime. Shared across linked HCL modules.
+# +64 holds the Chicken mask, +65 managed heap mask, +66 shadow base.
+# Masks start clear and each slot becomes visible only after its first write.
+LABEL gc_enter
+LOAD 0
+# @kfc LOCAL_MASK
+LIT 65
+ADD
+LIT 0
+PUT
+LOAD 0
+# @kfc SHADOW
+LIT 66
+ADD
+# @kfc ROOTS
+LOAD 32
+PUT
+RET
+LABEL gc_reset
+LOAD 0
+# @kfc SHADOW
+LIT 66
+ADD
+GET
+# @kfc ROOTS
+STORE 32
+RET
+
+# gc_local takes the slot mask (one bit), rather than a slot index.
+# The same call can execute repeatedly around a loop back edge.
+LABEL gc_local
+# @kfc HOLD
+STORE 30
+LOAD 0
+# @kfc LOCAL_MASK
+LIT 65
+ADD
+DUP
+GET
+DUP
+# @kfc HOLD
+LOAD 30
+DIV
+LIT 2
+MOD
+JZ gc_add_local
+DROP
+DROP
+RET
+LABEL gc_add_local
+# @kfc HOLD
+LOAD 30
+ADD
+PUT
+RET
+
+# HCL temporaries live until the current statement or condition finishes.
+# A callee never drops the roots belonging to a suspended caller.
+LABEL gc_hold_ch
+DUP
+JZ gc_drop
+LIT 65536
+LIT 65536
+MUL
+LIT 65536
+MUL
+ADD
+JMP gc_push_temp
+LABEL gc_hold_heap
+DUP
+# @kfc FIRST_BLOCK
+LIT 524289
+LT
+JZ gc_push_temp
+JMP gc_drop
+
+# For legacy return values and array elements, the two spaces can overlap.
+# Never retag high u64 scalars whose high bits cannot encode a generation.
+LABEL gc_hold_raw
+DUP
+LIT 2049
+LT
+JZ gc_candidate
+JMP gc_drop
+LABEL gc_candidate
+DUP
+LIT 2048
+LIT 65536
+MUL
+LIT 65536
+MUL
+LT
+JZ gc_drop
+DUP
+# @kfc FIRST_BLOCK
+LIT 524289
+LT
+JZ gc_maybe_heap
+JMP gc_hold_ch
+LABEL gc_maybe_heap
+DUP
+# @kfc HEAP_END
+LIT 1048576
+LT
+JZ gc_hold_ch
+DUP
+CALL gc_push_temp
+JMP gc_hold_ch
+LABEL gc_drop
+DROP
+RET
+LABEL gc_push_temp
+# @kfc ROOTS
+LOAD 32
+# @kfc ROOT_LIMIT
+LIT 34000
+LT
+JZ gc_full
+# @kfc HOLD
+STORE 30
+# @kfc ROOTS
+LOAD 32
+# @kfc ROOT_BASE
+LIT 66000
+ADD
+# @kfc HOLD
+LOAD 30
+PUT
+# @kfc ROOTS
+LOAD 32
+LIT 1
+ADD
+# @kfc ROOTS
+STORE 32
+RET
+LABEL gc_full
+LIT 67
+ERR
+LIT 104
+ERR
+LIT 105
+ERR
+LIT 99
+ERR
+LIT 107
+ERR
+LIT 101
+ERR
+LIT 110
+ERR
+LIT 32
+ERR
+LIT 69
+ERR
+LIT 48
+ERR
+LIT 51
+ERR
+LIT 49
+ERR
+LIT 53
+ERR
+LIT 58
+ERR
+LIT 32
+ERR
+LIT 116
+ERR
+LIT 101
+ERR
+LIT 109
+ERR
+LIT 112
+ERR
+LIT 111
+ERR
+LIT 114
+ERR
+LIT 97
+ERR
+LIT 114
+ERR
+LIT 121
+ERR
+LIT 32
+ERR
+LIT 114
+ERR
+LIT 111
+ERR
+LIT 111
+ERR
+LIT 116
+ERR
+LIT 32
+ERR
+LIT 115
+ERR
+LIT 116
+ERR
+LIT 97
+ERR
+LIT 99
+ERR
+LIT 107
+ERR
+LIT 32
+ERR
+LIT 102
+ERR
+LIT 117
+ERR
+LIT 108
+ERR
+LIT 108
+ERR
+LIT 10
+ERR
+HALT 70
+
+# Poll before construction. No collection is started halfway through a hatch.
+# Throttle repeated scans when most chicken slots are still live.
+LABEL gc_ch_poll
+LOAD 36
+JZ gc_first_poll
+JMP gc_check_live
+LABEL gc_first_poll
+LIT 768
+STORE 36
+LABEL gc_check_live
+LOAD 53264
+LOAD 36
+LT
+JZ gc_auto_ch
+# @kfc STEP
+LOAD 33
+DUP
+JZ gc_budget_default
+JMP gc_have_budget
+LABEL gc_budget_default
+DROP
+# @kfc DEFAULT_STEP
+LIT 512
+LABEL gc_have_budget
+# @kfc HOLD
+STORE 30
+# @kfc SINCE_GC
+LOAD 29
+# @kfc HOLD
+LOAD 30
+LT
+JZ gc_auto_ch
+JMP gc_count_ch
+LABEL gc_auto_ch
+LOAD 35
+LIT 1
+ADD
+STORE 35
+CALL gc_collect
+LABEL gc_count_ch
+# @kfc SINCE_GC
+LOAD 29
+LIT 1
+ADD
+# @kfc SINCE_GC
+STORE 29
+RET
+
+# gc_post is supplied by the compiler. For units with Aviary it visits
+# frame and supplementary handles, then traverses only strong edges.
+LABEL gc_collect
+CALL gc_heap_collect
+CALL gc_post
+LOAD 53264
+LIT 128
+ADD
+STORE 36
+LOAD 36
+LIT 768
+LT
+JZ gc_threshold_cap
+LIT 768
+STORE 36
+LABEL gc_threshold_cap
+LIT 1024
+LOAD 36
+LT
+JZ gc_finished
+LIT 1024
+STORE 36
+LABEL gc_finished
+RET
+
+LABEL gc_bad_step
+LIT 67
+ERR
+LIT 104
+ERR
+LIT 105
+ERR
+LIT 99
+ERR
+LIT 107
+ERR
+LIT 101
+ERR
+LIT 110
+ERR
+LIT 32
+ERR
+LIT 69
+ERR
+LIT 48
+ERR
+LIT 51
+ERR
+LIT 49
+ERR
+LIT 54
+ERR
+LIT 58
+ERR
+LIT 32
+ERR
+LIT 103
+ERR
+LIT 99
+ERR
+LIT 115
+ERR
+LIT 116
+ERR
+LIT 101
+ERR
+LIT 112
+ERR
+LIT 32
+ERR
+LIT 101
+ERR
+LIT 120
+ERR
+LIT 112
+ERR
+LIT 101
+ERR
+LIT 99
+ERR
+LIT 116
+ERR
+LIT 115
+ERR
+LIT 32
+ERR
+LIT 48
+ERR
+LIT 46
+ERR
+LIT 46
+ERR
+LIT 49
+ERR
+LIT 48
+ERR
+LIT 52
+ERR
+LIT 56
+ERR
+LIT 53
+ERR
+LIT 55
+ERR
+LIT 53
+ERR
+LIT 10
+ERR
+HALT 70
+
+# resize preserves the old array and its aliases. The original expression
+# root remains on the shadow stack while gc_alloc may run a collection.
+# Scratch 37..39 is reserved across the collection, 31 is the element index.
+LABEL gc_resize
+STORE 38
+STORE 37
+LOAD 38
+LOAD 37
+LIT 4
+SUB
+GET
+LIT 0
+LIT 0
+CALL gc_alloc
+DUP
+STORE 39
+JZ gc_resize_failed
+LOAD 37
+GET
+LOAD 38
+LT
+JZ gc_resize_bound
+LOAD 37
+GET
+STORE 38
+LABEL gc_resize_bound
+LIT 1
+STORE 31
+LABEL gc_resize_copy
+LOAD 31
+LIT 1
+SUB
+LOAD 38
+LT
+JZ gc_resize_tail
+LOAD 39
+LOAD 31
+ADD
+LOAD 37
+LOAD 31
+ADD
+GET
+PUT
+LOAD 31
+LIT 1
+ADD
+STORE 31
+JMP gc_resize_copy
+LABEL gc_resize_tail
+LOAD 39
+LIT 4
+SUB
+GET
+LIT 2
+EQ
+JZ gc_resize_return
+LABEL gc_resize_strings
+LOAD 31
+LIT 1
+SUB
+LOAD 39
+GET
+LT
+JZ gc_resize_return
+LOAD 39
+LOAD 31
+ADD
+# @kfc EMPTY_STRING
+LIT 524288
+PUT
+LOAD 31
+LIT 1
+ADD
+STORE 31
+JMP gc_resize_strings
+LABEL gc_resize_return
+LOAD 39
+RET
+LABEL gc_resize_failed
+LIT 0
+RET

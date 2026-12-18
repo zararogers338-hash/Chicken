@@ -1,0 +1,8 @@
+import local.readings
+import flock_stats as stats
+
+fn main() {
+    let values = readings.sample()
+    print("每次观测的平均只数 = ")
+    println(stats.mean(values))
+}

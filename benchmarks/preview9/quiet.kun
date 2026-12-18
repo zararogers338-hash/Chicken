@@ -1,0 +1,35 @@
+// The heap and both strings are established before the first request.
+// Every slot in the old reference array is overwritten once per sweep.
+fn rewrite(items: strs, a: string, b: string, ticket: int) -> int {
+    let check = 0
+    let i = 0
+    while i < 65536 {
+        let j = (221 * i + ticket) % 512
+        if (i + ticket + i/512) % 7 == 0 {
+            items[j] = a
+        } else {
+            items[j] = b
+        }
+        check = check + (j + 1) * len(items[j])
+        i = i + 1
+    }
+    i = 0
+    while i < len(items) {
+        check = check + (i + 1) * len(items[i])
+        i = i + 1
+    }
+    return check
+}
+
+fn main() {
+    let items = array(string, 512)
+    let a = "air"
+    let b = "runway"
+    kfc()
+    let ticket = read()
+    while ticket < 255u {
+        println(rewrite(items,a,b,int(ticket)))
+        ticket = read()
+    }
+}
+

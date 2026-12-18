@@ -1,0 +1,183 @@
+// Cooperative tasks. Task zero is reserved. Slot zero of each frame holds
+// its result until the event loop ends, including for repeated awaits.
+struct async_loop {
+    count: int
+    live: int
+    cursor: int
+    width: int
+    kinds: ints
+    states: ints
+    parents: ints
+    deadline: ints
+    watched: ints
+    direction: bytes
+    status: ints
+    ids: ints
+    packet: bytes
+    iv: ints
+    uv: uints
+    fv: floats
+    bv: bools
+    yv: bytes
+    sv: strs
+    cv: chs
+}
+
+fn async_new(width: int) -> async_loop {
+    if width < 1 || width > 64 {
+        println("async: invalid frame width");
+        exit(70)
+    }
+    let n = 257 * width
+    return new async_loop(0, 0, 0, width,
+        array(int, 257), array(int, 257), array(int, 257), array(int, 257),
+        array(int, 257), array(byte, 257), array(int, 257), array(int, 256),
+        array(byte, 770), array(int, n), array(uint, n), array(float, n),
+        array(bool, n), array(byte, n), array(string, n), array(ch, n))
+}
+
+fn async_ticket(q: async_loop, kind: int) -> int {
+    if q.count >= 256 {
+        println("async: task limit (256)");
+        exit(70)
+    }
+    let id = q.count + 1
+    q.count = id
+    q.live = q.live + 1
+    q.kinds[id] = kind
+    q.watched[id] = -1
+    return id
+}
+
+fn async_now() -> int {
+    let ms = os_monotonic_ms()
+    if ms < 0 {
+        println("async: monotonic clock failed");
+        exit(70)
+    }
+    return ms
+}
+
+fn async_delay(q: async_loop, id: int, ms: int) {
+    if ms < 0 || ms > 2147483647 {
+        println("async: invalid timeout");
+        exit(70)
+    }
+    q.deadline[id] = async_now() + ms
+}
+
+fn async_watch(q: async_loop, id: int, fd: int, ms: int, mode: int) {
+    if fd < 0 || fd > 1023 {
+        q.status[id] = -9
+        return
+    }
+    async_delay(q, id, ms)
+    q.watched[id] = fd
+    q.direction[id] = byte(mode)
+}
+
+fn async_join(q: async_loop, id: int, target: int) {
+    if target < 1 || target > q.count || id == target {
+        println("async: invalid join")
+        exit(70)
+    }
+    q.parents[id] = target
+}
+
+fn async_finish(q: async_loop, id: int) {
+    q.kinds[id] = 0
+    q.live = q.live - 1
+    let i = 1
+    while i < q.width {
+        q.sv[id * q.width + i] = ""
+        q.cv[id * q.width + i] = none
+        i = i + 1
+    }
+}
+
+// One poll call covers every socket and the next timer. A task waiting on a
+// descriptor uses -9 for an invalid fd, 0 for timeout and 1 for readiness.
+fn async_poll(q: async_loop, count: int, ms: int) {
+    let b = q.packet
+    b[0] = byte(count % 256)
+    b[1] = byte(count / 256)
+    let rc = readn(1263861760u + 72u * 65536u + uint(ms), b)
+    if rc > 256u {
+        println("async: poll failed");
+        exit(70)
+    }
+    let now = async_now()
+    let i = 0
+    while i < count {
+        let id = q.ids[i]
+        let status = int(b[4 + i * 3])
+        if status != 0 || q.deadline[id] <= now {
+            if status == 2 {
+                status = -9
+            }
+            q.status[id] = status
+            q.watched[id] = -1
+            q.deadline[id] = 0
+        }
+        i = i + 1
+    }
+}
+
+// Round-robin order among ready tasks. When none can make progress, block
+// the current process until an event or the earliest pending deadline.
+fn async_next(q: async_loop) -> int {
+    while q.live > 0 {
+        let now = async_now()
+        let wait = 60000
+        let alarms = 0
+        let n = 0
+        let next = 0
+        let i = 0
+        while i < q.count {
+            let id = (q.cursor + i) % q.count + 1
+            if q.kinds[id] > 0 && q.kinds[q.parents[id]] == 0 {
+                let left = q.deadline[id] - now
+                let fd = q.watched[id]
+                if fd >= 0 {
+                    q.ids[n] = id
+                    let base = 2 + 3 * n
+                    q.packet[base] = byte(fd % 256)
+                    q.packet[base + 1] = byte(fd / 256)
+                    q.packet[base + 2] = q.direction[id]
+                    n = n + 1
+                } else {
+                    if left <= 0 && next == 0 {
+                        next = id
+                    }
+                }
+                if left < wait {
+                    wait = left
+                }
+                alarms = alarms + 1
+            }
+            i = i + 1
+        }
+        if alarms == 0 {
+            println("async: circular wait");
+            exit(70)
+        }
+        if n > 0 {
+            if next > 0 || wait < 0 {
+                wait = 0
+            }
+            async_poll(q, n, wait)
+        } else {
+            if next == 0 && wait > 0 {
+                if os_sleep_ms(wait) != 0 {
+                    println("async: clock wait failed");
+                    exit(70)
+                }
+            }
+        }
+        if next > 0 {
+            q.cursor = next
+            return next
+        }
+    }
+    return 0
+}

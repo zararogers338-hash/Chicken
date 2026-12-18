@@ -1,0 +1,32 @@
+[
+  {
+    "name": "regex-redux",
+    "scale": "250000",
+    "kind": "full",
+    "kun_ms": 97.38842,
+    "v8_ms": 128.886838,
+    "c_ms": 62.196795,
+    "verified": true,
+    "note": "完整 FASTA。Kun 分块调用 std.regex，V8 整体使用 RegExp，C 整体使用 PCRE2 JIT。对照 9 个计数和 3 个长度。"
+  },
+  {
+    "name": "regex-redux",
+    "scale": "2500000",
+    "kind": "full",
+    "kun_ms": 738.554365,
+    "v8_ms": 1215.343486,
+    "c_ms": 572.014737,
+    "verified": true,
+    "note": "完整 FASTA。Kun 分块调用 std.regex，V8 整体使用 RegExp，C 整体使用 PCRE2 JIT。对照 9 个计数和 3 个长度。"
+  },
+  {
+    "name": "regex-redux",
+    "scale": "5000000",
+    "kind": "full",
+    "kun_ms": 2040.997063,
+    "v8_ms": 3493.898971,
+    "c_ms": 1413.207325,
+    "verified": true,
+    "note": "完整 FASTA。Kun 分块调用 std.regex，V8 整体使用 RegExp，C 整体使用 PCRE2 JIT。对照 9 个计数和 3 个长度。"
+  }
+]

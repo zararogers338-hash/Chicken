@@ -1,0 +1,50 @@
+// Sum a nested integer from every JSON Lines record, or use your own path.
+import std.dataset
+import std.os
+
+fn main() {
+    let file = "examples/sightings.jsonl"
+    let path = "/observation/count"
+    if os.argc() > 0 {
+        match os.arg(0) {
+            Ok(s) => {
+                file = s
+            }
+            Err(e) => {
+                println(e);
+                exit(2)
+            }
+        }
+    }
+    if os.argc() > 1 {
+        match os.arg(1) {
+            Ok(s) => {
+                path = s
+            }
+            Err(e) => {
+                println(e);
+                exit(2)
+            }
+        }
+    }
+    let h = dataset.open(file)
+    if h < 1 {
+        println(dataset.error());
+        exit(1)
+    }
+    let result = dataset.sum_int(h, path)
+    let rows = dataset.count(h)
+    dataset.close(h)
+    match result {
+        Ok(total) => {
+            print("记录数 ")
+            println(rows)
+            print("观测总数 ")
+            println(total)
+        }
+        Err(why) => {
+            println(why);
+            exit(1)
+        }
+    }
+}

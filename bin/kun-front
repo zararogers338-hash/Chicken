@@ -1,0 +1,12 @@
+#!/bin/sh
+# Preserve the native parser for legacy inputs and bootstrap builds.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root"
+if [ -x ./bin/kun-feed25 ] && [ "${KUN_REFERENCE:-0}" != 1 ] && ./bin/kun-feed25 --plain; then
+    exec ./bin/kun-front-core
+fi
+if command -v python3 >/dev/null 2>&1 && [ -r tools/kun_expand.py ]; then
+    exec python3 -I -S -B tools/kun_expand.py
+fi
+exec ./bin/kun-front-core

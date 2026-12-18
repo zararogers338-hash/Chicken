@@ -1,0 +1,538 @@
+# Stage 1 Chicken compiler. State: memory 0..19; labels 1024..17407;
+# opcodes 65536..327679; arguments 327680..589823.
+LIT 1
+STORE 1
+LIT 262143
+STORE 18
+CALL read
+LABEL start
+LOAD 0
+LIT 1
+ADD
+JZ finalize
+CALL whitespace
+JZ group
+CALL read
+JMP start
+LABEL group
+LOAD 1
+STORE 3
+LOAD 2
+STORE 4
+LIT 2
+CALL number
+LIT 1
+ADD
+STORE 7
+LIT 0
+STORE 8
+LOAD 7
+LIT 12
+EQ
+JZ core
+LIT 4
+CALL number
+STORE 7
+LIT 16
+CALL number
+STORE 8
+CALL delimiter
+LOAD 7
+LIT 16
+LT
+JZ extmax
+JMP e_opcode
+LABEL extmax
+LOAD 7
+LIT 80
+LT
+JZ e_opcode
+LOAD 7
+LIT 45
+EQ
+JZ skip45
+JMP e_opcode
+LABEL skip45
+LOAD 7
+LIT 46
+EQ
+JZ skip46
+JMP e_opcode
+LABEL skip46
+LOAD 7
+LIT 38
+EQ
+JZ regular
+LOAD 8
+LIT 16384
+LT
+JZ e_label
+LOAD 8
+LIT 1024
+ADD
+DUP
+GET
+JZ deflabel
+JMP e_label
+LABEL deflabel
+LOAD 9
+LIT 1
+ADD
+PUT
+JMP start
+LABEL regular
+LOAD 7
+LIT 17
+EQ
+JZ sttest
+JMP checkmem
+LABEL sttest
+LOAD 7
+LIT 18
+EQ
+JZ branchmin
+LABEL checkmem
+LOAD 8
+LIT 4194304
+LT
+JZ e_mem
+JMP emit
+LABEL branchmin
+LOAD 7
+LIT 28
+LT
+JZ branchmax
+JMP extra
+LABEL branchmax
+LOAD 7
+LIT 31
+LT
+JZ extra
+LOAD 8
+LIT 16384
+LT
+JZ e_label
+JMP emit
+LABEL extra
+LOAD 7
+LIT 40
+EQ
+JZ notfd
+LOAD 8
+LIT 1024
+LT
+JZ e_arg
+JMP emit
+LABEL notfd
+LOAD 7
+LIT 16
+EQ
+JZ halttest
+JMP emit
+LABEL halttest
+LOAD 7
+LIT 37
+EQ
+JZ zarg
+LOAD 8
+LIT 256
+LT
+JZ e_arg
+JMP emit
+LABEL zarg
+LOAD 8
+JZ emit
+JMP e_arg
+LABEL core
+LOAD 7
+LIT 12
+LT
+JZ e_opcode
+CALL delimiter
+LOAD 7
+LIT 7
+EQ
+JZ notopen
+LOAD 10
+LIT 1
+ADD
+STORE 10
+JMP emit
+LABEL notopen
+LOAD 7
+LIT 8
+EQ
+JZ emit
+LOAD 10
+JZ e_loop
+LOAD 10
+LIT 1
+SUB
+STORE 10
+LABEL emit
+LOAD 9
+LOAD 18
+LT
+JZ e_full
+LOAD 9
+LIT 65536
+ADD
+LOAD 7
+PUT
+LOAD 9
+LIT 327680
+ADD
+LOAD 8
+PUT
+LOAD 9
+LIT 589824
+ADD
+LOAD 3
+LIT 65536
+MUL
+LIT 65536
+MUL
+LOAD 4
+ADD
+PUT
+LOAD 9
+LIT 1
+ADD
+STORE 9
+JMP start
+LABEL finalize
+LOAD 1
+STORE 3
+LOAD 2
+STORE 4
+LOAD 10
+JZ appendhalt
+JMP e_loop
+LABEL appendhalt
+LOAD 9
+LIT 65536
+ADD
+LIT 37
+PUT
+LOAD 9
+LIT 1
+ADD
+STORE 9
+# Resolve all branches before writing any output.
+LIT 0
+STORE 11
+LABEL link
+LOAD 11
+LOAD 9
+LT
+JZ output
+LOAD 11
+LIT 65536
+ADD
+GET
+STORE 7
+LOAD 7
+LIT 28
+LT
+JZ linkhi
+JMP linknext
+LABEL linkhi
+LOAD 7
+LIT 31
+LT
+JZ linknext
+LOAD 11
+LIT 327680
+ADD
+DUP
+GET
+LIT 1024
+ADD
+GET
+DUP
+JZ e_undef
+LIT 1
+SUB
+PUT
+LABEL linknext
+LOAD 11
+LIT 1
+ADD
+STORE 11
+JMP link
+LABEL output
+LIT 0
+STORE 11
+LABEL map_next
+LOAD 11
+LOAD 9
+LT
+JZ ok
+LOAD 11
+PRINT
+LIT 9
+WRITE
+LOAD 11
+LIT 589824
+ADD
+GET
+DUP
+LIT 65536
+DIV
+LIT 65536
+DIV
+PRINT
+LIT 9
+WRITE
+LIT 65536
+LIT 65536
+MUL
+MOD
+PRINT
+LIT 10
+WRITE
+LOAD 11
+LIT 1
+ADD
+STORE 11
+JMP map_next
+LABEL ok
+HALT 0
+LABEL whitespace
+LOAD 0
+LIT 32
+EQ
+JZ ws_lf
+LIT 1
+RET
+LABEL ws_lf
+LOAD 0
+LIT 10
+EQ
+JZ ws_cr
+LIT 1
+RET
+LABEL ws_cr
+LOAD 0
+LIT 13
+EQ
+RET
+LABEL delimiter
+LOAD 0
+LIT 1
+ADD
+JZ delimok
+CALL whitespace
+JZ e_delim
+LABEL delimok
+RET
+LABEL read
+READ
+DUP
+STORE 0
+LIT 10
+EQ
+JZ normalread
+LOAD 1
+LIT 1
+ADD
+STORE 1
+LIT 0
+STORE 2
+RET
+LABEL normalread
+LOAD 2
+LIT 1
+ADD
+STORE 2
+RET
+LABEL number
+STORE 6
+LIT 0
+STORE 5
+LABEL digitloop
+CALL symbol
+STORE 16
+LOAD 5
+LIT 4
+MUL
+LOAD 16
+ADD
+STORE 5
+LOAD 6
+LIT 1
+SUB
+DUP
+STORE 6
+JZ numberdone
+JMP digitloop
+LABEL numberdone
+LOAD 5
+RET
+LABEL symbol
+LOAD 0
+LIT 240
+EQ
+JZ e_symbol
+CALL read
+LOAD 0
+LIT 159
+EQ
+JZ e_symbol
+CALL read
+LOAD 0
+LIT 144
+EQ
+JZ basketball
+CALL read
+LOAD 0
+LIT 147
+EQ
+JZ hen
+CALL read
+LIT 0
+RET
+LABEL hen
+LOAD 0
+LIT 148
+EQ
+JZ chick
+CALL read
+LIT 1
+RET
+LABEL chick
+LOAD 0
+LIT 164
+EQ
+JZ e_symbol
+CALL read
+LIT 2
+RET
+LABEL basketball
+LOAD 0
+LIT 143
+EQ
+JZ e_symbol
+CALL read
+LOAD 0
+LIT 128
+EQ
+JZ e_symbol
+CALL read
+LIT 3
+RET
+# CHICKEN error N at LINE:BYTE
+LABEL e_symbol
+LIT 1
+JMP error
+LABEL e_delim
+LIT 2
+JMP error
+LABEL e_opcode
+LIT 3
+JMP error
+LABEL e_loop
+LIT 4
+JMP error
+LABEL e_label
+LIT 5
+JMP error
+LABEL e_mem
+LIT 6
+JMP error
+LABEL e_arg
+LIT 7
+JMP error
+LABEL e_full
+LIT 8
+JMP error
+LABEL e_undef
+LOAD 11
+LIT 589824
+ADD
+GET
+LIT 65536
+DIV
+LIT 65536
+DIV
+STORE 3
+LOAD 11
+LIT 589824
+ADD
+GET
+LIT 65536
+LIT 65536
+MUL
+MOD
+STORE 4
+LIT 9
+JMP error
+LABEL error
+STORE 15
+LIT 67
+ERR
+LIT 72
+ERR
+LIT 73
+ERR
+LIT 67
+ERR
+LIT 75
+ERR
+LIT 69
+ERR
+LIT 78
+ERR
+LIT 32
+ERR
+LIT 101
+ERR
+LIT 114
+ERR
+LIT 114
+ERR
+LIT 111
+ERR
+LIT 114
+ERR
+LIT 32
+ERR
+LOAD 15
+CALL errnum
+LIT 32
+ERR
+LIT 97
+ERR
+LIT 116
+ERR
+LIT 32
+ERR
+LOAD 3
+CALL errnum
+LIT 58
+ERR
+LOAD 4
+CALL errnum
+LIT 10
+ERR
+HALT 65
+LABEL errnum
+DUP
+LIT 10
+LT
+JZ recurse
+LIT 48
+ADD
+ERR
+RET
+LABEL recurse
+DUP
+LIT 10
+DIV
+CALL errnum
+LIT 10
+MOD
+LIT 48
+ADD
+ERR
+RET

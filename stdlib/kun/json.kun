@@ -1,0 +1,831 @@
+// std.json. Nodes are in preorder. next[i] skips the subtree rooted at i.
+// Keep numbers as source spans so large integers never pass through a float.
+struct json_doc {
+    src: string
+    first: ints
+    last: ints
+    next: ints
+    kinds: strs
+    keys: strs
+    values: strs
+    count: int
+}
+
+struct json_reader {
+    doc: json_doc
+    pos: int
+    buf: bytes
+    owners: ints
+    slots: ints
+    error: string
+}
+
+fn json_peek(r: json_reader) -> int {
+    if r.pos == len(r.doc.src) {
+        return -1
+    }
+    return int(r.doc.src[r.pos])
+}
+
+fn json_space(c: int) -> bool {
+    return c == 32 || c == 9 || c == 10 || c == 13
+}
+
+fn json_skip(r: json_reader) {
+    while json_space(json_peek(r)) {
+        r.pos = r.pos + 1
+    }
+}
+
+fn json_bad(r: json_reader, why: string) -> bool {
+    r.error = why
+    return false
+}
+
+fn json_hex4(r: json_reader) -> int {
+    let code = 0
+    let i = 0
+    while i < 4 {
+        let c = json_peek(r)
+        if c >= 48 && c <= 57 {
+            c = c - 48
+        }
+        else if c >= 65 && c <= 70 {
+            c = c - 55
+        }
+        else if c >= 97 && c <= 102 {
+            c = c - 87
+        }
+        else {
+            return -1
+        }
+        code = code * 16 + c
+        r.pos = r.pos + 1
+        i = i + 1
+    }
+    return code
+}
+
+// A high surrogate requires the immediately following low-surrogate escape.
+fn json_escape(r: json_reader) -> int {
+    let c = json_peek(r)
+    if c < 0 {
+        return -1
+    }
+    r.pos = r.pos + 1
+    if c == 34 || c == 47 || c == 92 {
+        return c
+    }
+    if c == 98 {
+        return 8
+    }
+    if c == 102 {
+        return 12
+    }
+    if c == 110 {
+        return 10
+    }
+    if c == 114 {
+        return 13
+    }
+    if c == 116 {
+        return 9
+    }
+    if c != 117 {
+        return -1
+    }
+    let cp = json_hex4(r)
+    if cp < 55296 || cp > 57343 {
+        return cp
+    }
+    if cp > 56319 || json_peek(r) != 92 {
+        return -1
+    }
+    r.pos = r.pos + 1
+    if json_peek(r) != 117 {
+        return -1
+    }
+    r.pos = r.pos + 1
+    let tail = json_hex4(r)
+    if tail < 56320 || tail > 57343 {
+        return -1
+    }
+    return 65536 + (cp - 55296) * 1024 + tail - 56320
+}
+
+fn json_put(b: bytes, i: int, cp: int) -> int {
+    if cp < 128 {
+        b[i] = byte(cp)
+        return i + 1
+    }
+    if cp < 2048 {
+        b[i] = byte(192 + cp / 64)
+    } else {
+        if cp < 65536 {
+            b[i] = byte(224 + cp / 4096)
+        } else {
+            b[i] = byte(240 + cp / 262144)
+            i = i + 1
+            b[i] = byte(128 + cp / 4096 % 64)
+        }
+        i = i + 1
+        b[i] = byte(128 + cp / 64 % 64)
+    }
+    b[i + 1] = byte(128 + cp % 64)
+    return i + 2
+}
+
+fn json_scan_string(r: json_reader) -> string {
+    r.pos = r.pos + 1
+    let n = 0
+    while r.pos < len(r.doc.src) {
+        let c = json_peek(r)
+        if c < 32 {
+            r.error = "control byte in JSON string";
+            return ""
+        }
+        r.pos = r.pos + 1
+        if c == 34 {
+            return freeze(r.buf, n)
+        }
+        if c == 92 {
+            let cp = json_escape(r)
+            if cp < 0 {
+                r.error = "invalid JSON escape or surrogate";
+                return ""
+            }
+            n = json_put(r.buf, n, cp)
+        } else {
+            r.buf[n] = byte(c)
+            n = n + 1
+        }
+    }
+    r.error = "unterminated JSON string"
+    return ""
+}
+
+fn json_digits(r: json_reader) -> bool {
+    let start = r.pos
+    let c = json_peek(r)
+    while c >= 48 && c <= 57 {
+        r.pos = r.pos + 1
+        c = json_peek(r)
+    }
+    return start < r.pos
+}
+
+fn json_number(r: json_reader) -> bool {
+    if json_peek(r) == 45 {
+        r.pos = r.pos + 1
+    }
+    if json_peek(r) == 48 {
+        r.pos = r.pos + 1
+    }
+    else if !json_digits(r) {
+        return json_bad(r, "expected JSON value")
+    }
+    if json_peek(r) == 46 {
+        r.pos = r.pos + 1
+        if !json_digits(r) {
+            return json_bad(r, "missing fractional digits")
+        }
+    }
+    let c = json_peek(r)
+    if c == 69 || c == 101 {
+        r.pos = r.pos + 1
+        c = json_peek(r)
+        if c == 43 || c == 45 {
+            r.pos = r.pos + 1
+        }
+        if !json_digits(r) {
+            return json_bad(r, "missing exponent digits")
+        }
+    }
+    return true
+}
+
+// Index object keys by (object id, decoded key). Duplicate keys are errors.
+fn json_slot(r: json_reader, parent: int, key: string) -> int {
+    let cap = len(r.slots)
+    let slot = parent
+    let j = 0
+    while j < len(key) {
+        slot = (slot * 131 + int(key[j])) % cap
+        j = j + 1
+    }
+    while r.slots[slot] != 0 {
+        let id = r.slots[slot]
+        if r.owners[id] == parent && r.doc.keys[id] == key {
+            return -1
+        }
+        slot = (slot + 1) % cap
+    }
+    return slot
+}
+
+fn json_group(r: json_reader, id: int, depth: int, obj: bool) -> bool {
+    if depth >= 64 {
+        return json_bad(r, "JSON nesting exceeds 64")
+    }
+    let end = 93
+    if obj {
+        end = 125
+    }
+    r.pos = r.pos + 1
+    json_skip(r)
+    if json_peek(r) == end {
+        r.pos = r.pos + 1;
+        return true
+    }
+    while r.pos < len(r.doc.src) {
+        let key = ""
+        if obj {
+            if json_peek(r) != 34 {
+                return json_bad(r, "expected quoted object key")
+            }
+            key = json_scan_string(r)
+            if r.error != "" {
+                return false
+            }
+            json_skip(r)
+            if json_peek(r) != 58 {
+                return json_bad(r, "missing colon after object key")
+            }
+            r.pos = r.pos + 1
+            json_skip(r)
+            let slot = json_slot(r, id, key)
+            if slot < 0 {
+                return json_bad(r, "duplicate object key")
+            }
+            r.slots[slot] = r.doc.count
+        }
+        if !json_value(r, depth + 1, id, key) {
+            return false
+        }
+        json_skip(r)
+        let c = json_peek(r)
+        if c == end {
+            r.pos = r.pos + 1;
+            return true
+        }
+        if c != 44 {
+            return json_bad(r, "expected comma or closing delimiter")
+        }
+        r.pos = r.pos + 1
+        json_skip(r)
+    }
+    return json_bad(r, "unfinished JSON container")
+}
+
+fn json_value(r: json_reader, depth: int, parent: int, key: string) -> bool {
+    let d = r.doc
+    let id = d.count
+    if id >= len(d.first) {
+        return json_bad(r, "JSON node limit reached")
+    }
+    d.count = id + 1
+    d.first[id] = r.pos
+    r.owners[id] = parent
+    d.keys[id] = key
+    let c = json_peek(r)
+    if c == 34 {
+        d.kinds[id] = "string"
+        d.values[id] = json_scan_string(r)
+        if r.error != "" {
+            return false
+        }
+    } else if c == 123 || c == 91 {
+        if c == 123 {
+            d.kinds[id] = "object"
+        }
+        else {
+            d.kinds[id] = "array"
+        }
+        if !json_group(r, id, depth, c == 123) {
+            return false
+        }
+    } else if c == 116 || c == 102 || c == 110 {
+        let word = "true"
+        if c == 102 {
+            word = "false"
+        }
+        if c == 110 {
+            word = "null";
+            d.kinds[id] = "null"
+        }
+        else {
+            d.kinds[id] = "boolean"
+        }
+        let k = 0
+        while k < len(word) {
+            if json_peek(r) != int(word[k]) {
+                return json_bad(r, "invalid JSON literal")
+            }
+            r.pos = r.pos + 1
+            k = k + 1
+        }
+    } else {
+        d.kinds[id] = "number"
+        if !json_number(r) {
+            return false
+        }
+    }
+    d.last[id] = r.pos
+    d.next[id] = d.count
+    return true
+}
+
+fn json_reference(source: string) -> Result<json_doc, string> {
+    let n = len(source)
+    if n > 65536 {
+        return Err("JSON exceeds 65536 bytes")
+    }
+    if !string_valid(source) {
+        return Err("invalid UTF-8 in JSON")
+    }
+    let cap = n / 2 + 1
+    if cap > 4096 {
+        cap = 4096
+    }
+    let d = new json_doc(source, array(int, cap), array(int, cap), array(int, cap),
+        array(string, cap), array(string, cap), array(string, cap), 0)
+    let r = new json_reader(d, 0, array(byte, n), array(int, cap), array(int, cap * 2), "")
+    json_skip(r)
+    if !json_value(r, 0, -1, "") {
+        return Err(string_concat(r.error, string_concat(" at byte ", string_from_int(r.pos))))
+    }
+    json_skip(r)
+    if r.pos != n {
+        return Err(string_concat("trailing JSON at byte ", string_from_int(r.pos)))
+    }
+    return Ok(d)
+}
+
+// Scan into a byte-counted preorder table, then copy it into ordinary KFC
+// objects. No handle to native memory survives the call. Nodes contain kind,
+// first, last, next, key length, value length, decoded key and decoded value.
+fn json_parse(source: string) -> Result<json_doc, string> {
+    let n = len(source)
+    if n == 0 || n >= 65536 {
+        return json_reference(source)
+    }
+    let cap = n / 2 + 1
+    if cap > 4096 {
+        cap = 4096
+    }
+    let size = n + cap * 6
+    if n > 255 {
+        size = n + cap * 11
+    }
+    if size > 65536 {
+        size = 65536
+    }
+    let buf = array(byte, size)
+    let i = 0
+    while i < n {
+        buf[i] = source[i]
+        i = i + 1
+    }
+    let nodes = readn(1263861760u + 73u * 65536u + uint(n), buf)
+    // The original Kun parser preserves byte offsets and diagnostic text for
+    // invalid documents and handles tables larger than one channel packet.
+    if nodes == 0u || nodes > uint(cap) {
+        return json_reference(source)
+    }
+    let count = int(nodes)
+    let starts = array(int, count)
+    let stops = array(int, count)
+    let next_id = array(int, count)
+    let kinds = array(string, count)
+    let keys = array(string, count)
+    let values = array(string, count)
+    let tmp = array(byte, n)
+    let pos = 0
+    i = 0
+    while i < count {
+        let kind = int(buf[pos])
+        let a = 0
+        let b = 0
+        if n <= 255 {
+            starts[i] = int(buf[pos + 1])
+            stops[i] = int(buf[pos + 2])
+            next_id[i] = int(buf[pos + 3])
+            a = int(buf[pos + 4])
+            b = int(buf[pos + 5])
+            pos = pos + 6
+        } else {
+            starts[i] = int(buf[pos + 1]) + int(buf[pos + 2]) * 256
+            stops[i] = int(buf[pos + 3]) + int(buf[pos + 4]) * 256
+            next_id[i] = int(buf[pos + 5]) + int(buf[pos + 6]) * 256
+            a = int(buf[pos + 7]) + int(buf[pos + 8]) * 256
+            b = int(buf[pos + 9]) + int(buf[pos + 10]) * 256
+            pos = pos + 11
+        }
+        if kind == 1 {
+            kinds[i] = "object"
+        }
+        else if kind == 2 {
+            kinds[i] = "array"
+        }
+        else if kind == 3 {
+            kinds[i] = "string"
+        }
+        else if kind == 4 {
+            kinds[i] = "number"
+        }
+        else if kind == 5 {
+            kinds[i] = "boolean"
+        }
+        else {
+            kinds[i] = "null"
+        }
+        if a > 0 {
+            let k = 0
+            while k < a {
+                tmp[k] = buf[pos + k]
+                k = k + 1
+            }
+            keys[i] = freeze(tmp, a)
+            pos = pos + a
+        }
+        if b > 0 {
+            let j = 0
+            while j < b {
+                tmp[j] = buf[pos + j]
+                j = j + 1
+            }
+            values[i] = freeze(tmp, b)
+            pos = pos + b
+        }
+        i = i + 1
+    }
+    return Ok(new json_doc(source, starts, stops, next_id, kinds, keys, values, count))
+}
+
+fn json_valid(source: string) -> bool {
+    let n = len(source)
+    if n == 0 || n > 65536 {
+        return false
+    }
+    let buf = array(byte, n)
+    let i = 0
+    while i < n {
+        buf[i] = source[i]
+        i = i + 1
+    }
+    let result = readn(1263861760u + 74u * 65536u, buf)
+    if result < 2u {
+        return result == 1u
+    }
+    match json_reference(source) {
+        Ok(_) => return true
+        Err(_) => return false
+    }
+}
+
+fn json_kind(d: json_doc, id: int) -> string {
+    if id < 0 || id >= d.count {
+        return ""
+    }
+    return d.kinds[id]
+}
+
+fn json_get(d: json_doc, parent: int, name: string) -> int {
+    if parent < 0 || parent >= d.count || d.kinds[parent] != "object" {
+        return -1
+    }
+    let i = parent + 1
+    let next_id = d.next
+    let stop = next_id[parent]
+    let keys = d.keys
+    while i < stop {
+        if keys[i] == name {
+            return i
+        }
+        i = next_id[i]
+    }
+    return -1
+}
+
+fn json_at(d: json_doc, parent: int, index: int) -> int {
+    let kind = json_kind(d, parent)
+    if (kind != "array" && kind != "object") || index < 0 {
+        return -1
+    }
+    let i = parent + 1
+    let step = 0
+    while i < d.next[parent] {
+        if step == index {
+            return i
+        }
+        i = d.next[i]
+        step = step + 1
+    }
+    return -1
+}
+
+fn json_key(d: json_doc, parent: int, index: int) -> string {
+    if json_kind(d, parent) != "object" {
+        return ""
+    }
+    let id = json_at(d, parent, index)
+    if id < 0 {
+        return ""
+    }
+    return d.keys[id]
+}
+
+fn json_size(d: json_doc, parent: int) -> int {
+    let kind = json_kind(d, parent)
+    if kind != "array" && kind != "object" {
+        return -1
+    }
+    let i = parent + 1
+    let count = 0
+    while i < d.next[parent] {
+        i = d.next[i]
+        count = count + 1
+    }
+    return count
+}
+
+fn json_raw(d: json_doc, id: int) -> string {
+    if id < 0 || id >= d.count {
+        return ""
+    }
+    return string_part(d.src, d.first[id], d.last[id])
+}
+
+fn json_text(d: json_doc, id: int) -> Result<string, string> {
+    if json_kind(d, id) != "string" {
+        return Err("expected JSON string")
+    }
+    return Ok(d.values[id])
+}
+
+fn json_int(d: json_doc, id: int) -> Result<int, string> {
+    if id < 0 || id >= d.count || d.kinds[id] != "number" {
+        return Err("expected JSON number")
+    }
+    // Accumulate at most 18 decimal digits without allocating a slice. The
+    // original parser handles unusual numeric syntax and INT64_MIN exactly.
+    let src = d.src
+    let pos = d.first[id]
+    let stop = d.last[id]
+    let neg = int(src[pos]) == 45
+    if neg {
+        pos = pos + 1
+    }
+    if stop - pos > 18 || pos == stop {
+        return string_try_int(json_raw(d, id))
+    }
+    let v = 0
+    while pos < stop {
+        let digit = int(src[pos]) - 48
+        if digit < 0 || digit > 9 {
+            return string_try_int(json_raw(d, id))
+        }
+        v = v * 10 + digit
+        pos = pos + 1
+    }
+    if neg {
+        return Ok(0 - v)
+    }
+    return Ok(v)
+}
+
+fn json_float(d: json_doc, id: int) -> Result<float, string> {
+    if json_kind(d, id) != "number" {
+        return Err("expected JSON number")
+    }
+    return string_try_float(json_raw(d, id))
+}
+
+// Minify the validated document without rounding numbers or changing escapes.
+fn json_stringify(d: json_doc) -> string {
+    let b = array(byte, len(d.src))
+    let quoted = false
+    let escaped = false
+    let i = 0
+    let used = 0
+    while i < len(d.src) {
+        let c = int(d.src[i])
+        if quoted || !json_space(c) {
+            b[used] = byte(c)
+            used = used + 1
+        }
+        if escaped {
+            escaped = false
+        }
+        else if c == 92 {
+            escaped = true
+        }
+        else if c == 34 {
+            quoted = !quoted
+        }
+        i = i + 1
+    }
+    return freeze(b, used)
+}
+
+// An empty result signals invalid UTF-8 or an oversized encoding.
+// The JSON representation of an empty input is a pair of quote characters.
+fn json_quote(value: string) -> string {
+    if len(value) > 65534 || !string_valid(value) {
+        return ""
+    }
+    let hex = "0123456789abcdef"
+    let size = 2
+    let i = 0
+    while i < len(value) {
+        let c = int(value[i])
+        if c < 32 {
+            size = size + 6
+        }
+        else if c == 34 || c == 92 {
+            size = size + 2
+        }
+        else {
+            size = size + 1
+        }
+        i = i + 1
+    }
+    if size > 65536 {
+        return ""
+    }
+    let b = array(byte, size)
+    b[0] = byte(34)
+    let p = 1
+    i = 0
+    while i < len(value) {
+        let code = int(value[i])
+        if code < 32 {
+            p = string_copy(b, p, "\\u00", 0, 4)
+            b[p] = hex[code / 16]
+            b[p + 1] = hex[code % 16]
+            p = p + 2
+        } else {
+            if code == 34 || code == 92 {
+                b[p] = byte(92);
+                p = p + 1
+            }
+            b[p] = byte(code)
+            p = p + 1
+        }
+        i = i + 1
+    }
+    b[p] = byte(34)
+    return freeze(b, size)
+}
+
+// Values are complete JSON fragments, not interpolated text. Validate them
+// individually before joining. A second pass enforces aggregate limits and
+// catches duplicate keys, even for escaped Unicode spellings.
+fn json_build(keys: strs, values: strs, obj: bool) -> Result<string, string> {
+    if obj && len(keys) != len(values) {
+        return Err("JSON key/value count mismatch")
+    }
+    if len(values) > 4095 {
+        return Err("JSON node limit reached")
+    }
+    let buf = array(byte, 64)
+    let used = 1
+    if obj {
+        buf[0] = byte(123)
+    }
+    else {
+        buf[0] = byte(91)
+    }
+    let i = 0
+    while i < len(values) {
+        let val = values[i]
+        if !json_valid(val) {
+            return Err(string_concat("invalid JSON item ", string_from_int(i)))
+        }
+        let name = ""
+        let need = used + len(val) + 1
+        if obj {
+            name = json_quote(keys[i])
+            if name == "" {
+                return Err("invalid JSON key")
+            }
+            need = need + len(name) + 1
+        }
+        if i > 0 {
+            need = need + 1
+        }
+        if need > 65536 {
+            return Err("JSON exceeds 65536 bytes")
+        }
+        if need > len(buf) {
+            let cap = len(buf)
+            while cap < need {
+                cap = cap * 2
+            }
+            buf = resize(buf, cap)
+        }
+        if i > 0 {
+            buf[used] = byte(44);
+            used = used + 1
+        }
+        if obj {
+            used = string_copy(buf, used, name, 0, len(name))
+            buf[used] = byte(58)
+            used = used + 1
+        }
+        used = string_copy(buf, used, val, 0, len(val))
+        i = i + 1
+    }
+    if obj {
+        buf[used] = byte(125)
+    }
+    else {
+        buf[used] = byte(93)
+    }
+    let result = freeze(buf, used + 1)
+    match json_parse(result) {
+        Ok(_) => return Ok(result)
+        Err(why) => return Err(why)
+    }
+}
+
+fn json_object(keys: strs, values: strs) -> Result<string, string> {
+    return json_build(keys, values, true)
+}
+
+fn json_array(values: strs) -> Result<string, string> {
+    return json_build(array(string, 0), values, false)
+}
+
+// Strict single-field queries. Scan the entire input including unselected fields.
+fn json_packet(source: string, path: string) -> bytes {
+    let b = array(byte, 8 + len(source) + len(path))
+    let i = 0
+    while i < len(source) {
+        b[i + 8] = source[i]
+        i = i + 1
+    }
+    i = 0
+    while i < len(path) {
+        b[8 + len(source) + i] = path[i]
+        i = i + 1
+    }
+    return b
+}
+
+fn json_query_error(n: uint) -> string {
+    if n == 18446744073709551614u {
+        return "invalid JSON pointer"
+    }
+    if n == 18446744073709551613u {
+        return "missing JSON field"
+    }
+    if n == 18446744073709551612u {
+        return "wrong JSON type or integer out of range"
+    }
+    return "invalid JSON or document limit exceeded"
+}
+
+fn json_select_int(source: string, path: string) -> Result<int, string> {
+    if len(source) + len(path) > 65528 {
+        return Err("selection exceeds 65528 bytes")
+    }
+    let b = json_packet(source, path)
+    let status = readn(1263861760u + 90u * 65536u + uint(len(path)), b)
+    if status != 0u {
+        return Err(json_query_error(status))
+    }
+    let n = int(b[7]) % 128
+    let i = 7
+    while i > 0 {
+        i = i - 1
+        n = n * 256 + int(b[i])
+    }
+    if int(b[7]) >= 128 {
+        return Ok(-1 - n)
+    }
+    return Ok(n)
+}
+
+fn json_query_text(op: int, source: string, path: string) -> Result<string, string> {
+    if len(source) + len(path) > 65528 {
+        return Err("selection exceeds 65528 bytes")
+    }
+    if op != 91 && op != 92 {
+        return Err("invalid lookup")
+    }
+    let b = json_packet(source, path)
+    let n = readn(1263861760u + uint(op) * 65536u + uint(len(path)), b)
+    if n > 65536u {
+        return Err(json_query_error(n))
+    }
+    return Ok(freeze(b, int(n)))
+}
+
+fn json_select_text(source: string, path: string) -> Result<string, string> {
+    return json_query_text(91, source, path)
+}
+
+fn json_select_raw(source: string, path: string) -> Result<string, string> {
+    return json_query_text(92, source, path)
+}

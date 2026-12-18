@@ -1,0 +1,111 @@
+{
+  "row": {
+    "name": "sieve",
+    "scale": "1,000,000 × 5 s",
+    "kind": "full",
+    "verified": true,
+    "note": "单线程，每次重新分配奇数表，表项占 64 位。表中毫秒为每次筛选的摊销耗时。",
+    "rounds": 3,
+    "kun_ms": 5009.89846,
+    "kun_kib": 11696,
+    "v8_ms": 5046.543103,
+    "v8_kib": 151284,
+    "c_ms": 5004.69788,
+    "c_kib": 5568
+  },
+  "cpu": 6,
+  "order": [
+    "kun",
+    "v8",
+    "c",
+    "v8",
+    "c",
+    "kun",
+    "c",
+    "kun",
+    "v8"
+  ],
+  "raw": {
+    "kun": [
+      {
+        "elapsed_ns": 5009898460,
+        "peak_kib": 11696,
+        "length": 16,
+        "sha256": "a4b88e03d05a22d08621a017f5ac83031c21b94bf29f46a1802b2fe4a107c7b5",
+        "head": "2701\n5001\n78498\n"
+      },
+      {
+        "elapsed_ns": 5008405744,
+        "peak_kib": 11696,
+        "length": 16,
+        "sha256": "af2823a552a1bd2b874121e748001ed97c4b7cab77237c39066e3352ef33b014",
+        "head": "2414\n5002\n78498\n"
+      },
+      {
+        "elapsed_ns": 5011569531,
+        "peak_kib": 11696,
+        "length": 16,
+        "sha256": "d0df9db077cf678b18123a717a74f76f6c3bab1925a62f78e053b9ebc4bc2524",
+        "head": "2546\n5001\n78498\n"
+      }
+    ],
+    "v8": [
+      {
+        "elapsed_ns": 5046543103,
+        "peak_kib": 151284,
+        "length": 16,
+        "sha256": "ec2fb3435e2126e89d53b70768eabe6cec9fc9edbbec89b03204ec21567e9fa6",
+        "head": "4159\n5003\n78498\n"
+      },
+      {
+        "elapsed_ns": 5051015016,
+        "peak_kib": 151776,
+        "length": 16,
+        "sha256": "14c20caedfaf461d69a4431483cdde7f0bf822ec809b980746a421c68c32392e",
+        "head": "4165\n5002\n78498\n"
+      },
+      {
+        "elapsed_ns": 5042588435,
+        "peak_kib": 143976,
+        "length": 16,
+        "sha256": "416374d28a7f6f28060adb14f4416eba5e9ed1f421e132658ae156a8f950e892",
+        "head": "4418\n5001\n78498\n"
+      }
+    ],
+    "c": [
+      {
+        "elapsed_ns": 5004697880,
+        "peak_kib": 5576,
+        "length": 16,
+        "sha256": "a55251dbffd5422d84f1edc27aac37714b0f4d7e93b6216685ca9ad1f8524f2f",
+        "head": "8755\n5001\n78498\n"
+      },
+      {
+        "elapsed_ns": 5004012192,
+        "peak_kib": 5568,
+        "length": 16,
+        "sha256": "9e43a193c89c43acbf78587fd8e4b7562c1840abcb1d78398a38f1c50e9fbe3b",
+        "head": "8666\n5001\n78498\n"
+      },
+      {
+        "elapsed_ns": 5004800086,
+        "peak_kib": 5568,
+        "length": 16,
+        "sha256": "a03343e94a0086781bf63209e0f8397ecfefde4d14d852f817748890e905d4ff",
+        "head": "8951\n5001\n78498\n"
+      }
+    ]
+  },
+  "params": null,
+  "compile_log": "Kun pass kun-ir Graph.live native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=19708 out=713 transport=start\nKun opt: 7375 -> 2900 instructions | folded=17 identity=0 branches=7 dead_blocks=383 jumps=9 direct_loads=5 duplicate_resets=34 inlined=0 scalar_slots=0 clean_resets=110 forwarded=6 cfg_inline=0 access_inline=0 light_frames=0 tail_edges=0\nKun pass kun-ir Flow.decode native /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-ir in=14509 out=1661 transport=reuse\nKun native: CHN3 2901 records, 74961 bytes; groups=836 register_ops=2094 typed=26 fp=0 promoted_loops=0 promoted_locals=0 exact_pairs=0 key_loops=0 filter_loops=0 gc_sites=40 collection_sites=0 map_updates=0 json_sites=0 array_loops=0 range_ops=0 constant_div=0\nB-29 CHN3: ssa_loops=0 ssa_values=0 ssa_reused=0 b29_simd=0 register_ops=2094 exact_pairs=0 stream_loops=0 divrem_pairs=0 reciprocal_sites=0 linked_helpers=0 equiv_loops=0 branch_sites=0 value_loops=0 value_saved=0 cursor_loops=0 spilled_locals=0 multi_arrays=0 ir_loops=23 ir_plans=0 typed_loops=0 ssa_phi=0 typed_folds=0 typed_copies=0 typed_constants=0 window_loops=0 memory_versions=0 memory_accesses=0 forwarded_loads=0 read_only_loops=0 predicated_updates=0 dynamic_maps=0 map_grow_sites=0 rehash_loops=0 json_batch_sites=0 egraph_loops=0 egraph_nodes=0 egraph_unions=0 egraph_saved=0 compact_parse=0 compact_reads=0 json_arena_sites=0 packed_strings=0 packed_bytes=0 packed_reads=0 compaction_sites=3 adaptive=1 small_json_sites=0 barrier_sites=63 fast_barrier_sites=63 map_index_sites=0 json_fused_reads=0 feedback=1 public_stats=0 text_values=0 rx_values=0 decimal_values=0 json_minify=0 inlined_accessors=0 direct_accessors=0 elided_backups=0 tiny_bump_sites=4 print_groups=1 print_fragments=6 ic_sites=0 jit_candidates=0 tiered_regions=1 bursts=0 bit_scans=0 copy_windows=0 fast_dispatches=0 hot_array_sites=0 hot_array_functions=0 hot_record_sites=0 scheduler_sites=0 http_sites=0 scoped_record_sites=0 lean_chain_sites=0 adaptive_logs=0 integer_regions=1 layout_sites=1 jit_extended=0 jit_direct=0 dispatch_sites=0 dispatch_arms=0 dispatch_tables=0 ordered_reductions=0 effect_exits=0 guarded_calls=0 workspace_regions=1 native_bits=0 text_blocks=0 regex_copies=0 packed_buffers=0 kept_reciprocal=0 scalar_regions=0 dynamic_loops=2 strided_loops=0 short_circuits=0 bit_ops=3 num_regions=1 pinned_fp=0 fission=0 nest_loops=2 nest_depth=2 nest_phi=4 nest_defs=13 range_hoists=0 checked_indices=2 tiled=0 interchanged=0 fp_ops=0 fp_locals=0 num_bytes=3345 num_versions=3 ymm_fp=0 zmm_fp=0 policy_v12=1 map_adapt_sites=0 json_quick_sites=0 json_retain_sites=0 json_shape_sites=0 json_simd_sites=0 record_factory_sites=0 record_read_sites=0 record_batch_max=0 list_alloc_sites=0 record_alloc_sites=0 compact_literals=0 kfc3_sites=5 kfc=3.0\nChicken B-29 Superfortress / 轰炸鸡 · 0.31.0\nReady for takeoff. CHN3 / x86-64  /tmp/chicken-build/measure/prime/tmpacygo50u/sieve-\n",
+  "version": "Kun 0.31.0 / Chicken 0.31.0 (Linux x86-64)",
+  "inputs": {
+    "sieve-.c": "4d93ca0072c5ebc5147f2597a05a17bb8ef0e320821e1cd905df97ee60918a97",
+    "sieve-.kun": "76ea2703e3e8f527408c8a062327fe512c75ac753fb639deb66e17dcd0ad3941",
+    "sieve-.cjs": "0121977396cc9069e69f1c963de44374ddb5e02f4b98a6e7a80a442417104b8b"
+  },
+  "native": {
+    "kun": "09d21927186a4c1f04a5a242d243a227be0ae5dc71eee4e61f952e30aff7a1fe",
+    "c": "8301be0a3cddd9becb73a843c639ca6618667d1152db41e41cfee1959f818cf8"
+  }
+}

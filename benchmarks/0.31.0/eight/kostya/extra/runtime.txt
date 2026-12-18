@@ -1,0 +1,4 @@
+09606be532b0c85b33009585f4f4ecd52c319d207c21dd82cc4b7c6995d3ffcd  /tmp/chicken-build/Kun-Chicken-0.31.0/seed/egg-app
+16f8834e27e81e3a1aa4565e67bf43085072db4d2c638b42f1699f33dc7456a8  /tmp/chicken-build/Kun-Chicken-0.31.0/tools/kun_native.py
+ac4cd85e6b41fd0eff8dd307db717206a642011623375c0cd9c778741e326a58  /tmp/chicken-build/Kun-Chicken-0.31.0/bin/kun-high
+bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12  /tmp/chicken-build/node/bin/node

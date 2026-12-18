@@ -1,0 +1,14 @@
+{
+  "generated": 1200,
+  "edge_cases": 9,
+  "vm_native": 1209,
+  "checked": 120900,
+  "overflow": 17846,
+  "proved": 511,
+  "unknown": 217,
+  "smaller": 1117,
+  "invalid": 11,
+  "compiler_cross_checks": 10,
+  "program_sha256": "e3a26f9bbab5742692e453a38e1e2959a0c26ec4b6bddc1c2804ca6a0153e64b",
+  "seed": 29181218
+}

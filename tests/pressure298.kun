@@ -1,0 +1,9 @@
+fn main() {
+ let gap=array(int,300000)
+ let keeper=array(int,200000)
+ keeper[199999]=731
+ gap=array(int,1)
+ let wanted=array(int,280000)
+ wanted[279999]=447
+ println(keeper[199999]+wanted[279999]+gap[0])
+}

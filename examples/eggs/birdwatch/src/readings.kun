@@ -1,0 +1,7 @@
+pub fn sample() -> floats {
+    let data = array(float, 3)
+    data[0] = 9.0
+    data[1] = 12.0
+    data[2] = 15.0
+    return data
+}

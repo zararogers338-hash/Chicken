@@ -1,0 +1,117 @@
+import std.json
+
+// A batch is a complete JSON array. Output its coordinate pairs with the
+// exact decimal tokens returned by the Kun JSON serializer.
+fn writebatch(src: string) {
+    match json.parse(src) {
+        Err(why) => { println(why); exit(2) }
+        Ok(doc) => {
+            let encoded = json.stringify(doc)
+            let k = len(encoded)-2
+            let part = array(byte,k)
+            let i = 0
+            while i < k {
+                part[i] = encoded[i+1]
+                i = i+1
+            }
+            if writen(1u,part,uint(k))!=uint(k) { exit(8) }
+        }
+    }
+}
+fn once() {
+    let fd = open("canada.json")
+    let chunk = array(byte,16384)
+    let shell = array(byte,4096)
+    let batch = array(byte,4096)
+    let shellsize = 0
+    let splitat = 0
+    let size = 0
+    let depth = 0
+    let quoted = false
+    let escaped = false
+    let i = 0
+    let c = 0
+    let phase = 0
+    let got = readn(fd,chunk)
+    while got != 0u {
+        if got > 16384u { exit(3) }
+        i = 0
+        while i < int(got) {
+            c = int(chunk[i])
+            if quoted || (c!=32 && c!=9 && c!=10 && c!=13) {
+                if phase==1 && depth==2 && c==93 {
+                    phase = 2
+                }
+                if phase==1 {
+                    if depth==2 && c==91 {
+                        print("[")
+                        batch[0] = byte(91)
+                        size = 1
+                    } else if depth==2 && c==44 {
+                        print(",")
+                    } else if depth==3 && (c==93 || (c==44 && size > 3750)) {
+                        batch[size] = byte(93)
+                        writebatch(freeze(batch,size+1))
+                        size = 1
+                        if c==93 { print("]") } else { print(",") }
+                    } else {
+                        batch[size] = chunk[i]
+                        size = size+1
+                    }
+                } else {
+                    shell[shellsize] = chunk[i]
+                    shellsize = shellsize+1
+                    if !quoted && phase==0 && depth==1 && c==91 {
+                        phase = 1
+                        splitat = shellsize
+                        print(freeze(shell,shellsize))
+                    }
+                }
+                if escaped {
+                    escaped = false
+                } else if quoted && c==92 {
+                    escaped = true
+                } else if c==34 {
+                    quoted = !quoted
+                } else if !quoted && c==91 {
+                    depth = depth+1
+                } else if !quoted && c==93 {
+                    depth = depth-1
+                }
+            }
+            i = i+1
+        }
+        got = readn(fd,chunk)
+    }
+    if phase!=2 || depth!=0 || close(fd)!=1u { exit(4) }
+    match json.parse(freeze(shell,shellsize)) {
+        Err(reason) => { println(reason); exit(5) }
+        Ok(root) => {
+            let features = json.get(root,0,"features")
+            let feature = json.at(root,features,0)
+            let geom = json.get(root,feature,"geometry")
+            if json.kind(root,json.get(root,geom,"coordinates"))!="array" { exit(6) }
+            let compact = json.stringify(root)
+            if len(compact)!=shellsize { exit(7) }
+            let end = array(byte,shellsize-splitat)
+            i = splitat
+            while i < shellsize {
+                end[i-splitat] = compact[i]
+                i = i+1
+            }
+            print(freeze(end,len(end)))
+        }
+    }
+}
+fn main() {
+    once()
+    println()
+    print("[")
+    let n = 0
+    while n < 15 {
+        if n>0 { print(",") }
+        once()
+        n = n+1
+    }
+    println("]")
+}

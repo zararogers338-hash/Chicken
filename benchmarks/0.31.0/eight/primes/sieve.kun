@@ -1,0 +1,37 @@
+import std.os
+fn sieve(limit: int) -> ints {
+    let a=array(int,limit/2)
+    let p=3
+    while p*p<limit {
+        if a[p/2]==0 {
+            let j=p*p/2
+            while j<limit/2 {
+                a[j]=1
+                j=j+p
+            }
+        }
+        p=p+2
+    }
+    return a
+}
+fn main() {
+    let a=array(int,0)
+    let start=os.monotonic_ms()
+    let passes=0
+    let elapsed=0
+    while elapsed<5001 {
+        a=array(int,0)
+        a=sieve(1000000)
+        passes=passes+1
+        elapsed=os.monotonic_ms()-start
+    }
+    let i=1
+    let count=1
+    while i<len(a) {
+        count=count+1-a[i]
+        i=i+1
+    }
+    println(passes)
+    println(elapsed)
+    println(count)
+}

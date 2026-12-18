@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Stage and validate data only. The registry has no executable hooks.
+set -euo pipefail
+export LC_ALL=C
+unset CDPATH
+umask 077
+die() { printf 'egg-publish: %s\n' "$2" >&2; exit "$1"; }
+bad() { die 65 "$1"; }
+usage() { die 64 'usage: egg-publish DIR_OR_FILE.egg [SHA256] | egg-publish https://host/file.egg SHA256'; }
+[[ $# == 1 || $# == 2 ]] || usage
+[[ ${EGG_REGISTRY:-} == /* && ! $EGG_REGISTRY =~ [[:cntrl:]] ]] ||
+    die 64 'EGG_REGISTRY must be an absolute path'
+[[ -n $1 ]] || usage
+source_arg=$1
+expected=''
+if (( $# == 2 )); then
+    [[ $2 =~ ^[0-9a-fA-F]{64}$ ]] || die 64 'expected 64 hexadecimal SHA-256 digits'
+    expected=${2,,}
+fi
+
+base=$(cd -P -- "$(dirname -- "$0")" && pwd)
+work=$(mktemp -d /tmp/egg-publish.XXXXXXXX) || die 74 'cannot create workspace'
+stage=''
+cleanup() {
+    if [[ -n $stage ]]; then rm -f -- "$stage"; fi
+    rm -rf -- "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' HUP TERM
+file=$work/package.egg
+# Match the EGG1 upper bound and cap the snapshot even on chunked transfers.
+readonly max=$((8388608 + 512 * 256 + 128))
+
+case $source_arg in
+    https://*)
+        [[ -n $expected ]] || die 64 'HTTPS fetch requires an explicit SHA-256'
+        [[ $source_arg =~ ^https://[^/@?#[:space:]]+/[^#?[:space:]]+[.]egg([?][^#[:space:]]*)?$ ]] ||
+            die 64 'expected an HTTPS .egg URL without credentials'
+        command -v curl >/dev/null || die 69 'curl is required for HTTPS fetch'
+        # Disable curlrc, multiple-URL expansion and protocol changes.
+        curl -q --fail --silent --show-error --globoff --proto '=https' \
+            --location --proto-redir '=https' --max-redirs 4 --connect-timeout 15 \
+            --max-time 90 --max-filesize "$max" -- "$source_arg" |
+            head -c "$((max+1))" >"$file" || die 74 'HTTPS download failed'
+        ;;
+    *://*) die 64 'remote packages require HTTPS' ;;
+    *)
+        [[ ! -L $source_arg ]] || bad 'symbolic link as input'
+        if [[ -d $source_arg ]]; then
+            "$base/egg-archive" pack "$source_arg" "$file"
+        else
+            [[ -f $source_arg ]] || die 66 'missing local package'
+            [[ $source_arg == *.egg ]] || usage
+            dd if="$source_arg" iflag=nofollow,nonblock,count_bytes bs=64K count="$((max+1))" \
+                status=none of="$file" || die 74 'cannot read local package'
+        fi ;;
+esac
+[[ $(stat -c %s "$file") -le $max ]] || bad 'archive too large'
+hash=$(sha256sum <"$file") || die 74 'cannot hash package'
+hash=${hash%% *}
+[[ -z $expected || $expected == "$hash" ]] || bad 'archive SHA-256 mismatch'
+"$base/egg-archive" unpack "$file" "$work/source"
+"$base/egg-manifest" "$work/source/Egg.toml" >"$work/meta" || bad 'invalid Egg.toml'
+[[ -f $work/source/src/lib.kun ]] || bad 'library requires src/lib.kun'
+
+name='' version='' kind=''
+check_name() {
+    [[ $1 =~ ^[a-z][a-z0-9_-]{0,23}$ ]] || bad 'invalid package name'
+    case $1 in local|std|chicken) bad "reserved package name: $1" ;; esac
+}
+while IFS=$'\t' read -r tag value spec; do
+    case $tag in
+        name) check_name "$value"; name=$value ;;
+        version) version=$value ;;
+        kind) kind=$value ;;
+        dep)
+            check_name "$value"
+            [[ $spec != path:* ]] || bad 'registry packages cannot have path dependencies'
+            ;;
+        *) bad 'invalid manifest metadata' ;;
+    esac
+done <"$work/meta"
+[[ $kind == lib ]] || bad 'only libraries may be published'
+[[ -n $name && $version =~ ^[0-9]+[.][0-9]+[.][0-9]+$ && ${#version} -le 251 ]] ||
+    bad 'invalid package identity'
+
+# Walk from / one directory at a time. Work relative to the checked directory
+# thereafter so renaming an ancestor cannot redirect the final installation.
+IFS=/ read -r -a dirs <<<"$EGG_REGISTRY"
+cd -P /
+for part in "${dirs[@]}" "$name"; do
+    case $part in ''|.) continue ;; ..) bad 'parent traversal in registry path' ;; esac
+    [[ ! -L $part ]] || bad 'symbolic link in registry path'
+    if [[ ! -d $part ]]; then
+        mkdir -- "$part" 2>/dev/null || [[ -d $part ]] || die 73 'cannot create registry directory'
+    fi
+    [[ ! -L $part ]] || bad 'symbolic link in registry path'
+    physical=${PWD%/}/$part
+    cd -P -- "./$part" || die 73 'cannot access registry directory'
+    [[ $PWD == "$physical" ]] || bad 'registry directory changed during publish'
+done
+
+target=$version.egg
+if [[ ! -e $target && ! -L $target ]]; then
+    stage=$(mktemp .egg-publish.XXXXXXXX) || die 73 'cannot stage registry file'
+    cat "$file" >"$stage" || die 74 'cannot write registry file'
+    chmod 0444 "$stage" || die 73 'cannot protect registry file'
+    # Atomic hard-link creation cannot replace a competing publisher.
+    ln -T -- "$stage" "$target" 2>/dev/null ||
+        [[ -e $target || -L $target ]] || die 73 'cannot install registry file'
+fi
+[[ -f $target && ! -L $target ]] || bad 'unsafe registry entry'
+cmp -s "$file" "$target" || die 73 "different content already registered for $name@$version"
+printf '%s\t%s\t%s\n' "$name" "$version" "$hash"

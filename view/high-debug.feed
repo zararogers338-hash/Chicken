@@ -1,0 +1,4 @@
+# Prefix for the source-aware frontend. No labels or jumps.
+# Follow with high.feed (or concatenate its label-free .ch prefix with high.ch).
+LIT 1
+STORE 160

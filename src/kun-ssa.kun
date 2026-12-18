@@ -1,0 +1,684 @@
+// B-29 local SSA, exact value numbering and guarded scalar facts.
+// SSA1 input and SSO1 output use raw little-endian words.
+// Value numbers are one-based internally. Zero means not yet defined.
+struct stream {
+    buf: bytes
+    pos: int
+    length: int
+}
+struct seq {
+    op: ints
+    arg: uints
+    n: int
+}
+struct arena {
+    tag: ints
+    a: uints
+    b: ints
+    kind: ints
+    known: bools
+    lo: uints
+    hi: uints
+    safe: bools
+    n: int
+    names: ints
+    order: ints
+    size: int
+    initial: ints
+    header: ints
+    seen: bools
+    carried: bools
+}
+struct frame {
+    value: ints
+    begin: ints
+    total: bools
+    folds: ints
+    copies: ints
+    constants: ints
+    n: int
+    f: int
+    c: int
+    p: int
+}
+
+fn invalid() { exit(65) }
+
+fn get_one(s: stream) -> int {
+    if s.pos==s.length {
+        let n=readn(0u,s.buf)
+        if n==0u { return -1 }
+        if n>4096u {exit(74)}
+        s.length=int(n)
+        s.pos=0
+    }
+    let i=s.pos
+    s.pos=i+1
+    return int(s.buf[i])
+}
+fn take(s: stream) -> int {
+    let n=get_one(s)
+    if n<0 {invalid()}
+    return n
+}
+fn put_one(s: stream,n: int) {
+    s.buf[s.pos]=byte(n)
+    s.pos=s.pos+1
+}
+fn put_id(s: stream,n: int) {
+    put_one(s,n%256)
+    put_one(s,n/256)
+}
+fn word_out(s: stream,raw: uint) {
+    let x=raw
+    let j=0
+    while j<8 {
+        s.buf[s.pos+j]=byte(x%256u)
+        x=x/256u
+        j=j+1
+    }
+    s.pos=s.pos+8
+}
+fn sequence() -> seq {
+    return new seq(array(int,160),array(uint,160),0)
+}
+fn push(s: seq,k: int,x: uint) {
+    s.op[s.n]=k
+    s.arg[s.n]=x
+    s.n=s.n+1
+}
+fn fill(s: stream,x: seq,n: int) {
+    if n>160 {invalid()}
+    x.n=0
+    while x.n<n {
+        let k=take(s)
+        let word=0u
+        let power=1u
+        let j=0
+        while j<8 {
+            word=word+uint(take(s))*power
+            if j<7 {power=power*256u}
+            j=j+1
+        }
+        if k<1 || k>7 {invalid()}
+        if (k==1 || k==5) && (word==0u || word>63u) {invalid()}
+        if k==3 && word>255u {invalid()}
+        if (k==4 || k==6 || k==7) && word!=0u {invalid()}
+        push(x,k,word)
+    }
+}
+fn emit(s: stream,x: seq) {
+    put_one(s,x.n)
+    let i=0
+    while i<x.n {
+        put_one(s,x.op[i])
+        word_out(s,x.arg[i])
+        i=i+1
+    }
+}
+fn make_table() -> arena {
+    return new arena(array(int,321),array(uint,321),array(int,321),array(int,321),
+        array(bool,321),array(uint,321),array(uint,321),array(bool,321),0,
+        array(int,64),array(int,64),0,array(int,64),array(int,64),array(bool,64),array(bool,64))
+}
+fn make_stack() -> frame {
+    return new frame(array(int,161),array(int,161),array(bool,161),
+        array(int,161),array(int,161),array(int,161),0,0,0,0)
+}
+fn clear_state(g: arena,s: frame,out: seq) {
+    g.n=0
+    g.size=0
+    s.n=0
+    s.f=0
+    s.c=0
+    s.p=0
+    out.n=0
+    let i=1
+    while i<=63 {
+        g.names[i]=0
+        g.seen[i]=false
+        g.carried[i]=false
+        g.header[i]=0
+        i=i+1
+    }
+}
+// Node tags 1..5 are entry, phi, step, immediate, ITOF.
+// Binary operations use the real CHV1 opcode, including signedness.
+fn intern(g: arena,tag: int,a: uint,b: int) -> int {
+    let i=1
+    while i<=g.n {
+        if g.tag[i]==tag && g.a[i]==a && g.b[i]==b {return i}
+        i=i+1
+    }
+    g.n=i
+    g.tag[i]=tag
+    g.a[i]=a
+    g.b[i]=b
+    g.kind[i]=0
+    g.known[i]=false
+    g.safe[i]=true
+    if tag==4 {
+        g.known[i]=true
+        g.lo[i]=a
+        g.hi[i]=a
+    }
+    return i
+}
+fn bind(g: arena,slot: int,v: int) {
+    if g.names[slot]==0 {
+        g.order[g.size]=slot
+        g.size=g.size+1
+    }
+    g.names[slot]=v
+}
+fn available(g: arena,v: int) -> int {
+    let i=0
+    while i<g.size {
+        let k=g.order[i]
+        if g.names[k]==v {return k}
+        i=i+1
+    }
+    return 0
+}
+fn integer(op: int) -> bool {
+    return (op>=21 && op<=27) || (op>=61 && op<=67)
+}
+fn commute(op: int) -> bool {
+    return op==21 || op==23 || op==26 || op==61 || op==62 || op==64
+}
+fn math_count(x: seq) -> int {
+    let n=0
+    let i=0
+    while i<x.n {
+        if x.op[i]==3 {n=n+1}
+        i=i+1
+    }
+    return n
+}
+fn number(g: arena,s: frame,x: seq,out: seq) -> int {
+    clear_state(g,s,out)
+    let i=0
+    while i<x.n && x.op[i]!=6 {
+        push(out,x.op[i],x.arg[i])
+        i=i+1
+    }
+    if i==x.n {return 0}
+    push(out,6,0u)
+    i=i+1
+    while i<x.n {
+        let k=x.op[i]
+        let t=x.arg[i]
+        let start=out.n
+        let val=0
+        if k==1 {
+            if g.names[int(t)]==0 {bind(g,int(t),intern(g,1,t,0))}
+            val=g.names[int(t)]
+        } else if k==2 {
+            val=intern(g,4,t,0)
+        } else if k==4 && s.n>0 {
+            val=s.value[s.n-1]
+        } else if k==5 && s.n==1 {
+            s.n=0
+            bind(g,int(t),s.value[0])
+        } else if k==3 && s.n>=2 && integer(int(t)) {
+            s.n=s.n-2
+            let a=s.value[s.n]
+            let b=s.value[s.n+1]
+            start=s.begin[s.n]
+            if commute(int(t)) && a>b {
+                let tmp=a
+                a=b
+                b=tmp
+            }
+            val=intern(g,int(t),uint(a),b)
+            if s.n>0 && s.value[s.n-1]==val {
+                k=4
+                t=0u
+            } else {
+                let loc=available(g,val)
+                if loc!=0 {k=1;t=uint(loc)}
+            }
+            if k!=3 {out.n=start}
+        } else {return 0}
+        push(out,k,t)
+        if k!=5 {
+            s.value[s.n]=val
+            s.begin[s.n]=start
+            s.n=s.n+1
+        }
+        i=i+1
+    }
+    if s.n!=0 || out.n==x.n {return 0}
+    return math_count(x)-math_count(out)
+}
+fn induction(x: seq) -> int {
+    let n=x.n
+    if n<8 || x.op[0]!=1 || x.op[1]!=2 || x.arg[1]==0u || x.arg[1]>4294967295u {return 0}
+    if x.op[2]!=3 || x.arg[2]!=67u || x.op[3]!=6 {return 0}
+    let slot=x.arg[0]
+    if x.op[n-4]!=1 || x.arg[n-4]!=slot || x.op[n-3]!=2 || x.arg[n-3]!=1u {return 0}
+    if x.op[n-2]!=3 || x.arg[n-2]!=62u || x.op[n-1]!=5 || x.arg[n-1]!=slot {return 0}
+    let i=4
+    while i<n-4 {
+        if x.op[i]==5 && x.arg[i]==slot {return 0}
+        i=i+1
+    }
+    return int(slot)
+}
+// All endpoints are raw words. Reinterpretations that cross the sign
+// discontinuity widen to the entire new domain.
+fn signed_word(x: uint) -> int {
+    if x<9223372036854775808u {return int(x)}
+    return int(x-9223372036854775808u)+ -9223372036854775808i
+}
+fn raw_word(x: int) -> uint {
+    if x>=0 {return uint(x)}
+    return uint(x- -9223372036854775808i)+9223372036854775808u
+}
+fn lower_i(g: arena,v: int) -> int {
+    if !g.known[v] || signed_word(g.lo[v])>signed_word(g.hi[v]) {return -9223372036854775808i}
+    return signed_word(g.lo[v])
+}
+fn upper_i(g: arena,v: int) -> int {
+    if !g.known[v] || signed_word(g.lo[v])>signed_word(g.hi[v]) {return 9223372036854775807i}
+    return signed_word(g.hi[v])
+}
+fn lower_u(g: arena,v: int) -> uint {
+    if !g.known[v] || g.lo[v]>g.hi[v] {return 0u}
+    return g.lo[v]
+}
+fn upper_u(g: arena,v: int) -> uint {
+    if !g.known[v] || g.lo[v]>g.hi[v] {return 18446744073709551615u}
+    return g.hi[v]
+}
+fn smaller(a: int,b: int) -> int {if a<b {return a} return b}
+fn bigger(a: int,b: int) -> int {if a>b {return a} return b}
+fn can_add(a: int,b: int) -> bool {
+    if b>0 {return a<=9223372036854775807i-b}
+    return a>= -9223372036854775808i-b
+}
+fn can_sub(a: int,b: int) -> bool {
+    if b>0 {return a>= -9223372036854775808i+b}
+    return a<=9223372036854775807i+b
+}
+fn can_mul(a: int,b: int) -> bool {
+    if a==0 || b==0 {return true}
+    if a>0 {
+        if b>0 {return a<=9223372036854775807i/b}
+        return b>= -9223372036854775808i/a
+    }
+    if b>0 {return a>= -9223372036854775808i/b}
+    return a>=9223372036854775807i/b
+}
+fn abs_minus_one(a: int) -> int {
+    if a<0 {return 0-(a+1)}
+    return a-1
+}
+// Exact high half of the unsigned product, using four 32-bit limbs.
+fn mulhi(a: uint,b: uint) -> uint {
+    let base=4294967296u
+    let x=a%base
+    let y=b%base
+    let hi=a/base
+    let hj=b/base
+    let cross=hi*y+x*y/base
+    return hi*hj+cross/base+(x*hj+cross%base)/base
+}
+fn xor_word(a: uint,b: uint) -> uint {
+    let x=a
+    let y=b
+    let bit=1u
+    let z=0u
+    while bit!=0u {
+        z=z+((x%2u+y%2u)%2u)*bit
+        bit=bit*2u
+        x=x/2u
+        y=y/2u
+    }
+    return z
+}
+fn bounds(g: arena,v: int,lo: uint,hi: uint,safe: bool) {
+    g.known[v]=true
+    g.lo[v]=lo
+    g.hi[v]=hi
+    g.safe[v]=safe
+}
+fn compare_bits(g: arena,v: int,eq: bool,same: bool,less: bool,never: bool) {
+    if same {
+        if eq {bounds(g,v,1u,1u,true)}
+        else {bounds(g,v,0u,0u,true)}
+    } else if less {
+        if eq {bounds(g,v,0u,0u,true)}
+        else {bounds(g,v,1u,1u,true)}
+    } else if never {bounds(g,v,0u,0u,true)}
+    else {bounds(g,v,0u,1u,true)}
+}
+fn signed_op(g: arena,v: int,op: int,x: int,y: int) {
+    let a=lower_i(g,x)
+    let b=upper_i(g,x)
+    let c=lower_i(g,y)
+    let d=upper_i(g,y)
+    if op==67 {
+        g.kind[v]=3
+        compare_bits(g,v,false,x==y || (a==b && b==c && c==d),b<c,a>=d)
+        return
+    }
+    g.kind[v]=1
+    if op==63 && x==y {bounds(g,v,0u,0u,true);return}
+    bounds(g,v,9223372036854775808u,9223372036854775807u,false)
+    let low=0
+    let high=0
+    if op==62 {
+        if !can_add(a,c) || !can_add(b,d) {return}
+        low=a+c
+        high=b+d
+    } else if op==63 {
+        if !can_sub(a,d) || !can_sub(b,c) {return}
+        low=a-d
+        high=b-c
+    } else if op==64 {
+        if !can_mul(a,c) || !can_mul(a,d) || !can_mul(b,c) || !can_mul(b,d) {return}
+        low=smaller(smaller(a*c,a*d),smaller(b*c,b*d))
+        high=bigger(bigger(a*c,a*d),bigger(b*c,b*d))
+    } else {
+        if (c<=0 && d>=0) || (a== -9223372036854775808i && c<= -1 && d>= -1) {return}
+        if op==65 {
+            low=smaller(smaller(a/c,a/d),smaller(b/c,b/d))
+            high=bigger(bigger(a/c,a/d),bigger(b/c,b/d))
+        } else if a==b && c==d {
+            low=a%c
+            high=low
+        } else {
+            let m=bigger(abs_minus_one(c),abs_minus_one(d))
+            low=bigger(0-m,smaller(a,0))
+            high=smaller(m,bigger(b,0))
+        }
+    }
+    bounds(g,v,raw_word(low),raw_word(high),true)
+}
+fn unsigned_op(g: arena,v: int,op: int,x: int,y: int) {
+    let a=lower_u(g,x)
+    let b=upper_u(g,x)
+    let c=lower_u(g,y)
+    let d=upper_u(g,y)
+    if op==26 || op==27 {
+        g.kind[v]=3
+        compare_bits(g,v,op==26,x==y || (a==b && b==c && c==d),b<c,a>d || (op!=26 && a==d))
+        return
+    }
+    g.kind[v]=2
+    if (op==22 || op==61) && x==y {bounds(g,v,0u,0u,true);return}
+    bounds(g,v,0u,18446744073709551615u,true)
+    if op==21 {
+        if (a+c<a)==(b+d<b) {bounds(g,v,a+c,b+d,true)}
+    } else if op==22 {
+        if (a<d)==(b<c) {bounds(g,v,a-d,b-c,true)}
+    } else if op==23 {
+        if mulhi(a,c)==mulhi(b,d) {bounds(g,v,a*c,b*d,true)}
+    } else if op==61 {
+        if a==b && c==d {
+            let z=xor_word(a,c)
+            bounds(g,v,z,z,true)
+        }
+    } else if c==0u {g.safe[v]=false}
+    else if op==24 {bounds(g,v,a/d,b/c,true)}
+    else if a==b && c==d {bounds(g,v,a%c,a%c,true)}
+    else {
+        let m=d-1u
+        if b<m {m=b}
+        bounds(g,v,0u,m,true)
+    }
+}
+fn transfer(g: arena,v: int,op: int,x: int,y: int) {
+    if op>=69 {
+        // Floating arithmetic may fail even for finite inputs.
+        g.kind[v]=4
+        g.safe[v]=false
+        if op>=73 {
+            g.kind[v]=3
+            bounds(g,v,0u,1u,false)
+        }
+    } else if op>=62 {signed_op(g,v,op,x,y)}
+    else {unsigned_op(g,v,op,x,y)}
+}
+fn constant(g: arena,v: int) -> bool {
+    return g.known[v] && g.lo[v]==g.hi[v]
+}
+fn identity(g: arena,k: int,x: int,y: int) -> int {
+    if constant(g,y) {
+        if g.lo[y]==0u && (k==21 || k==22 || k==61 || k==62 || k==63) {return 1}
+        if g.lo[y]==1u && (k==23 || k==24 || k==64 || k==65) {return 1}
+    }
+    if constant(g,x) {
+        if g.lo[x]==0u && (k==21 || k==61 || k==62) {return 2}
+        if g.lo[x]==1u && (k==23 || k==64) {return 2}
+    }
+    return 0
+}
+// A stack entry owns a contiguous interval of the postfix result buffer.
+// DUP and ITOF pin the entire recipe, so a checked operation that can
+// trap never disappears when another use looks constant.
+fn combine(g: arena,s: frame,out: seq,k: int) {
+    s.n=s.n-1
+    let l=s.n-1
+    let r=s.n
+    let x=s.value[l]
+    let y=s.value[r]
+    let v=intern(g,k,uint(x),y)
+    transfer(g,v,k,x,y)
+    let safe=g.safe[v] && s.total[l] && s.total[r]
+    s.folds[l]=s.folds[l]+s.folds[r]
+    s.copies[l]=s.copies[l]+s.copies[r]
+    s.total[l]=safe
+    s.value[l]=v
+    if safe && constant(g,v) {
+        out.n=s.begin[l]
+        push(out,2,g.lo[v])
+        s.folds[l]=s.folds[l]+1
+        s.constants[l]=0
+        return
+    }
+    if safe {
+        let keep=identity(g,k,x,y)
+        if keep!=0 {
+            if keep==1 {
+                out.n=s.begin[r]
+                s.value[l]=x
+            } else {
+                let i=s.begin[r]
+                let j=s.begin[l]
+                while i<out.n {
+                    out.op[j]=out.op[i]
+                    out.arg[j]=out.arg[i]
+                    i=i+1
+                    j=j+1
+                }
+                out.n=j
+                s.value[l]=y
+                s.constants[l]=s.constants[r]
+            }
+            s.copies[l]=s.copies[l]+1
+            return
+        }
+    }
+    let c=s.constants[l]+s.constants[r]
+    if safe && k>=62 && k<=66 {
+        let a=s.begin[l]
+        let b=s.begin[r]
+        if k<=64 && constant(g,x) && b==a+1 && out.op[a]==1 {
+            out.op[a]=2
+            out.arg[a]=g.lo[x]
+            c=c+1
+        }
+        if constant(g,y) && out.n==b+1 && out.op[b]==1 {
+            if k<=64 || (lower_i(g,x)>=0 && upper_i(g,x)<4294967296i && g.lo[y]>=1u && g.lo[y]<4294967296u) {
+                out.op[b]=2
+                out.arg[b]=g.lo[y]
+                c=c+1
+            }
+        }
+    }
+    s.constants[l]=c
+    push(out,3,uint(k))
+}
+
+fn analyze(g: arena,s: frame,x: seq,out: seq) -> bool {
+    let counter=induction(x)
+    if counter==0 {return false}
+    let limit=x.arg[1]
+    clear_state(g,s,out)
+    let i=0
+    while i<x.n {
+        if x.op[i]==1 {
+            let r=int(x.arg[i])
+            if !g.seen[r] {g.carried[r]=true}
+        } else if x.op[i]==5 {g.seen[int(x.arg[i])]=true}
+        i=i+1
+    }
+    i=1
+    while i<=63 {
+        if g.seen[i] && g.carried[i] {
+            g.initial[i]=intern(g,1,uint(i),0)
+            let phi=intern(g,2,uint(i),0)
+            g.header[i]=phi
+            g.names[i]=phi
+            if i==counter {
+                g.kind[phi]=1
+                bounds(g,phi,0u,limit-1u,true)
+            }
+        }
+        i=i+1
+    }
+    i=0
+    while i<4 {
+        push(out,x.op[i],x.arg[i])
+        i=i+1
+    }
+    while i<x.n-4 {
+        let k=x.op[i]
+        let arg=x.arg[i]
+        let top=s.n
+        if k==1 || k==2 || (k==4 && top>0) {
+            let val=0
+            if k==1 {
+                let slot=int(arg)
+                if g.names[slot]==0 {g.names[slot]=intern(g,1,arg,0)}
+                val=g.names[slot]
+            } else if k==2 {val=intern(g,4,arg,0)}
+            else {val=s.value[top-1]}
+            s.value[top]=val
+            s.begin[top]=out.n
+            s.total[top]=k!=4
+            s.folds[top]=0
+            s.copies[top]=0
+            s.constants[top]=0
+            s.n=top+1
+            push(out,k,arg)
+        } else if k==5 && top==1 {
+            g.names[int(arg)]=s.value[0]
+            s.f=s.f+s.folds[0]
+            s.c=s.c+s.copies[0]
+            s.p=s.p+s.constants[0]
+            s.n=0
+            push(out,k,arg)
+        } else if k==7 && top>0 {
+            let id=intern(g,5,uint(s.value[top-1]),0)
+            g.kind[id]=4
+            s.value[top-1]=id
+            s.total[top-1]=false
+            push(out,k,arg)
+        } else if k==3 && top>=2 && (integer(int(arg)) || (arg>=69u && arg<=74u)) {
+            combine(g,s,out,int(arg))
+        } else {return false}
+        i=i+1
+    }
+    if s.n!=0 {return false}
+    while i<x.n {
+        push(out,x.op[i],x.arg[i])
+        i=i+1
+    }
+    let step=intern(g,3,uint(counter),0)
+    g.names[counter]=step
+    g.kind[step]=1
+    bounds(g,step,1u,limit,true)
+    return true
+}
+fn value_out(o:stream,g:arena,v:int) {
+    put_id(o,v-1)
+    put_one(o,g.kind[v])
+    if g.known[v] {
+        put_one(o,1)
+        word_out(o,g.lo[v])
+        word_out(o,g.hi[v])
+    } else {put_one(o,0)}
+}
+fn summary(o:stream,g:arena,s:frame,out:seq) {
+    put_one(o,1)
+    put_id(o,g.n)
+    put_one(o,s.f)
+    put_one(o,s.c)
+    put_one(o,s.p)
+    emit(o,out)
+    let i=1
+    while i<=63 {
+        if g.header[i]!=0 {
+            put_one(o,i)
+            value_out(o,g,g.initial[i])
+            value_out(o,g,g.names[i])
+            value_out(o,g,g.header[i])
+        }
+        i=i+1
+    }
+    put_one(o,0)
+}
+
+// The optional alternate is the result of the separate algebraic pass.
+// Numbering and type transfer share one request. The induction header
+// and update must still be present after either proposed rewrite.
+fn main() {
+    let input=new stream(array(byte,4096),0,0)
+    let o=new stream(array(byte,8192),0,0)
+    let x=sequence()
+    let alt=sequence()
+    let exact=sequence()
+    let out=sequence()
+    let g=make_table()
+    let s=make_stack()
+    let magic=get_one(input)
+    while magic>=0 {
+        if magic!=83 || take(input)!=83 || take(input)!=65 || take(input)!=49 {invalid()}
+        let mode=take(input)
+        let n=take(input)
+        let m=take(input)
+        let saved=take(input)
+        if mode>2 || (mode!=2 && m!=0) {invalid()}
+        fill(input,x,n)
+        fill(input,alt,m)
+        o.pos=0
+        put_one(o,83);put_one(o,83);put_one(o,79);put_one(o,49)
+        put_id(o,0)
+        let hit=0
+        if mode!=1 {hit=number(g,s,x,exact)}
+        let iv=induction(x)
+        if mode==2 && iv!=0 && hit>0 && induction(exact)!=iv {hit=0}
+        if hit>0 {
+            put_one(o,hit)
+            put_id(o,g.n)
+            emit(o,exact)
+        } else {put_one(o,0)}
+        let choose=0
+        let source=x
+        if hit>0 {choose=1;source=exact}
+        if m>0 && saved>hit && (iv==0 || (induction(alt)==iv && alt.arg[1]==x.arg[1])) {
+            choose=2
+            source=alt
+        }
+        put_one(o,choose)
+        if mode!=0 && analyze(g,s,source,out) {summary(o,g,s,out)}
+        else {put_one(o,0)}
+        o.buf[4]=byte(o.pos%256)
+        o.buf[5]=byte(o.pos/256)
+        if writen(1u,o.buf,uint(o.pos))!=uint(o.pos) {exit(74)}
+        magic=get_one(input)
+    }
+}

@@ -1,0 +1,65 @@
+{
+  "scopeName": "source.kun",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.kun",
+      "match": "//.*$"
+    },
+    {
+      "name": "comment.line.number-sign",
+      "match": "#.*$"
+    },
+    {
+      "name": "comment.block.kun",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b[0-9]+(?:\\.[0-9]+|[iu])?\\b"
+    },
+    {
+      "name": "keyword.control.kun",
+      "match": "\\b(?:if|else|while|for|in|await|spawn|yield|return|match|import|as|pub|export)\\b"
+    },
+    {
+      "name": "storage.type.kun",
+      "match": "\\b(?:fn|let|struct|interface|impl|async|enum|new)\\b"
+    },
+    {
+      "name": "support.type.kun",
+      "match": "\\b(?:int|uint|byte|bool|float|string|ch|ints|uints|bytes|bools|floats|strs|chs|Fn|List|Map|Option|Result)\\b"
+    },
+    {
+      "name": "constant.language.kun",
+      "match": "\\b(?:Some|None|Ok|Err|self|true|false|none)\\b"
+    },
+    {
+      "name": "support.function.builtin.kun",
+      "match": "\\b(?:print|println|array|exit|len|freeze|resize|read|putc|text|hen|cock|basket|teach)\\b"
+    },
+    {
+      "name": "entity.name.function.kun",
+      "match": "\\b[A-Za-z_]\\w*(?=\\s*(?:<[^\\n{}()]+>)?\\s*\\()"
+    },
+    {
+      "name": "entity.name.type.kun",
+      "match": "\\b[A-Z]\\w*\\b"
+    },
+    {
+      "name": "keyword.operator.kun",
+      "match": "\\.\\.|\\?|->|=>|&&|\\|\\||!=|==|[+*/%=<>!-]"
+    }
+  ]
+}

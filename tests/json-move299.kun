@@ -1,0 +1,44 @@
+import std.json
+fn main() {
+    let ticket = int(read())
+    let split = 141001+ticket*73
+    let n = 225000+ticket*299
+    let left = array(int,split)
+    let a = array(int,100000)
+    a[40000] = 37
+    let middle = array(int,290000-split)
+    let b = array(int,100000)
+    b[61] = 22
+    let rows = array(string,2)
+    rows[0] = "{\"v\":71,\"w\":0.5}"
+    rows[1] = "{\"v\":45,\"w\":0.5}"
+    let i = 0
+    let sum = 0
+    while i < 8 {
+        match json.parse(rows[i%2]) {
+            Ok(doc) => {
+                if i == 1 {
+                    left = array(int,1)
+                    middle = array(int,2)
+                    let big = array(int,n)
+                    if big[n-1] != 0 { exit(9) }
+                    big[722] = 1+ticket
+                    sum = sum+big[722]
+                }
+                match json.int(doc,json.get(doc,0,"v")) {
+                    Ok(value) => { sum = sum+value }
+                    Err(why) => { println(why)
+                                  exit(5) }
+                }
+                match json.int(doc,json.get(doc,0,"w")) {
+                    Ok(n) => { exit(6) }
+                    Err(why) => { if len(why) < 2 { exit(7) } }
+                }
+            }
+            Err(e) => { println(e)
+                exit(8) }
+        }
+        i = i+1
+    }
+    println(sum+a[40000]+b[61]+left[0]+middle[1])
+}

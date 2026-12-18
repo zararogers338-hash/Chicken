@@ -1,0 +1,11 @@
+# Both calls have defined results, even when their frames share the same address.
+(fn choose (flag)
+    (let n 0)
+    (if flag (set n 42) (do))
+    (return n))
+
+(fn main ()
+    (print (call choose 1))
+    (putc 32)
+    (print (call choose 0))
+    (putc 10))

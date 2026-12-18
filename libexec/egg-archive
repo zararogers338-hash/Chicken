@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# EGG1 is a deterministic, uncompressed stream:
+#   EGG1 <sha256 of the remaining bytes>\n
+#   <decimal size> <relative path>\n<exactly size bytes>\n  (in C sort order)
+#   END\n
+# Only regular text files are representable. No metadata, hooks or symlinks.
+set -Eeuo pipefail
+export LC_ALL=C
+unset CDPATH
+umask 077
+die() { printf 'egg-archive: %s\n' "$2" >&2; exit "$1"; }
+bad() { die 65 "$1"; }
+usage() { die 64 'usage: egg-archive pack DIR OUT.egg | unpack IN.egg NEW_DIR'; }
+trap 'die 74 "archive I/O failure"' ERR
+[[ $# == 3 && -n $2 && -n $3 ]] || usage
+[[ $1 == pack || $1 == unpack ]] || usage
+input=$2
+output=$3
+[[ $input == /* ]] || input=$PWD/$input
+[[ $output == /* ]] || output=$PWD/$output
+# A trailing slash or /. must not turn a symlink into an apparent directory.
+while [[ $input != / && ( $input == */ || $input == */. ) ]]; do
+    input=${input%/}
+    input=${input%/.}
+    [[ -n $input ]] || input=/
+done
+while [[ $output != / && $output == */ ]]; do output=${output%/}; done
+[[ ! -L $input ]] || bad 'symbolic link as input'
+[[ ! -e $output && ! -L $output ]] || die 73 'destination exists'
+parent=${output%/*}
+work=$(mktemp -d -- "$parent/.egg-archive.XXXXXXXX") || die 73 'cannot stage output'
+trap 'rm -rf -- "$work"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' HUP TERM
+
+readonly total_limit=8388608
+readonly file_limit=512
+readonly wire_limit=$((total_limit + file_limit * 256 + 128))
+readonly ident='[a-z_][a-z_0-9]{0,23}'
+readonly module="^(src|tests)/($ident/)*$ident[.]kun$"
+readonly folder="^(src|tests)(/$ident)*$"
+last=''
+files=0
+total=0
+header_bytes=0
+manifest=0
+sources=0
+
+# Validate the byte stream before handing it to Bash read (which skips NUL).
+text_only() {
+    tr -d '\000' <"$1" | cmp -s - "$1" || bad 'NUL in package text'
+    iconv -f UTF-8 -t UTF-16LE <"$1" >/dev/null || bad 'invalid UTF-8'
+}
+
+# Share the same allowlist and limits in both directions.
+record() {
+    local name=$1 size=$2
+    [[ ${#name} -le 240 && $name > "$last" ]] || bad 'long, duplicate or unordered path'
+    case "$name" in
+        Egg.toml) manifest=1 ;;
+        README.md|LICENSE) ;;
+        *) [[ $name =~ $module ]] || bad 'invalid source path'
+           (( size <= 131072 )) || bad 'source file exceeds 128 KiB'
+           if [[ $name == src/* ]]; then sources=1; fi ;;
+    esac
+    header_bytes=$((header_bytes + ${#size} + ${#name} + 3))
+    files=$((files+1))
+    total=$((total+size))
+    (( files <= file_limit && size <= 1048576 && total <= total_limit )) ||
+        bad 'package exceeds file count or size limit'
+    last=$name
+}
+
+required() {
+    (( manifest && sources )) || bad 'requires Egg.toml and at least one src module'
+}
+
+pack() {
+    [[ -d $input ]] || die 66 'missing package directory'
+    local roots=(src) path type size digest base source_file manifest_file=Egg.toml
+    base=$(cd -P -- "$(dirname -- "$0")" && pwd)
+    cd -P -- "$input"
+    for path in src tests Egg.toml Eggfile README.md LICENSE; do
+        [[ ! -L $path ]] || bad 'symbolic link in package'
+    done
+    # Eggfile is source metadata only. Its tasks never enter the archive.
+    # Keep the wire name Egg.toml and never write a manifest in the project.
+    if [[ -e Eggfile ]]; then
+        [[ ! -e Egg.toml ]] || bad 'choose one manifest: Eggfile or Egg.toml'
+        [[ -f Eggfile ]] || bad 'Eggfile must be a regular file'
+        [[ $(stat -c %s -- Eggfile) -le 1048576 ]] || bad 'Eggfile exceeds 1 MiB'
+        text_only Eggfile
+        manifest_file=$work/Egg.toml
+        "$base/eggfile" toml "$input/Eggfile" >"$manifest_file" || bad 'invalid Eggfile'
+        [[ -s $manifest_file ]] || bad 'empty converted manifest'
+    elif [[ ! -f Egg.toml ]]; then
+        bad 'requires an Eggfile or regular Egg.toml'
+    fi
+    [[ -d src ]] || bad 'missing src directory'
+    if [[ -e tests ]]; then
+        [[ -d tests ]] || bad 'tests must be a directory'
+        roots+=(tests)
+    fi
+    # Ignore non-package files at the root, including lockfiles and caches.
+    # Never silently ignore a link, special file or non-source inside a tree.
+    find -P "${roots[@]}" -printf '%y%p\0' >"$work/tree"
+    {
+        printf 'Egg.toml\0'
+        for path in README.md LICENSE; do
+            if [[ -e $path ]]; then printf '%s\0' "$path"; fi
+        done
+        while IFS= read -r -d '' path; do
+            type=${path:0:1}
+            path=${path:1}
+            case $type in
+                d) [[ $path =~ $folder && ${#path} -le 240 ]] || bad 'invalid directory path' ;;
+                f) printf '%s\0' "$path" ;;
+                *) bad 'link or special file in source tree' ;;
+            esac
+        done <"$work/tree"
+    } >"$work/paths"
+    sort -z "$work/paths" >"$work/ordered"
+    {
+        while IFS= read -r -d '' path; do
+            source_file=$path
+            if [[ $path == Egg.toml ]]; then source_file=$manifest_file; fi
+            [[ -f $source_file && ! -L $source_file ]] || bad 'expected a regular file'
+            size=$(stat -c %s -- "$source_file")
+            record "$path" "$size"
+            printf '%s %s\n' "$size" "$path"
+            dd if="$source_file" iflag=nofollow,nonblock,count_bytes bs=64K count="$size" status=none
+            printf '\n'
+        done <"$work/ordered"
+        required
+        printf 'END\n'
+    } >"$work/body"
+    # Make a concurrent short read a hard failure rather than a malformed egg.
+    local actual
+    actual=$(stat -c %s "$work/body")
+    (( actual == total + header_bytes + 4 )) || bad 'input changed during packing'
+    text_only "$work/body"
+    digest=$(sha256sum <"$work/body")
+    { printf 'EGG1 %s\n' "${digest%% *}"; cat "$work/body"; } >"$work/ready"
+}
+
+unpack() {
+    [[ -f $input ]] || die 66 'expected a regular archive'
+    # Bound even the initial snapshot. Parse the checked copy only.
+    dd if="$input" iflag=nofollow,nonblock,count_bytes bs=64K count=$((wire_limit+1)) \
+        status=none of="$work/input"
+    local size line expected digest path dest extra
+    size=$(stat -c %s "$work/input")
+    (( size <= wire_limit )) || bad 'archive too large'
+    text_only "$work/input"
+    exec 3<"$work/input"
+    IFS= read -r -u 3 -n 71 line || bad 'missing header'
+    [[ $line =~ ^EGG1\ ([0-9a-f]{64})$ ]] || bad 'invalid EGG1 header'
+    expected=${BASH_REMATCH[1]}
+    digest=$(tail -c +71 "$work/input" | sha256sum)
+    [[ ${digest%% *} == "$expected" ]] || bad 'checksum mismatch'
+    mkdir "$work/ready"
+    while :; do
+        IFS= read -r -u 3 -n 256 line || bad 'truncated archive'
+        [[ $line != END ]] || break
+        [[ $line =~ ^(0|[1-9][0-9]{0,6})\ ([^[:space:]]+)$ ]] || bad 'bad file header'
+        size=${BASH_REMATCH[1]}
+        path=${BASH_REMATCH[2]}
+        record "$path" "$size"
+        dest=$work/ready/$path
+        mkdir -p -- "${dest%/*}"
+        head -c "$size" <&3 >"$dest"
+        [[ $(stat -c %s "$dest") == "$size" ]] || bad 'truncated file'
+        IFS= read -r -u 3 -n 1 extra && [[ -z $extra ]] || bad 'missing file delimiter'
+    done
+    if IFS= read -r -u 3 -n 1 extra; then bad 'bytes after END'; fi
+    exec 3<&-
+    required
+}
+
+"$1"
+# Same directory filesystem, no merge and no replacement. GNU mv -n may
+# silently skip publication if a competing writer created the target.
+mv -nT -- "$work/ready" "$output" || die 73 'cannot publish output'
+[[ ! -e $work/ready ]] || die 73 'destination exists'

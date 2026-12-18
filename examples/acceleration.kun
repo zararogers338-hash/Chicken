@@ -1,0 +1,20 @@
+// The point never escapes. Its two coordinates can remain local scalars.
+struct point {
+    x: int
+    y: int
+}
+
+fn square(x: int) -> int {
+    return x * x
+}
+
+fn main() {
+    let i = 0
+    let total = 0
+    while i < 10000 {
+        let p = new point(i, i + 1)
+        total = total + square(p.x) + square(p.y)
+        i = i + 1
+    }
+    println(total)
+}

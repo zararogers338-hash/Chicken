@@ -1,0 +1,110 @@
+# 0.15 source modules. The native parser sees one source unit at a time.
+# The driver interprets only complete metadata lines. All their names come
+# from identifier tokens, never from comments or user-provided path strings.
+
+# Generated extern names occupy this namespace even in units with no imports.
+(fn mod_guard ((scan s) (int i))
+    (let pos (at (field s starts) i))
+    (if (< (- (at (field s ends) i) pos) 6) (return) (do))
+    (if (not (= (as int (at (field s src) pos)) 95)) (return) (do))
+    (let prefix "__egg_")
+    (let j 1)
+    (while (< j 6)
+        (do
+            (if (not (= (at (field s src) (+ pos j)) (at prefix j))) (return) (do))
+            (set j (+ j 1))))
+    (drop (call fail s i "the __egg_ prefix is reserved for module references")))
+
+(fn mod_word ((scan s) (int i))
+    (drop (call name_at s i))
+    (if (call newline s i) (drop (call fail s i "expected a name on this import line")) (do))
+    (if (call same s i "as") (drop (call fail s i "expected a name, got 'as'")) (do)))
+
+(fn mod_reserved ((scan s) (int i)) bool
+    (if (not (= (call std_id s i) 0)) (return true) (do))
+    (if (or (call same s i "std") (call same s i "chicken")) (return true) (do))
+    (if (or (call same s i "local") (call same s i "import")) (return true) (do))
+    (if (or (call same s i "pub") (call same s i "export")) (return true) (do))
+    (if (or (call same s i "fn") (call same s i "struct")) (return true) (do))
+    (if (or (call same s i "let") (call same s i "return")) (return true) (do))
+    (if (or (call same s i "if") (call same s i "else")) (return true) (do))
+    (if (or (call same s i "while") (call same s i "new")) (return true) (do))
+    (return (or (call same s i "true") (call same s i "false"))))
+
+# Open addressing over token indices. Zero denotes an unused cell. There are
+# fewer aliases than tokens, so every lookup terminates at a name or a hole.
+(fn mod_alias ((parser p) (int i) (bool save)) bool
+    (let s (field p s))
+    (let slots (field p aliases))
+    (let pos (at (field s starts) i))
+    (let size (- (at (field s ends) i) pos))
+    (let j 0)
+    (let slot 0)
+    (while (< j size)
+        (do
+            (set slot (% (+ (* slot 31) (as int (at (field s src) (+ pos j)))) (len slots)))
+            (set j (+ j 1))))
+    (while (not (= (at slots slot) 0))
+        (do
+            (let other (- (at slots slot) 1))
+            (let a (at (field s starts) other))
+            (if (= size (- (at (field s ends) other) a))
+                (do
+                    (set j 0)
+                    (while (and (< j size) (= (at (field s src) (+ pos j)) (at (field s src) (+ a j))))
+                        (set j (+ j 1)))
+                    (if (= j size) (return true) (do))) (do))
+            (set slot (% (+ slot 1) (len slots)))))
+    (if save (store slots slot (+ i 1)) (do))
+    (return false))
+
+(fn mod_location ((scan s) (int i))
+    (putc 32) (print (at (field s lines) i))
+    (putc 32) (print (at (field s cols) i)))
+
+# Read one dotted module path and optional alias. Return the token after it.
+(fn mod_import ((parser p) (int start)) int
+    (let s (field p s))
+    (drop (call mod_word s start))
+    (let last start)
+    (while (= (call pc p (+ last 1)) 46)
+        (do
+            (if (call newline s (+ last 1))
+                (drop (call fail s (+ last 1) "keep the module path on one line")) (do))
+            (set last (+ last 2))
+            (drop (call mod_word s last))))
+    (if (and (= last start) (call same s start "local"))
+        (drop (call fail s start "expected a module after local.")) (do))
+    (let name last)
+    (let next (+ last 1))
+    (if (and (call same s next "as") (not (call newline s next)))
+        (do
+            (set name (+ next 1))
+            (drop (call mod_word s name))
+            (set next (+ name 1))) (do))
+    (if (call mod_reserved s name)
+        (drop (call fail s name "reserved module alias; choose a different name with 'as'")) (do))
+    (drop (call mod_alias p name true))
+    (text "@import ") (drop (call token s name)) (putc 32)
+    (let i start)
+    (while (not (< last i))
+        (do (drop (call token s i)) (set i (+ i 1))))
+    (drop (call mod_location s start)) (putc 10)
+    (return next))
+
+# The caller has already validated the binding list and optional result.
+(fn mod_export ((parser p) (int name) (int result))
+    (let s (field p s))
+    (text "@export ") (drop (call token s name)) (drop (call mod_location s name))
+    (putc 32)
+    (if (< result 0) (text "unit") (drop (call token s result)))
+    (let end (at (field p mate) (+ name 1)))
+    (let i (+ name 4))
+    (while (< i end)
+        (do (putc 32) (drop (call token s i)) (set i (+ i 4))))
+    (putc 10))
+
+# This record stands exactly where a normal HCL callee identifier would be.
+(fn mod_ref ((scan s) (int i) (int name))
+    (text "@ref ") (drop (call token s i)) (putc 32)
+    (drop (call token s name)) (drop (call mod_location s name)) (putc 10))

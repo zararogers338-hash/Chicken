@@ -1,0 +1,36 @@
+import std.json
+import std.fs
+
+fn parse_doc(s: string) -> int {
+    match json.parse(s) {
+        Ok(d) => {
+            if json.kind(d, 0) != "object" { return -1 }
+            if json.kind(d, json.get(d, 0, "head")) != "object" { return -2 }
+            let ops = json.get(d, 0, "operations")
+            if json.kind(d, ops) != "array" { return -3 }
+            return json.size(d, ops)
+        }
+        Err(reason) => { println(reason); return -4 }
+    }
+}
+
+fn main() {
+    match fs.read_text("rap.json") {
+        Err(reason) => { println(reason); exit(71) }
+        Ok(s) => {
+            let reps = int(read())
+            while reps > 0 {
+                let h = read()
+                let l = read()
+                let i = 0
+                let total = 0
+                while i < reps {
+                    total = total + parse_doc(s)
+                    i = i+1
+                }
+                println(total)
+                reps = int(read())
+            }
+        }
+    }
+}

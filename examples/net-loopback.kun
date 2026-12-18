@@ -1,0 +1,64 @@
+// One process, two TCP endpoints. The connection waits in the kernel's
+// accept queue until the server accepts it. Never opens a public port.
+import std.net
+
+fn exchange(client: int, server: int) -> bool {
+    let request = "游隼"
+    if net.send(client, request) != len(request) {
+        return false
+    }
+    match net.recv_exact(server, len(request)) {
+        Err(problem) => {
+            println(problem);
+            return false
+        }
+        Ok(name) => {
+            print("收到鸟名：")
+            println(name)
+            if name != request {
+                return false
+            }
+        }
+    }
+    if net.send(server, "42") != 2 {
+        return false
+    }
+    match net.recv_exact(client, 2) {
+        Err(problem) => {
+            println(problem);
+            return false
+        }
+        Ok(count) => {
+            print("观测数量：")
+            println(count)
+            return count == "42"
+        }
+    }
+}
+
+fn main() {
+    let listener = net.listen(0)
+    if listener < 0 {
+        println("监听失败");
+        exit(1)
+    }
+    let client = net.connect("localhost", net.port(listener))
+    if client < 0 {
+        net.close(listener)
+        println("连接失败")
+        exit(1)
+    }
+    let server = net.accept(listener)
+    net.close(listener)
+    if server < 0 {
+        net.close(client)
+        println("接受连接失败")
+        exit(1)
+    }
+    let ok = exchange(client, server)
+    net.close(client)
+    net.close(server)
+    if !ok {
+        exit(1)
+    }
+}

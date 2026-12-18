@@ -1,0 +1,65 @@
+# Splice only into the Kun frontends between JZ tokstart and LABEL eatcomment.
+# On entry the lookahead is '#'. Locations are positive decimal line and byte
+# column numbers. Use advance throughout so the two typed passes agree.
+LOAD 5
+STORE 7
+LOAD 6
+STORE 8
+CALL advance
+CALL kun_coordinate
+STORE 382
+LOAD 0
+LIT 58
+EQ
+JZ err_token
+CALL advance
+CALL kun_coordinate
+STORE 383
+LOAD 0
+LIT 13
+EQ
+JZ kun_lf
+CALL advance
+LABEL kun_lf
+LOAD 0
+LIT 10
+EQ
+JZ err_token
+# The LF is already in lookahead. nexttok consumes it with one advance;
+# the first byte following it increments our saved column by one.
+LOAD 382
+STORE 5
+LOAD 383
+LIT 1
+SUB
+STORE 6
+JMP nexttok
+
+# Return one u32 coordinate and leave its delimiter in lookahead.
+LABEL kun_coordinate
+LIT 0
+STORE 384
+LABEL kun_digit
+CALL digitvalid
+JZ kun_number_end
+LOAD 384
+LIT 10
+MUL
+LOAD 0
+LIT 48
+SUB
+ADD
+STORE 384
+LIT 4294967295
+LOAD 384
+LT
+JZ kun_more
+JMP err_token
+LABEL kun_more
+CALL advance
+JMP kun_digit
+LABEL kun_number_end
+LOAD 384
+JZ err_token
+LOAD 384
+RET

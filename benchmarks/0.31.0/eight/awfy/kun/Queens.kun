@@ -1,0 +1,51 @@
+fn place(rows: bools, maxs: bools, mins: bools, queens: ints, state: ints, col: int) -> bool {
+    state[0] = state[0]+1
+    let row = 0
+    while row < 8 {
+        if rows[row] && maxs[col + row] && mins[col - row + 7] {
+            queens[row] = col
+            rows[row] = false
+            maxs[col + row] = false
+            mins[col - row + 7] = false
+            if col == 7 || place(rows, maxs, mins, queens, state, col + 1) {
+                return true
+            }
+            rows[row] = true
+            maxs[col + row] = true
+            mins[col - row + 7] = true
+        }
+        row = row + 1
+    }
+    return false
+}
+
+fn queens(state: ints) -> bool {
+    let rows = array(bool, 8)
+    let maxs = array(bool, 16)
+    let mins = array(bool, 16)
+    let solution = array(int, 8)
+    let i = 0
+    while i < 16 {
+        if i < 8 {
+            rows[i] = true
+            solution[i] = -1
+        }
+        maxs[i] = true
+        mins[i] = true
+        i = i + 1
+    }
+    let ok = place(rows, maxs, mins, solution, state, 0)
+    state[1] = ((state[1]*31 + solution[0])*31 + solution[7]) % 65536
+    return ok
+}
+
+fn bench(size: int) -> int {
+    let i = 0
+    let state = array(int, 2)
+    while i < 10 {
+        if !queens(state) { return 0 }
+        i = i + 1
+    }
+    if state[0] != 1130 { exit(71) }
+    return state[1]
+}

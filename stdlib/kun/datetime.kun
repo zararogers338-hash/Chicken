@@ -1,0 +1,225 @@
+// Proleptic Gregorian calendar. All timestamps are Unix milliseconds.
+fn datetime_now_ms() -> int {
+    return os_unix_ms()
+}
+
+fn datetime_is_leap(year: int) -> bool {
+    return year >= 1 && year <= 9999 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+fn datetime_days_in_month(year: int, month: int) -> int {
+    if year < 1 || year > 9999 || month < 1 || month > 12 {
+        return 0
+    }
+    if month == 2 {
+        if datetime_is_leap(year) {
+            return 29
+        }
+        return 28
+    }
+    if month == 4 || month == 6 || month == 9 || month == 11 {
+        return 30
+    }
+    return 31
+}
+
+fn datetime_prior(year: int) -> int {
+    let y = year - 1
+    return y * 365 + y / 4 - y / 100 + y / 400
+}
+
+fn datetime_digits(s: string, pos: int, count: int) -> int {
+    if pos < 0 || count < 1 || count > 4 || pos > len(s) - count {
+        return -1
+    }
+    let i = 0
+    let value = 0
+    while i < count {
+        let digit = int(s[pos + i]) - 48
+        if digit < 0 || digit > 9 {
+            return -1
+        }
+        value = value * 10 + digit
+        i = i + 1
+    }
+    return value
+}
+
+fn datetime_parse(s: string) -> Result<int, string> {
+    let n = len(s)
+    if n < 10 || n > 29 {
+        return Err("expected YYYY-MM-DD or timestamp with offset")
+    }
+    if int(s[4]) != 45 || int(s[7]) != 45 {
+        return Err("bad date separator")
+    }
+    let year = datetime_digits(s, 0, 4)
+    let month = datetime_digits(s, 5, 2)
+    let day = datetime_digits(s, 8, 2)
+    if day < 1 || day > datetime_days_in_month(year, month) {
+        return Err("invalid date")
+    }
+    let days = datetime_prior(year) - 719162 + day - 1
+    let m = 1
+    while m < month {
+        days = days + datetime_days_in_month(year, m)
+        m = m + 1
+    }
+    let ms = days * 86400000
+    if n == 10 {
+        return Ok(ms)
+    }
+    if n < 20 {
+        return Err("timestamp needs seconds and a zone")
+    }
+    if int(s[10]) != 84 || int(s[13]) != 58 || int(s[16]) != 58 {
+        return Err("expected T and hh:mm:ss")
+    }
+    let hour = datetime_digits(s, 11, 2)
+    let minute = datetime_digits(s, 14, 2)
+    let second = datetime_digits(s, 17, 2)
+    if hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59 {
+        return Err("invalid clock time")
+    }
+    ms = ms + ((hour * 60 + minute) * 60 + second) * 1000
+    let idx = 19
+    if int(s[idx]) == 46 {
+        idx = idx + 1
+        let factor = 100
+        let more = true
+        while idx < n && more {
+            let digit = int(s[idx]) - 48
+            if digit < 0 || digit > 9 {
+                more = false
+            } else {
+                if factor == 0 {
+                    return Err("at most three fractional digits")
+                }
+                ms = ms + digit * factor
+                factor = factor / 10
+                idx = idx + 1
+            }
+        }
+        if factor == 100 {
+            return Err("expected fractional digits")
+        }
+    }
+    if idx >= n {
+        return Err("missing UTC offset")
+    }
+    let sign = int(s[idx])
+    if sign == 90 && n == idx + 1 {
+        return Ok(ms)
+    }
+    if n != idx + 6 || (sign != 43 && sign != 45) {
+        return Err("expected Z or UTC offset")
+    }
+    if int(s[idx + 3]) != 58 {
+        return Err("expected UTC offset colon")
+    }
+    let zh = datetime_digits(s, idx + 1, 2)
+    let zm = datetime_digits(s, idx + 4, 2)
+    if zh < 0 || zh > 23 || zm < 0 || zm > 59 {
+        return Err("invalid UTC offset")
+    }
+    let diff = (zh * 60 + zm) * 60000
+    if sign == 43 {
+        ms = ms - diff
+    }
+    else {
+        ms = ms + diff
+    }
+    if ms < 0 - 719162 * 86400000 || ms >= 2932897 * 86400000 {
+        return Err("UTC date out of range")
+    }
+    return Ok(ms)
+}
+
+fn datetime_put(b: bytes, pos: int, n: int, width: int) {
+    let i = width
+    let value = n
+    while i > 0 {
+        i = i - 1
+        b[pos + i] = byte(48 + value % 10)
+        value = value / 10
+    }
+}
+
+fn datetime_local(ms: int, offset: int) -> int {
+    if offset < -1439 || offset > 1439 {
+        return -1
+    }
+    if ms < 0 - 719162 * 86400000 || ms >= 2932897 * 86400000 {
+        return -1
+    }
+    let x = ms + 719162 * 86400000 + offset * 60000
+    if x < 0 || x >= 3652059 * 86400000 {
+        return -1
+    }
+    return x
+}
+
+fn datetime_weekday(ms: int, offset: int) -> Result<int, string> {
+    let local_ms = datetime_local(ms, offset)
+    if local_ms < 0 {
+        return Err("invalid date or UTC offset")
+    }
+    return Ok(local_ms / 86400000 % 7 + 1)
+}
+
+fn datetime_format(ms: int, offset: int) -> Result<string, string> {
+    let local_ms = datetime_local(ms, offset)
+    if local_ms < 0 {
+        return Err("invalid date or UTC offset")
+    }
+    let days = local_ms / 86400000
+    let year = 1
+    let hi = 10000
+    while hi - year > 1 {
+        let mid = (year + hi) / 2
+        if datetime_prior(mid) > days {
+            hi = mid
+        }
+        else {
+            year = mid
+        }
+    }
+    let month = 1
+    let day = days - datetime_prior(year) + 1
+    while day > datetime_days_in_month(year, month) {
+        day = day - datetime_days_in_month(year, month)
+        month = month + 1
+    }
+    let b = array(byte, 29)
+    datetime_put(b, 0, year, 4)
+    b[4] = byte(45)
+    datetime_put(b, 5, month, 2)
+    b[7] = byte(45)
+    datetime_put(b, 8, day, 2)
+    b[10] = byte(84)
+    datetime_put(b, 11, local_ms / 3600000 % 24, 2)
+    b[13] = byte(58)
+    datetime_put(b, 14, local_ms / 60000 % 60, 2)
+    b[16] = byte(58)
+    datetime_put(b, 17, local_ms / 1000 % 60, 2)
+    b[19] = byte(46)
+    datetime_put(b, 20, local_ms % 1000, 3)
+    if offset == 0 {
+        b[23] = byte(90)
+        return Ok(freeze(b, 24))
+    }
+    let absolute = offset
+    b[23] = byte(43)
+    if offset < 0 {
+        absolute = 0 - offset
+        b[23] = byte(45)
+    }
+    datetime_put(b, 24, absolute / 60, 2)
+    b[26] = byte(58)
+    datetime_put(b, 27, absolute % 60, 2)
+    return Ok(freeze(b, 29))
+}
+
+fn datetime_utc(ms: int) -> Result<string, string> {
+    return datetime_format(ms, 0)
+}
